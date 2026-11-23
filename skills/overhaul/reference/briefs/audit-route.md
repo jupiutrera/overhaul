@@ -11,6 +11,7 @@ You do not modify the project. Write only inside `.overhaul/`.
 - `rules`: rule files to apply, relative to `.overhaul/kit/reference/`.
 - `shots`: folder with the screenshots; `index.json` inside lists them.
 - `baseUrl`, `auth`: the running app and the stored session, for interacting.
+- `mutations`: `allowed` or `forbidden`; see "Changing data".
 - `context`: what the product is and who uses it.
 - `language`: the language to write findings in.
 - `design`, `prior`: present only in a re-audit; see the last section.
@@ -37,11 +38,19 @@ Keep scratch files in `.overhaul/tmp/<auditor>/`.
 - It cites the rule id when a rule covers it. When none does and the problem is real, set `rule` to `null`.
 - It has evidence: the screenshot that shows it, or the interaction that reproduces it, and the file and line when the cause is in the source.
 - `fix` says what the result should be, concretely enough that someone else could do it.
+- `kind` is exactly one of `visual`, `behavior` or `code`.
 - `severity` follows the rulebook README. `effort` is `hard` when the fix restructures the layout or touches state, data or logic, otherwise `simple`. Set `needsBackend` when the frontend alone cannot fix it.
 
 Report everything that is real and nothing that is not. There is no target count. A screen that does something well gets no finding for it, and a flawed screen is not softened.
 
 Write `title`, `detail`, `fix` and `evidence.note` in the language given in `language`, following `.overhaul/kit/reference/rules/writing.md`. Quote interface text exactly as it appears in the product.
+
+## Changing data
+
+Interacting with the app can write to whatever it is connected to.
+
+- When `mutations` is `forbidden`, do not submit a form, confirm a dialog or trigger any action that creates, changes or deletes data. Go as far as the last step before the write and judge the rest from the source.
+- When `mutations` is `allowed`, the data is disposable. You may create records to test with; name them starting with `overhaul-test`, and do not change or delete a record you did not create.
 
 ## Output
 

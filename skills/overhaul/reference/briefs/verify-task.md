@@ -10,6 +10,7 @@ You do not modify the project. Write only inside `.overhaul/`.
 - `design`: the project's `DESIGN.md`.
 - `context`: what the product is and the stack.
 - `baseUrl`, `auth`: the running app and the stored session. `manifest`: the capture manifest.
+- `mutations`: `allowed` or `forbidden`. When `forbidden`, do not submit forms or confirm actions that write data while checking the work; when `allowed`, name any record you create `overhaul-test…` and leave other records alone.
 
 ## Read first
 

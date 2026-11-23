@@ -76,10 +76,10 @@ Whoever implements a task never approves it. A different agent verifies it again
 
 Every fan-out has a script in `.overhaul/kit/workflows/` and a manual equivalent. Decide once during setup and record it in `state.json`:
 
-- **Workflow tool available:** call it with `scriptPath: ".overhaul/kit/workflows/<name>.js"` and the `args` the phase file specifies. The script returns a short summary; the real output is in the files it names.
+- **Workflow tool available:** call it with `scriptPath` set to `.overhaul/kit/workflows/<name>.js` inside the app directory and the `args` the phase file specifies. The script returns a short summary; the real output is in the files it names.
 - **Workflow tool unavailable or refused:** follow the "Manual orchestration" section of the phase file. Launch all agents of one stage in a single message so they run concurrently, wait for all of them, then launch the next stage.
 
-Every subagent gets the same one-line prompt: read its brief in `.overhaul/kit/reference/briefs/` and carry it out with the given parameters. The brief is the only instruction it has, so pass every parameter the brief lists.
+Every subagent gets the same short prompt: work in the app directory, read its brief in `.overhaul/kit/reference/briefs/`, and carry it out with the given parameters. When the app is not at the root of the session's working directory, record its path in `state.json` under `app.dir` and pass it as `appDir`; agents resolve every other path from there. The brief is the only instruction it has, so pass every parameter the brief lists.
 
 If the plugin's agent types (`overhaul:auditor`, `overhaul:designer`, `overhaul:implementer`, `overhaul:verifier`) appear in your list of available agents, record them in `state.json` under `agentTypes` and use them; they stop auditors and verifiers from editing files. If they are not installed, set `agentTypes` to `null` and use general-purpose agents.
 
@@ -101,7 +101,7 @@ Show an estimate as a small table with stage, number of agents and model, plus o
 
 - Phases: the six files in the table above.
 - [reference/state.md](reference/state.md): the files in `.overhaul/` and their shapes.
-- [reference/tools.md](reference/tools.md): the kit scripts: capture, probe, diff, merge, report.
+- [reference/tools.md](reference/tools.md): the kit scripts for capture, probe, diff, merge, consolidation and reports.
 - [reference/design-contract.md](reference/design-contract.md): what `DESIGN.md` contains.
 - [reference/code/frontend-practices.md](reference/code/frontend-practices.md): frontend practices the code auditor checks.
 - [reference/rules/README.md](reference/rules/README.md): the rulebook: format, severity, evidence. Rule files are in `reference/rules/app/`, `reference/rules/landing/` and `reference/rules/writing.md`; `reference/rules/families.json` groups them into audit families.

@@ -26,6 +26,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    ```
    scriptPath: ".overhaul/kit/workflows/directions.js"
    args: {
+     "appDir": "<state.app.dir>",
      "context": "<what the product is, who uses it, the interview answers, what must not change>",
      "keyScreen": { "route": <the inventory entry of keyScreen>, "shots": [".overhaul/shots/baseline/<route>/default.desktop.light.png", "…mobile…"] },
      "findingsSummary": "<the ten findings that most shape the design, one line each>",
@@ -71,6 +72,8 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
 Launch three designers in one message with the Agent tool (`model: "opus"`, designer agent type when available), each with:
 
 ```
+Work in the directory "<state.app.dir>": every path in the brief and in the parameters is relative to it, and commands run from there.
+
 Read .overhaul/kit/reference/briefs/design-direction.md and carry it out exactly.
 
 Parameters:

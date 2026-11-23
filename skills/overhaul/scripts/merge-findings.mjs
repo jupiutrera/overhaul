@@ -30,6 +30,21 @@ const SEVERITIES = ['high', 'medium', 'low'];
 const KINDS = ['visual', 'behavior', 'code'];
 const STATUSES = ['open', 'resolved', 'deferred', 'wontfix'];
 const rejected = [];
+const warnings = [];
+
+// Screenshot paths are stored relative to the state folder. Auditors sometimes prefix them with the
+// folder name or cite a file they never saved; fix the first and drop the second so reports do not show broken images.
+function checkedEvidence(evidence, title) {
+  if (!evidence || !evidence.shot) return evidence || null;
+  let shot = String(evidence.shot).split('\\').join('/');
+  const prefix = `${path.basename(path.resolve(args.state))}/`;
+  if (shot.startsWith('./')) shot = shot.slice(2);
+  if (shot.startsWith(prefix)) shot = shot.slice(prefix.length);
+  if (fs.existsSync(path.join(args.state, shot))) return { ...evidence, shot };
+  warnings.push(`"${title}": screenshot ${evidence.shot} does not exist; kept the finding without it`);
+  const { shot: missing, ...rest } = evidence;
+  return { ...rest, note: rest.note || 'The cited screenshot was not saved.' };
+}
 
 const normalize = (text) => String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
 // Two findings are the same when they cite the same rule at the same place. Findings with no rule
@@ -46,6 +61,9 @@ let updated = 0;
 for (const name of files) {
   const report = readJson(path.join(roundDir, name), name);
   for (const f of report.findings || []) {
+    // Auditors sometimes write the check type of the rule here; "runtime" always means a behavior finding.
+    if (f.kind === 'runtime') f.kind = 'behavior';
+    f.evidence = checkedEvidence(f.evidence, f.title);
     const problems = [];
     if (!f.title) problems.push('no title');
     if (!SEVERITIES.includes(f.severity)) problems.push(`severity "${f.severity}"`);
@@ -125,6 +143,10 @@ const open = findings.filter((f) => f.status === 'open');
 const bySeverity = SEVERITIES.map((s) => `${open.filter((f) => f.severity === s).length} ${s}`).join(', ');
 console.log(`round ${args.round}: ${added} new, ${duplicates} duplicates dropped, ${updated} status updates`);
 console.log(`findings.json: ${findings.length} total, ${open.length} open (${bySeverity})`);
+if (warnings.length) {
+  console.log(`${warnings.length} warnings:`);
+  for (const line of warnings) console.log(`  ${line}`);
+}
 if (rejected.length) {
   console.log(`${rejected.length} entries rejected:`);
   for (const line of rejected) console.log(`  ${line}`);

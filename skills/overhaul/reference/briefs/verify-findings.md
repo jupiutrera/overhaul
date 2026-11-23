@@ -10,6 +10,7 @@ You do not modify the project. Write only inside `.overhaul/`.
 - `input`: its raw findings file. `output`: the verified file to write.
 - `shots`: folder with the screenshots.
 - `baseUrl`, `auth`: the running app and the stored session.
+- `mutations`: `allowed` or `forbidden`. When `forbidden`, do not submit forms or confirm actions that write data; check those findings from the source.
 - `design`: the project's `DESIGN.md`, or `null` in the first audit.
 
 ## Read first

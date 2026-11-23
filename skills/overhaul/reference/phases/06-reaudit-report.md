@@ -10,11 +10,11 @@ At most two rounds. The limit exists because every correction can introduce some
    - `"round": 1`
    - `"shots": ".overhaul/shots/after"`
    - `"design": "DESIGN.md"`
-   - in each auditor's `params`, add `"prior"`: the findings from earlier rounds in its scope, as `[{ "id", "rule", "title", "status" }]`.
+   - in each auditor's `params`, add `"prior"`: the open and resolved findings from earlier rounds in its scope, as `[{ "id", "rule", "title", "status" }]`. Leave out merged findings.
 
    With `design` and `prior` present, the auditor briefs switch to re-audit behavior: report only new findings of high or medium severity, and report on each prior finding as resolved or still open.
 
-2. **Merge** with `--round 1`, and review the new findings yourself as in the audit phase.
+2. **Merge** with `--round 1`, consolidate, and review the new findings yourself as in the audit phase.
 
 3. **Fix** every open finding of high or medium severity. Up to about five, fix them yourself. More than that, group them into tasks and run the implementation workflow again. Then run the checks and capture `.overhaul/shots/after` again.
 

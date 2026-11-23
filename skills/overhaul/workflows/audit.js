@@ -12,15 +12,17 @@ export const meta = {
 // so the manual fallback and this script give agents identical instructions.
 
 const A = args || {}
+// The app directory, when it is not the session's working directory (a monorepo package, for example).
+const appDir = A.appDir || '.'
 if (!Array.isArray(A.auditors) || A.auditors.length === 0) throw new Error('args.auditors must be a non-empty array')
 if (typeof A.round !== 'number') throw new Error('args.round must be a number')
 
 const roundDir = `.overhaul/audit/round-${A.round}`
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 const briefPrompt = (brief, params) =>
-  `Read .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
+  `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
 
-const shared = { round: A.round, language: A.language || 'en', baseUrl: A.baseUrl, auth: A.auth || null, context: A.context, shots: A.shots, design: A.design || null }
+const shared = { round: A.round, language: A.language || 'en', mutations: A.mutations || 'forbidden', baseUrl: A.baseUrl, auth: A.auth || null, context: A.context, shots: A.shots, design: A.design || null }
 
 const AUDIT_RESULT = {
   type: 'object',
@@ -63,6 +65,7 @@ const results = await pipeline(
         auth: A.auth || null,
         shots: A.shots,
         design: A.design || null,
+        mutations: A.mutations || 'forbidden',
       }),
       { label: `verify:${auditor.id}`, phase: 'Verify', model: A.verifyModel, schema: VERIFY_RESULT, ...agentType('verifier') },
     )

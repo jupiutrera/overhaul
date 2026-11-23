@@ -12,6 +12,8 @@ export const meta = {
 // Control flow only. What each agent does is in its brief under .overhaul/kit/reference/briefs/.
 
 const A = args || {}
+// The app directory, when it is not the session's working directory (a monorepo package, for example).
+const appDir = A.appDir || '.'
 if (!Array.isArray(A.tasks) || A.tasks.length === 0) throw new Error('args.tasks must be a non-empty array')
 
 // Two agents editing one file would overwrite each other, so refuse a plan that allows it.
@@ -25,7 +27,7 @@ for (const task of A.tasks) {
 
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 const briefPrompt = (brief, params) =>
-  `Read .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
+  `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
 
 const paramsFor = (task) => ({
   task: { id: task.id, title: task.title, kind: task.kind, routes: task.routes, owns: task.owns, findings: task.findings, notes: task.notes || '' },
@@ -34,6 +36,7 @@ const paramsFor = (task) => ({
   design: A.design,
   context: A.context,
   manifest: A.manifest,
+  mutations: A.mutations || 'forbidden',
 })
 
 const IMPLEMENT_RESULT = {

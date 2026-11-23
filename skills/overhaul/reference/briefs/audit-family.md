@@ -12,6 +12,7 @@ You do not modify the project. Write only inside `.overhaul/`.
 - `files`: the source files and folders to read.
 - `shots`: folder with the screenshots; `index.json` inside lists them.
 - `baseUrl`, `auth`: the running app and the stored session.
+- `mutations`: `allowed` or `forbidden`; see "Changing data".
 - `context`: what the product is and who uses it.
 - `language`: the language to write findings in.
 - `design`, `prior`: present only in a re-audit; see the last section.
@@ -40,7 +41,8 @@ Keep scratch files in `.overhaul/tmp/<auditor>/`.
 
 ## What a finding contains
 
-- `rule`: the rule id. `family`: your family id. `kind`: `visual`, `behavior` or `code`, by how a user would or would not notice it.
+- `rule`: the rule id. `family`: your family id.
+- `kind`: exactly one of `visual`, `behavior` or `code`, by how a user would notice it: seen on the screen, met while interacting, or never seen at all. This is separate from the check type of the rule: a `runtime` rule usually gives a `behavior` finding, and `runtime` is not a kind.
 - `route`: the route id where it shows, or `null` when it is in shared code and affects several.
 - `file` and `line` of the cause; `selector` when useful.
 - `title`: the problem in one line. `detail`: what happens and why it matters to the person using it.
@@ -49,6 +51,13 @@ Keep scratch files in `.overhaul/tmp/<auditor>/`.
 - `severity`, `effort`, `needsBackend` as defined in the rulebook README and in `.overhaul/kit/reference/state.md`.
 
 Write `title`, `detail`, `fix` and `evidence.note` in the language given in `language`, following `.overhaul/kit/reference/rules/writing.md`. Quote interface text exactly as it appears in the product.
+
+## Changing data
+
+Interacting with the app can write to whatever it is connected to.
+
+- When `mutations` is `forbidden`, do not submit a form, confirm a dialog or trigger any action that creates, changes or deletes data. Go as far as the last step before the write and judge the rest from the source.
+- When `mutations` is `allowed`, the data is disposable. You may create records to test with; name them starting with `overhaul-test`, and do not change or delete a record you did not create.
 
 ## Output
 

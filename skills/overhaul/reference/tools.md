@@ -8,6 +8,7 @@ Run every script with Node from the directory that holds the app's `package.json
 - [probe.mjs](#probemjs): drive one page and report what happened
 - [diff.mjs](#diffmjs): pixel comparison of two capture folders
 - [merge-findings.mjs](#merge-findingsmjs): merge auditor output into `findings.json`
+- [consolidate.mjs](#consolidatemjs): group findings that share one cause
 - [build-report.mjs](#build-reportmjs): HTML reports
 - [Step vocabulary](#step-vocabulary)
 
@@ -110,6 +111,23 @@ node .overhaul/kit/scripts/merge-findings.mjs --state .overhaul --round 0
 ```
 
 Reads every `.overhaul/audit/round-<n>/*.verified.json`, drops duplicates, assigns ids (`F-001`…), applies status updates to earlier findings, and writes `.overhaul/findings.json`. It prints the totals by severity and lists any entry it rejected and why.
+
+## consolidate.mjs
+
+```
+node .overhaul/kit/scripts/consolidate.mjs --state .overhaul --digest
+node .overhaul/kit/scripts/consolidate.mjs --state .overhaul --apply .overhaul/audit/clusters.json
+```
+
+`--digest` writes `.overhaul/audit/digest.tsv`, one line per open finding sorted by file: id, severity, rule, route, file and title. Read it to spot findings that describe the same cause.
+
+`--apply` takes a JSON array of clusters:
+
+```json
+[{ "primary": "F-014", "members": ["F-125", "F-342", "F-450"], "title": "Optional better title for the primary" }]
+```
+
+The primary stays open, takes the highest severity of the group and lists the members' rule ids under `alsoRules`. Each member gets `status: "merged"` and `mergedInto`. Reports and task plans count only open findings, so each problem appears once. The script refuses a file that names an unknown id or puts one finding in two clusters.
 
 ## build-report.mjs
 

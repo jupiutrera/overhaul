@@ -6,7 +6,7 @@ Goal: every route converted to the new design with its findings resolved, each t
 
 Write `.overhaul/tasks.json` (shape in `.overhaul/kit/reference/state.md`).
 
-- **One task per route template** not yet converted. Its `owns` list is the route's own files from the inventory; its `findings` are every open finding on that route, visual and behavior alike, because they live in the same files.
+- **One task per route template** not yet converted. Its `owns` list is the route's own files from the inventory; its `findings` are every open finding on that route, visual and behavior alike, because they live in the same files. Merged findings are not assigned: their primary carries them.
 - **No file belongs to two tasks in the same wave.** If two routes share a file that is not in the inventory's `shared` list, give both routes to one task.
 - **Shared files belong to you.** Before the wave, make the changes to shared components that the route findings call for, so no task has to ask.
 - **Tier:** `simple` when the task is replacing tokens and restyling one route or a leaf component; `hard` when it restructures layout, or touches state, data or logic. A task with any hard finding is hard.
@@ -20,8 +20,10 @@ With the Workflow tool:
 ```
 scriptPath: ".overhaul/kit/workflows/implement.js"
 args: {
+  "appDir": "<state.app.dir>",
   "baseUrl": "<state.app.baseUrl>",
   "auth": ".overhaul/auth.json" or null,
+  "mutations": "<state.app.mutations>",
   "design": "DESIGN.md",
   "context": "<what the product is, the stack, the old-to-new token names>",
   "manifest": ".overhaul/capture.json",
@@ -53,10 +55,12 @@ After the wave returns:
 Launch the implementers in one message with the Agent tool, each with its `model` and the implementer agent type when available:
 
 ```
+Work in the directory "<state.app.dir>": every path in the brief and in the parameters is relative to it, and commands run from there.
+
 Read .overhaul/kit/reference/briefs/implement-task.md and carry it out exactly.
 
 Parameters:
-<JSON: "task" (the task object), "baseUrl", "auth", "design", "context", "manifest">
+<JSON: "task" (the task object), "baseUrl", "auth", "mutations", "design", "context", "manifest">
 ```
 
 When all have finished, launch one verifier per task in one message with brief `verify-task` and the same parameters. For each verdict with `"pass": false`, launch the implementer once more with the added parameter `"retry": ".overhaul/tasks/<id>.verdict.json"`, then verify again. A task that fails twice is yours.

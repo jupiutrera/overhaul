@@ -12,12 +12,14 @@ export const meta = {
 // Control flow only. What each agent does is in its brief under .overhaul/kit/reference/briefs/.
 
 const A = args || {}
+// The app directory, when it is not the session's working directory (a monorepo package, for example).
+const appDir = A.appDir || '.'
 if (!Array.isArray(A.directions) || A.directions.length === 0) throw new Error('args.directions must be a non-empty array')
 const models = A.models || {}
 
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 const briefPrompt = (brief, params) =>
-  `Read .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
+  `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
 
 const dirOf = (direction) => `.overhaul/directions/${direction.id}`
 const designParams = (direction) => ({

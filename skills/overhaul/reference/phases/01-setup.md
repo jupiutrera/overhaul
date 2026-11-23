@@ -2,7 +2,7 @@
 
 Goal: a running app, a complete map of it, screenshots of every route as it is today, and tests that will tell you when you break something.
 
-In `audit` mode skip steps 2, 11 and 12: nothing in the project is modified, so no branch, no baseline checks and no smoke tests are needed.
+In `audit` mode skip steps 2, 12 and 13: nothing in the project is modified, so no branch, no baseline checks and no smoke tests are needed.
 
 ## Steps
 
@@ -13,10 +13,11 @@ In `audit` mode skip steps 2, 11 and 12: nothing in the project is modified, so 
 3. **Create the state folder.** Add `.overhaul/` to `.gitignore`, copy the kit with the command in `SKILL.md`, and write `state.json` with `mode`, `language`, `startedAt`, `branch` and `phase: "setup"`.
 4. **Start the app.** Read `package.json` scripts and the framework config to find the dev command and its URL. Start it in the background and wait until the URL answers. Record `dev`, `baseUrl`, `build`, `typecheck`, `lint` and `test` in `state.json`; a command the project does not have is `null`.
    - If it does not start (missing environment variables, a database, a backend), stop and tell the user exactly what failed and what you need. Do not mock a backend on your own initiative.
-5. **Handle sign-in.** If routes sit behind a login, ask the user for a test account or the project's own bypass. Put the sign-in steps in the capture manifest under `auth`. Credentials stay in `.overhaul/`; never print them or write them anywhere else.
-6. **Check Playwright.** If the project does not have it, tell the user you are adding `@playwright/test` as a dev dependency, install it, and run `npx playwright install chromium`.
-7. **Decide the orchestration.** Record whether the Workflow tool is available (`orchestration`) and whether the plugin's agent types are (`agentTypes`).
-8. **Build the inventory** and write `inventory.json`:
+5. **Ask what data the app writes to.** Auditors and verifiers submit forms and confirm dialogs to test behavior. If the running app uses mock data or a local development database that can be changed freely, record `"mutations": "allowed"` under `app` in `state.json`. In any other case, or when the user is unsure, record `"forbidden"`: agents then stop before every write and judge those behaviors from the source.
+6. **Handle sign-in.** If routes sit behind a login, ask the user for a test account or the project's own bypass. Put the sign-in steps in the capture manifest under `auth`. Credentials stay in `.overhaul/`; never print them or write them anywhere else.
+7. **Check Playwright.** If the project does not have it, tell the user you are adding `@playwright/test` as a dev dependency, install it, and run `npx playwright install chromium`.
+8. **Decide the orchestration.** Record whether the Workflow tool is available (`orchestration`) and whether the plugin's agent types are (`agentTypes`).
+9. **Build the inventory** and write `inventory.json`:
    - Every route, from the router configuration or the file-based routing folder. For dynamic routes pick a real id from the data.
    - Per route: the files only it uses, the shared components it renders, its `surface` (`app` or `landing`), its `template`, and the states worth capturing: default, each overlay it can open (menu, dialog, popover), and the empty, error and loading states that can be reached.
    - Shared files and which routes use them.
@@ -24,18 +25,18 @@ In `audit` mode skip steps 2, 11 and 12: nothing in the project is modified, so 
    - The rule families present, using `present_when` in `.overhaul/kit/reference/rules/families.json`.
    - `keyScreen`: the route that best represents the product. Prefer the screen where users spend their time over the home page.
    - On a large UI layer (more than about 60 source files), map it with parallel Explore agents, one per area, and assemble their results.
-9. **Write the capture manifest** `.overhaul/capture.json` from the inventory. Set `fixedTime` if the UI shows relative dates, and `mask` for anything that changes on every load.
-10. **Capture the baseline:**
+10. **Write the capture manifest** `.overhaul/capture.json` from the inventory. Set `fixedTime` if the UI shows relative dates, and `mask` for anything that changes on every load.
+11. **Capture the baseline:**
     ```
     node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/baseline
     ```
     Fix the manifest until every shot is `ok`. Then look at the screenshots yourself, at least the key screen on desktop and mobile and one overlay state. They must show the real product with real data: not a login wall, an error page or an empty shell. If the app has no data, ask the user for seed data or create some through the app's own flows.
-11. **Record the baseline checks.** Run build, typecheck, lint and tests, and write each result to `state.json` under `checks[].before`. A check that already fails is noted as failing before the overhaul, so it is not blamed on it later.
-12. **Write the smoke tests.** If the project already has end-to-end tests covering the flows in the inventory, use them. Otherwise write one Playwright test per flow, following the project's test conventions, or in `e2e/smoke.spec.ts` with a minimal config when it has none.
+12. **Record the baseline checks.** Run build, typecheck, lint and tests, and write each result to `state.json` under `checks[].before`. A check that already fails is noted as failing before the overhaul, so it is not blamed on it later.
+13. **Write the smoke tests.** If the project already has end-to-end tests covering the flows in the inventory, use them. Otherwise write one Playwright test per flow, following the project's test conventions, or in `e2e/smoke.spec.ts` with a minimal config when it has none.
     - Select elements by role, label and visible text, never by CSS class or DOM structure: the redesign will change those.
     - Run them until they pass on the untouched app. A flow that fails on the untouched app is an existing bug: mark that test `test.fixme` and record a high-severity behavior finding for the audit to carry.
     - Commit the tests and the Playwright setup, and record the command under `app.smoke`.
-13. **Estimate A.** Count the auditors the audit will launch (see below), plus, in `redesign` mode, the direction stage: three designers, three critics, up to three revisions, all on the hard tier. Show the estimate and wait for approval.
+14. **Estimate A.** Count the auditors the audit will launch (see below), plus, in `redesign` mode, the direction stage: three designers, three critics, up to three revisions, all on the hard tier. Show the estimate and wait for approval.
 
 ## Counting the audit
 

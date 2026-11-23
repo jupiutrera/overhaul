@@ -54,6 +54,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
   "app": {
     "dir": ".",
     "baseUrl": "http://localhost:5173",
+    "mutations": "forbidden",
     "dev": "npm run dev",
     "build": "npm run build",
     "typecheck": "npx tsc --noEmit",
@@ -75,6 +76,8 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
 - `phase` is one of `setup`, `audit`, `direction`, `foundations`, `implement`, `reaudit`, `report`, `finished`. Update it and append to `done` as each phase completes.
 - `mode` is `redesign`, `review` or `audit`.
 - `orchestration` is `workflow` or `manual`. `agentTypes` is `null` when the plugin's agents are not installed.
+- `app.dir` is the app directory as agents should reach it: `.` when it is the session's working directory, otherwise an absolute path. Workflows receive it as `appDir`.
+- `app.mutations` is `allowed` when the running app writes only to disposable data (mocks, a local development database), otherwise `forbidden`. Agents that drive the app receive it and stop before any write when it is `forbidden`.
 - A command that does not exist in the project is `null`; its check is recorded as not run.
 - `checks[].before` and `after` are `"pass"`, `"fail"` or `null` (not run). A check that already failed before the run stays attributed to the baseline in `note`.
 
@@ -151,7 +154,8 @@ An auditor writes `.overhaul/audit/round-<n>/<auditor>.raw.json`; the verifier w
 - `needsBackend` is true when the fix cannot be done in the frontend alone.
 - `updates` appears only in re-audit rounds. `dropped` appears only in verified files.
 - Family auditors add `coverage`: how many rules they checked, which did not apply, and which they could not check.
-- Status values: `open`, `resolved`, `deferred` (with `deferredReason`), `wontfix` (the user chose to keep it).
+- Status values: `open`, `resolved`, `deferred` (with `deferredReason`), `wontfix` (the user chose to keep it), `merged` (folded into the finding named in `mergedInto`).
+- A finding that absorbed others carries `alsoRules` (their rule ids) and `mergedIds`.
 
 ## directions
 

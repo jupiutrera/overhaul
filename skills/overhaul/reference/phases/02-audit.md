@@ -21,10 +21,12 @@ Three kinds of auditor look at the project from different sides. Route auditors 
    ```
    scriptPath: ".overhaul/kit/workflows/audit.js"
    args: {
+     "appDir": "<state.app.dir>",
      "round": 0,
      "language": "<state.language>",
      "baseUrl": "<state.app.baseUrl>",
      "auth": ".overhaul/auth.json" or null,
+     "mutations": "<state.app.mutations>",
      "context": "<three or four sentences: what the product is, who uses it, the stack>",
      "shots": ".overhaul/shots/baseline",
      "design": null,
@@ -36,19 +38,31 @@ Three kinds of auditor look at the project from different sides. Route auditors 
 
    Each auditor writes `.overhaul/audit/round-0/<id>.raw.json`; a verifier then tries to refute every finding and writes the survivors to `<id>.verified.json`.
 
+   The result lists the auditors that did not finish under `failed`. Run the workflow once more with only those auditors in `args.auditors` and everything else unchanged. Start a new run for this instead of resuming the first one: resuming replays from the first failed call and would repeat auditors that already finished.
+
 3. **Merge.**
    ```
    node .overhaul/kit/scripts/merge-findings.mjs --state .overhaul --round 0
    ```
    Read what it rejected. An entry rejected for a missing field is an auditor that did not follow its brief; fix the entry by hand if the finding is real.
 
-4. **Review the result yourself.** Verification by agents is not the last check.
+4. **Consolidate by cause.** Auditors look from different sides, so one defect arrives several times under different rules: a broken dark theme is a text-contrast finding, a card finding, a table finding and a code finding at once. Left as they are, the count overstates the work and the report reads as padded.
+   ```
+   node .overhaul/kit/scripts/consolidate.mjs --state .overhaul --digest
+   ```
+   Read `.overhaul/audit/digest.tsv` and group the findings that one change would fix. Two findings belong together when they have the same cause, not when they merely share a rule, a file or a screen. For each group choose as primary the finding with the best evidence and the most complete account, write the groups to `.overhaul/audit/clusters.json`, and apply them:
+   ```
+   node .overhaul/kit/scripts/consolidate.mjs --state .overhaul --apply .overhaul/audit/clusters.json
+   ```
+   When the digest is too long to hold in view at once (several hundred lines), do it one route at a time.
+
+5. **Review the result yourself.** Verification by agents is not the last check.
    - Open `findings.json`. Check every high-severity finding against its screenshot or its source line; check a sample of the rest. Delete what is wrong.
    - Check coverage: every route has findings or you can say why it is clean; every family that was launched reported something or you can say why not. An auditor that returned nothing on a visibly flawed screen did not do its job; run it again.
    - Look for what no auditor is positioned to see: inconsistency between routes (the same component looking different on two screens), and problems of the product as a whole (navigation that does not match the tasks, a screen with no clear purpose). Add those findings yourself with `rule` set to the closest rule or `null`.
    - Mark as `needsBackend` any finding whose fix cannot be done in the frontend.
 
-5. **Report progress** in two lines: how many findings by severity, and the three that matter most.
+6. **Report progress** in two lines: how many findings by severity after consolidation, and the three that matter most.
 
 ## Mode endings
 
@@ -60,13 +74,15 @@ Three kinds of auditor look at the project from different sides. Route auditors 
 Without the Workflow tool, launch the auditors with the Agent tool, all in one message, each with its `model` and, when available, `subagent_type` set to the auditor agent type. The prompt for each is:
 
 ```
+Work in the directory "<state.app.dir>": every path in the brief and in the parameters is relative to it, and commands run from there.
+
 Read .overhaul/kit/reference/briefs/<brief>.md and carry it out exactly. It tells you what to read, how to work and what to write.
 
 Parameters:
-<JSON: the auditor's params plus "auditor", "round", "language", "baseUrl", "auth", "context", "shots", "design", and "output": ".overhaul/audit/round-0/<id>.raw.json">
+<JSON: the auditor's params plus "auditor", "round", "language", "baseUrl", "auth", "mutations", "context", "shots", "design", and "output": ".overhaul/audit/round-0/<id>.raw.json">
 ```
 
-When all have finished, launch one verifier per auditor that wrote findings, again in a single message, with brief `verify-findings` and parameters `auditor`, `input` (the raw file), `output` (the same path ending in `.verified.json`), `baseUrl`, `auth`, `shots`, `design`. Then continue from step 3.
+When all have finished, launch one verifier per auditor that wrote findings, again in a single message, with brief `verify-findings` and parameters `auditor`, `input` (the raw file), `output` (the same path ending in `.verified.json`), `baseUrl`, `auth`, `mutations`, `shots`, `design`. Then continue from step 3.
 
 ## Done when
 

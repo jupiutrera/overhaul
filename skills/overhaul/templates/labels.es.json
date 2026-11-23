@@ -1,5 +1,6 @@
 {
   "titleFindings": "Hallazgos de UI/UX y direcciones",
+  "titleAudit": "Hallazgos de UI/UX",
   "titleFinal": "Antes y después",
   "metaBranch": "Rama",
   "metaDate": "Fecha",
@@ -39,6 +40,7 @@
   "openNewTab": "Abrir en otra pestaña",
   "chosenDirection": "Dirección elegida",
   "fix": "Corrección propuesta",
+  "alsoRules": "También incumple",
   "needsBackend": "Requiere trabajo de backend",
   "enlarge": "Ampliar captura",
   "close": "Cerrar",

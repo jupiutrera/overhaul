@@ -89,7 +89,7 @@ const data = {
     mode: state.mode || 'redesign',
   },
   routes: (inventory.routes || []).map((r) => ({ id: r.id, path: r.path, title: r.title || r.id, surface: r.surface || 'app' })),
-  findings: findings.map((f) => ({
+  findings: findings.filter((f) => f.status !== 'merged').map((f) => ({
     ...f,
     evidence: f.evidence && f.evidence.shot ? { ...f.evidence, shot: rel(path.join(stateDir, f.evidence.shot)) } : f.evidence || null,
   })),
@@ -115,11 +115,12 @@ const html = template
   .replace('__OVERHAUL_DATA__', () => json)
   .replace('__OVERHAUL_LANG__', () => state.language || 'en')
   .replace('__OVERHAUL_TITLE__', () =>
-    `${data.project.name} — ${args.kind === 'final' ? labels.titleFinal : labels.titleFindings}`
+    `${data.project.name} — ${args.kind === 'final' ? labels.titleFinal : data.directions.length ? labels.titleFindings : labels.titleAudit}`
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;'),
   );
 
 fs.mkdirSync(reportDir, { recursive: true });
 fs.writeFileSync(outFile, html);
-console.log(`${args.kind} report written to ${outFile} (${findings.length} findings, ${data.directions.length} directions)`);
+const mergedCount = findings.filter((f) => f.status === 'merged').length;
+console.log(`${args.kind} report written to ${outFile} (${data.findings.length} findings, ${mergedCount} merged into them, ${data.directions.length} directions)`);

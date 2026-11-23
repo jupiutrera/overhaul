@@ -1,5 +1,6 @@
 {
   "titleFindings": "UI/UX findings and directions",
+  "titleAudit": "UI/UX findings",
   "titleFinal": "Before and after",
   "metaBranch": "Branch",
   "metaDate": "Date",
@@ -39,6 +40,7 @@
   "openNewTab": "Open in a new tab",
   "chosenDirection": "Chosen direction",
   "fix": "Proposed fix",
+  "alsoRules": "Also breaks",
   "needsBackend": "Needs backend work",
   "enlarge": "Enlarge screenshot",
   "close": "Close",

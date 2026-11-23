@@ -8,6 +8,7 @@ You are carrying out one task of a UI/UX overhaul of a web project. Other agents
 - `design`: the project's `DESIGN.md`.
 - `context`: what the product is, the stack, and the old-to-new token names.
 - `baseUrl`, `auth`: the running app and the stored session. `manifest`: the capture manifest.
+- `mutations`: `allowed` or `forbidden`. When `forbidden`, do not submit forms or confirm actions that write data while checking the work; when `allowed`, name any record you create `overhaul-test…` and leave other records alone.
 - `retry`: present only on a second attempt; see the last section.
 
 ## Read first

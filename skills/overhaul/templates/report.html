@@ -301,6 +301,7 @@
             h('span', {}, label(f.kind)),
             D.kind === 'final' && h('span', { class: `st-${f.status || 'open'}` }, label(f.status || 'open')),
             f.needsBackend && h('span', {}, L.needsBackend)),
+          f.alsoRules && f.alsoRules.length > 0 && h('div', { class: 'tags' }, h('span', {}, `${L.alsoRules}: `, h('span', { class: 'mono' }, f.alsoRules.join(', ')))),
           h('h4', {}, f.title),
           h('div', { class: 'stack' },
             f.detail && h('p', {}, f.detail),

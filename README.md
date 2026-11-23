@@ -84,4 +84,10 @@ docs/                  the rule sources in Spanish
 
 ## Testing the plugin itself
 
-`fixtures/flawed-app` and `fixtures/flawed-landing` each contain an `EXPECTED-FINDINGS.json` listing the flaws planted in them. Run `/overhaul audit` inside one and compare `.overhaul/findings.json` with that list to measure what the audit catches.
+`fixtures/flawed-app` and `fixtures/flawed-landing` each contain an `EXPECTED-FINDINGS.json` listing the flaws planted in them. Run `/overhaul audit` inside one, then score the result:
+
+```
+node fixtures/score.mjs fixtures/flawed-app
+```
+
+It reports how many planted flaws were caught, which were missed, and which findings match no planted flaw.

@@ -1,0 +1,13 @@
+# 13. Navigation: sidebar, tabs, breadcrumbs (NAV)
+
+- **NAV-01** `visual` Always show where the user is (active item, breadcrumbs).
+- **NAV-02** `visual` The active item is not marked by color alone.
+- **NAV-03** `code` The active tab does not change `font-weight` without reserving the width.
+- **NAV-04** `runtime` State is reflected in the URL (filters, tabs, page) and "back" works.
+- **NAV-05** `visual` The same action has the same name, icon and position across the app.
+- **NAV-06** `visual` Non-universal icons come with text.
+- **NAV-07** `code` Padding instead of margin between items.
+- **NAV-08** `runtime` `:focus-visible` and a logical tab order.
+- **NAV-09** `code` 44×44 px touch target.
+- **NAV-10** `runtime` The `<title>` reflects the current view.
+- **NAV-11** `code` `z-index` from the token scale.

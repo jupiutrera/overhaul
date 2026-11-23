@@ -1,0 +1,321 @@
+.card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px) scale(1.05);
+}
+
+.hero-banner {
+  padding: 48px;
+  margin-bottom: 32px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+  border-radius: 16px;
+}
+
+.hero-title {
+  margin: 0 0 12px;
+  font-size: 44px;
+  background: linear-gradient(90deg, #fff, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-sub {
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.hero-chips {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.glass-chip {
+  padding: 13px 22px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 16px;
+}
+
+.hero-link {
+  display: inline-block;
+  padding: 10px 32px;
+  color: #6366f1;
+  background: #fff;
+  border-radius: 16px;
+}
+
+.kpi-card {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kpi-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.kpi-value {
+  font-family: 'Courier New', monospace;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.tip-card {
+  text-align: center;
+}
+
+.tip-icon {
+  font-size: 32px;
+}
+
+.activity-card {
+  margin-bottom: 32px;
+  border-radius: 16px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.avatar-overlap {
+  border-radius: 50%;
+  margin-left: -10px;
+}
+
+.team-row {
+  display: flex;
+  padding-left: 10px;
+}
+
+.page-title + p,
+.detail-head {
+  margin-bottom: 22px;
+}
+
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #9ca3af;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.milestones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.milestone {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.milestone-date {
+  color: #6366f1;
+  font-weight: 700;
+}
+
+.milestone-name {
+  margin: 6px 0;
+  font-weight: 600;
+}
+
+.milestone-note {
+  font-size: 12px;
+  color: #666;
+}
+
+.activity-list,
+.file-list,
+.task-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-row {
+  margin-bottom: 8px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.file-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 8px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.file-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.file-meta {
+  color: #666;
+}
+
+.task-add {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.task-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-done {
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
+.task-due {
+  color: #666;
+  font-size: 12px;
+}
+
+.task-remove {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #9ca3af;
+  cursor: pointer;
+}
+
+.form-page {
+  max-width: 560px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.radio-row {
+  display: flex;
+  gap: 24px;
+}
+
+.radio-row label {
+  margin-bottom: 0;
+  font-weight: 400;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.settings-card {
+  margin-bottom: 24px;
+  padding: 32px;
+}
+
+.settings-card:hover {
+  transform: none;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+@media (max-width: 1024px) {
+  .stat-grid,
+  .milestones {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .stat-grid,
+  .milestones,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

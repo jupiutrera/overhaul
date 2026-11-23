@@ -1,0 +1,143 @@
+# Kit scripts
+
+Run every script with Node from the directory that holds the app's `package.json`, so Playwright resolves from the project. All paths below are relative to that directory. The dev server must already be running.
+
+## Contents
+
+- [capture.mjs](#capturemjs): screenshots of every route
+- [probe.mjs](#probemjs): drive one page and report what happened
+- [diff.mjs](#diffmjs): pixel comparison of two capture folders
+- [merge-findings.mjs](#merge-findingsmjs): merge auditor output into `findings.json`
+- [build-report.mjs](#build-reportmjs): HTML reports
+- [Step vocabulary](#step-vocabulary)
+
+## capture.mjs
+
+```
+node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/baseline
+node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/tasks/T-07 --only projects,project-detail
+```
+
+Writes `<out>/<route>/<state>.<viewport>.<theme>.png` and `<out>/index.json`. Each index entry carries `key`, `ok`, `error`, `consoleErrors`, `pageErrors`, `failedRequests`, `pageHeight` and `horizontalOverflow`. Exit code 1 means some shots failed; read `index.json` for which and why.
+
+Manifest:
+
+```json
+{
+  "baseUrl": "http://localhost:5173",
+  "viewports": [
+    { "id": "desktop", "width": 1440, "height": 900 },
+    { "id": "mobile", "width": 390, "height": 844, "mobile": true }
+  ],
+  "themes": [
+    { "id": "light", "colorScheme": "light" },
+    { "id": "dark", "colorScheme": "dark", "initScript": "localStorage.setItem('theme','dark')" }
+  ],
+  "auth": {
+    "storageState": ".overhaul/auth.json",
+    "path": "/login",
+    "steps": [{ "fill": ["#email", "demo@example.com"] }, { "fill": ["#password", "demo"] }, { "click": "button[type=submit]" }, { "waitFor": "nav" }]
+  },
+  "fixedTime": "2025-01-15T10:00:00Z",
+  "mask": [".live-clock"],
+  "routes": [
+    {
+      "id": "projects",
+      "path": "/projects",
+      "surface": "app",
+      "waitFor": "table",
+      "states": [
+        { "id": "default" },
+        { "id": "row-menu", "fullPage": false, "steps": [{ "click": "tbody tr:first-child button[aria-haspopup]" }] },
+        { "id": "empty", "steps": [{ "fill": ["input[type=search]", "zzzz"] }, { "wait": 400 }] }
+      ]
+    }
+  ]
+}
+```
+
+- `viewports` and `themes` are optional; the defaults are desktop plus mobile, light only. List a dark theme only when the project ships one.
+- `auth` is optional. The sign-in steps run once and the session is stored at `storageState`; delete that file to sign in again.
+- `fixedTime` freezes the clock so relative dates do not change between runs. `mask` covers elements that change on every load.
+- A state with `"fullPage": false` captures only the viewport; use it when the state opens an overlay.
+- For a state that loads data, end its steps with `waitFor` or `waitForGone` on what appears or disappears, not with a fixed `wait`: a fixed delay captures the loading state on some runs and the result on others, and the pixel comparison then reports a change nobody made.
+- `baseUrl` also accepts a local folder, which is opened as static files.
+- Route `id` is the same `id` used in `inventory.json`.
+
+## probe.mjs
+
+```
+node .overhaul/kit/scripts/probe.mjs --url http://localhost:5173/projects --steps @.overhaul/tmp/esc.json
+node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/a/screen.html --steps @.overhaul/tmp/shot.json --shot-dir .overhaul/directions/a
+```
+
+`--url` takes the whole address, or the path of a local HTML file such as a direction sample. Always pass the full URL: Git Bash on Windows rewrites an argument that starts with a slash, so a bare `/projects` never reaches the script. Inside a steps file, `goto` can use a path (`{ "goto": "/settings" }`).
+
+Options: `--viewport desktop|mobile|WIDTHxHEIGHT`, `--scheme light|dark`, `--auth .overhaul/auth.json`, `--shot-dir <folder>` for `shot` steps, `--out <file>` to write the JSON instead of printing it, `--freeze` to stop animations. Write the steps to a file and pass `@file`: inline JSON is fragile across shells.
+
+The output lists each step with `ok` or `error`, the `records` produced by `state`, `measure`, `eval` and `shot` steps, a `final` state snapshot, and any console errors, uncaught exceptions and failed requests.
+
+A state snapshot contains: `url`, `title`, `focus` (tag, id, role, name), `focusInsideDialog`, `dialogs`, `backdrops`, `menus`, `tooltips`, `liveMessages`, `scrollY`, `documentHeight`, `viewport`, `horizontalOverflow`.
+
+`dialogs`, `menus` and `tooltips` count elements with the matching ARIA role. `backdrops` counts fixed layers covering most of the viewport, whatever their markup. A modal built from plain `div`s shows as `dialogs: 0, backdrops: 1`, which is itself a finding.
+
+Example, checking that Esc closes a dialog and focus returns to the trigger:
+
+```json
+[
+  { "click": "text=Delete project" },
+  { "state": "open" },
+  { "press": "Escape" },
+  { "wait": 300 },
+  { "state": "after-esc" }
+]
+```
+
+Compare `dialogs`, `backdrops` and `focus` between the two snapshots.
+
+## diff.mjs
+
+```
+node .overhaul/kit/scripts/diff.mjs --a .overhaul/shots/baseline --b .overhaul/shots/refactor --out .overhaul/diff/refactor --images --fail-over 0
+```
+
+Matches shots by `key` and writes `<out>/diff.json` with a `summary` (`compared`, `identical`, `changed`, `missing`, `maxRatio`) and one result per shot (`ratio`, `changedPixels`, `sizeChanged`, `diffImage`). `--images` writes a picture per changed shot with the changed pixels in magenta. `--fail-over <ratio>` makes the script exit 1 when any shot changes more than that fraction or is missing on one side; `--fail-over 0` demands identical screenshots. `--tolerance` (default 16 of 255 per channel) absorbs font anti-aliasing noise. `--common` compares only the shots present on both sides, for checking a few routes against a full baseline.
+
+## merge-findings.mjs
+
+```
+node .overhaul/kit/scripts/merge-findings.mjs --state .overhaul --round 0
+```
+
+Reads every `.overhaul/audit/round-<n>/*.verified.json`, drops duplicates, assigns ids (`F-001`…), applies status updates to earlier findings, and writes `.overhaul/findings.json`. It prints the totals by severity and lists any entry it rejected and why.
+
+## build-report.mjs
+
+```
+node .overhaul/kit/scripts/build-report.mjs --kind findings --state .overhaul --out .overhaul/report/findings.html
+node .overhaul/kit/scripts/build-report.mjs --kind final --state .overhaul --out .overhaul/report/final.html --labels .overhaul/report/labels.json
+```
+
+`--labels` replaces the English interface text. `.overhaul/kit/templates/labels.es.json` is ready for Spanish; for another language, translate `labels.en.json` into `.overhaul/report/labels.json`. Keep the report inside `.overhaul/`: it links screenshots and direction samples by relative path.
+
+## Step vocabulary
+
+Used by `states[].steps` and `auth.steps` in the capture manifest and by `probe.mjs --steps`. Selectors are Playwright selectors: CSS, `text=Save`, `role=button[name="Save"]`. Add `"optional": true` to a step that may fail without stopping the run.
+
+| Step | Effect |
+|---|---|
+| `{ "goto": "/path" }` | Navigate |
+| `{ "click": "sel" }`, `{ "hover": "sel" }`, `{ "focus": "sel" }` | Pointer and focus |
+| `{ "clickAt": [x, y] }` | Click a coordinate, for example outside a dialog |
+| `{ "fill": ["sel", "text"] }`, `{ "type": "text" }` | Replace a field's value; type into the focused element |
+| `{ "press": "Escape" }` | Press a key (`Tab`, `Shift+Tab`, `Enter`, `ArrowDown`…) |
+| `{ "select": ["sel", "value"] }`, `{ "check": "sel" }`, `{ "uncheck": "sel" }` | Native controls |
+| `{ "wait": 300 }`, `{ "waitFor": "sel" }`, `{ "waitForGone": "sel" }` | Wait for time, appearance, disappearance |
+| `{ "scroll": 800 }`, `{ "scrollTo": "sel" }` | Scroll to a position or an element |
+| `{ "back": true }`, `{ "reload": true }` | History and reload |
+| `{ "viewport": [390, 844] }` | Resize |
+| `{ "emulate": { "reducedMotion": "reduce" } }` | Emulate media features (`colorScheme`, `reducedMotion`) |
+| `{ "state": "name" }` | Record a state snapshot |
+| `{ "measure": "sel", "as": "name", "props": ["height", "padding"] }` | Record the box and computed styles of up to 20 matches; `props` is optional |
+| `{ "eval": "document.title", "as": "name" }` | Record the value of an expression evaluated in the page |
+| `{ "shot": "name.png", "fullPage": false }` | Screenshot into the shot folder |

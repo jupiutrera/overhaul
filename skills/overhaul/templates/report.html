@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="__OVERHAUL_LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__OVERHAUL_TITLE__</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: oklch(98.4% 0.004 85);
+    --surface: oklch(96% 0.006 85);
+    --text: oklch(25% 0.014 260);
+    --text-2: oklch(47% 0.014 260);
+    --line: oklch(25% 0.014 260 / 0.14);
+    --accent: oklch(46% 0.11 250);
+    --accent-soft: oklch(46% 0.11 250 / 0.1);
+    --high: oklch(48% 0.16 28);
+    --medium: oklch(50% 0.11 65);
+    --low: oklch(47% 0.014 260);
+    --ok: oklch(45% 0.1 155);
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px;
+    --r1: 4px; --r2: 8px;
+    --bar: 48px;
+    --z-bar: 10;
+    --sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: oklch(19% 0.008 260);
+      --surface: oklch(23.5% 0.01 260);
+      --text: oklch(90% 0.006 260);
+      --text-2: oklch(71% 0.01 260);
+      --line: oklch(90% 0.006 260 / 0.16);
+      --accent: oklch(77% 0.09 250);
+      --accent-soft: oklch(77% 0.09 250 / 0.14);
+      --high: oklch(74% 0.12 28);
+      --medium: oklch(78% 0.1 75);
+      --low: oklch(71% 0.01 260);
+      --ok: oklch(76% 0.1 155);
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; scroll-padding-top: calc(var(--bar) + var(--s4)); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 0.9375rem/1.5 var(--sans); }
+  h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: 1rem; font-weight: 600; }
+  h2 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: var(--s2); }
+  h3 { font-size: 1rem; font-weight: 600; }
+  p { margin: 0; max-width: 70ch; text-wrap: pretty; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  code, .mono { font-family: var(--mono); font-size: 0.8125rem; }
+  .muted { color: var(--text-2); }
+  .num { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .bar { position: sticky; top: 0; z-index: var(--z-bar); height: var(--bar); display: flex; align-items: center; gap: var(--s6);
+    padding: 0 var(--s6); background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .bar nav { display: flex; gap: var(--s1); margin-left: auto; overflow-x: auto; overscroll-behavior: contain; }
+  .bar nav a { padding: var(--s2) var(--s3); border-radius: var(--r1); color: var(--text-2); text-decoration: none; white-space: nowrap; }
+  .bar nav a[aria-current="true"] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+  @media (hover: hover) { .bar nav a:hover { color: var(--text); background: var(--surface); } }
+
+  main { max-width: 1280px; margin: 0 auto; padding: var(--s8) var(--s6) var(--s12); }
+  section { padding-bottom: var(--s12); }
+  section > header { margin-bottom: var(--s6); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s6); color: var(--text-2); margin-top: var(--s2); }
+  .counts { display: flex; flex-wrap: wrap; gap: var(--s8); margin-top: var(--s6); }
+  .counts div { display: grid; }
+  .counts strong { font-size: 1.75rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stack > * + * { margin-top: var(--s3); }
+
+  button, select, input[type="search"] { font: inherit; color: inherit; height: 36px; border-radius: var(--r1);
+    border: 1px solid var(--line); background: var(--bg); padding: 0 var(--s3); }
+  button { cursor: pointer; user-select: none; }
+  @media (hover: hover) { button:hover { background: var(--surface); } }
+  button:active { background: var(--accent-soft); }
+  button[aria-pressed="true"], button[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+  .seg { display: inline-flex; gap: var(--s1); }
+  .controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3) var(--s4); margin-bottom: var(--s4); }
+  .field { display: grid; gap: var(--s1); font-size: 0.8125rem; color: var(--text-2); }
+  .field input[type="search"] { width: 16rem; max-width: 100%; }
+  .linkish { border: 0; background: none; color: var(--accent); text-decoration: underline; padding: 0 var(--s1); }
+
+  /* Directions */
+  .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s4); margin-bottom: var(--s6); }
+  .tab { height: auto; padding: var(--s3); text-align: left; display: grid; gap: var(--s2); border-radius: var(--r2); }
+  .tab img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: var(--r1);
+    outline: 1px solid var(--line); outline-offset: -1px; display: block; }
+  .tab span { font-weight: 600; }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); margin: var(--s4) 0; }
+  .notes { display: grid; grid-template-columns: max-content 1fr; gap: var(--s1) var(--s4); margin: var(--s4) 0 0; max-width: 80ch; }
+  .notes dt { color: var(--text-2); }
+  .notes dd { margin: 0; }
+  iframe { width: 100%; height: 78vh; height: 78dvh; border: 1px solid var(--line); border-radius: var(--r2); background: #fff; display: block; }
+
+  /* Findings */
+  .group { margin-top: var(--s8); }
+  .group > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+  .finding { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--s4); padding: var(--s4) 0; }
+  .finding + .finding { border-top: 1px solid var(--line); }
+  .finding.no-shot { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 640px) { .finding { grid-template-columns: minmax(0, 1fr); } }
+  .thumb { height: auto; padding: 0; border-radius: var(--r1); overflow: hidden; background: var(--surface); align-self: start; }
+  .thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; display: block; }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: 0.8125rem; color: var(--text-2); margin-bottom: var(--s1); }
+  .sev { font-weight: 600; }
+  .sev-high { color: var(--high); } .sev-medium { color: var(--medium); } .sev-low { color: var(--low); }
+  .st-resolved { color: var(--ok); font-weight: 600; } .st-open { color: var(--high); font-weight: 600; }
+  .finding h4 { margin: 0 0 var(--s1); font-size: 0.9375rem; font-weight: 600; }
+  .finding .where { overflow-wrap: anywhere; color: var(--text-2); }
+  .empty { padding: var(--s6) 0; color: var(--text-2); }
+
+  /* Before and after */
+  .ba { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); overflow: auto;
+    max-height: 85vh; max-height: 85dvh; overscroll-behavior: contain; }
+  .ba img { grid-area: 1 / 1; width: 100%; height: auto; display: block; align-self: start; }
+  .ba .top { clip-path: inset(0 0 0 var(--pos, 50%)); }
+  .ba .rule { grid-area: 1 / 1; width: 2px; margin-left: calc(var(--pos, 50%) - 1px); background: var(--accent); pointer-events: none; }
+  .side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+  .side figure { margin: 0; }
+  .side figcaption, .slider-ends { color: var(--text-2); font-size: 0.8125rem; }
+  .side img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--r2); }
+  .slider { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: var(--s3); margin-bottom: var(--s2); }
+  input[type="range"] { width: 100%; height: 36px; accent-color: var(--accent); cursor: pointer; }
+
+  /* Tables and lists */
+  table { border-collapse: collapse; width: 100%; max-width: 880px; }
+  th, td { text-align: left; padding: var(--s2) var(--s4) var(--s2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--text-2); font-size: 0.8125rem; }
+  .list { list-style: none; margin: 0; padding: 0; max-width: 880px; }
+  .list li { padding: var(--s3) 0; }
+  .list li + li { border-top: 1px solid var(--line); }
+  .tick { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s3); min-height: 44px; align-items: start;
+    padding: var(--s3) 0; cursor: pointer; user-select: none; }
+  .tick input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
+
+  dialog { border: 0; padding: 0; background: var(--bg); color: var(--text); border-radius: var(--r2); max-width: 96vw; max-height: 94vh;
+    max-height: 94dvh; box-shadow: 0 0 0 1px var(--line), 0 24px 64px -16px oklch(20% 0.02 260 / 0.35); }
+  dialog::backdrop { background: oklch(20% 0.02 260 / 0.5); }
+  dialog .dialog-bar { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--s4);
+    padding: var(--s2) var(--s2) var(--s2) var(--s4); background: var(--bg); border-bottom: 1px solid var(--line); }
+  dialog .dialog-body { overflow: auto; overscroll-behavior: contain; max-height: calc(94vh - 53px); }
+  dialog img { display: block; max-width: 100%; height: auto; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button, .bar nav a { transition: background-color 150ms ease-out; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1 id="bar-title"></h1>
+  <nav id="bar-nav" aria-label="Sections"></nav>
+</div>
+<main id="main"></main>
+<dialog id="lightbox" aria-labelledby="lightbox-title">
+  <div class="dialog-bar"><span id="lightbox-title" class="mono"></span><button id="lightbox-close" type="button"></button></div>
+  <div class="dialog-body"><img id="lightbox-img" alt=""></div>
+</dialog>
+<script id="data" type="application/json">__OVERHAUL_DATA__</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const L = D.labels;
+  const main = document.getElementById('main');
+
+  // Tiny element builder: h('div', {class: 'x', onclick: fn}, child, 'text', [more]).
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (value === null || value === undefined || value === false) continue;
+      if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+      else if (key === 'class') el.className = value;
+      else el.setAttribute(key, value === true ? '' : value);
+    }
+    for (const child of children.flat(Infinity)) {
+      if (child === null || child === undefined || child === false) continue;
+      el.append(child.nodeType ? child : document.createTextNode(String(child)));
+    }
+    return el;
+  }
+  const routeTitle = (id) => (D.routes.find((r) => r.id === id) || {}).title || id || L.allPages;
+  const routePath = (id) => (D.routes.find((r) => r.id === id) || {}).path || '';
+  const label = (key) => L[key] || key;
+
+  // ---- Lightbox -------------------------------------------------------------------------------
+  const lightbox = document.getElementById('lightbox');
+  document.getElementById('lightbox-close').textContent = L.close;
+  document.getElementById('lightbox-close').addEventListener('click', () => lightbox.close());
+  lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
+  function enlarge(src, caption) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox-img').alt = caption;
+    document.getElementById('lightbox-title').textContent = caption;
+    lightbox.showModal();
+  }
+
+  // ---- Sections -------------------------------------------------------------------------------
+  const sections = [];
+  function section(id, title, intro, ...body) {
+    sections.push({ id, title });
+    main.append(h('section', { id, 'aria-labelledby': `${id}-h` },
+      h('header', {}, h('h2', { id: `${id}-h` }, title), intro && h('p', { class: 'muted' }, intro)), body));
+  }
+
+  // ---- Summary --------------------------------------------------------------------------------
+  function summary() {
+    const count = (fn) => D.findings.filter(fn).length;
+    const counts = D.kind === 'final'
+      ? ['resolved', 'open', 'deferred'].map((s) => [label(s), count((f) => (f.status || 'open') === s)])
+      : ['high', 'medium', 'low'].map((s) => [label(s), count((f) => f.severity === s)]);
+    const chosen = D.directions.find((d) => d.id === D.chosenDirection);
+    section('summary', D.project.name, null,
+      h('div', { class: 'meta' },
+        D.project.date && h('span', {}, `${L.metaDate}: ${D.project.date}`),
+        D.project.branch && h('span', {}, `${L.metaBranch}: `, h('code', {}, D.project.branch)),
+        D.kind === 'final' && chosen && h('span', {}, `${L.chosenDirection}: ${chosen.name}`)),
+      h('div', { class: 'counts' },
+        h('div', {}, h('strong', {}, D.findings.length), h('span', { class: 'muted' }, L.findingsWord)),
+        counts.map(([name, n]) => h('div', {}, h('strong', {}, n), h('span', { class: 'muted' }, name)))),
+      D.final.summary && h('div', { class: 'stack', style: 'margin-top: var(--s6)' }, D.final.summary.map((text) => h('p', {}, text))));
+  }
+
+  // ---- Directions -----------------------------------------------------------------------------
+  function directions() {
+    if (!D.directions.length) return;
+    let current = D.directions[0];
+    let view = 'screen';
+    const panel = h('div', { role: 'tabpanel' });
+    const tabs = D.directions.map((d) => h('button', {
+      class: 'tab', type: 'button', role: 'tab', 'aria-selected': 'false',
+      onclick: () => { current = d; view = 'screen'; draw(); },
+    }, d.shot && h('img', { src: d.shot, alt: '', loading: 'lazy' }), h('span', {}, d.name)));
+    function draw() {
+      tabs.forEach((tab, i) => tab.setAttribute('aria-selected', String(D.directions[i] === current)));
+      const src = view === 'system' ? current.system : current.screen;
+      panel.replaceChildren(
+        h('h3', {}, current.name),
+        h('p', { style: 'margin-top: var(--s2)' }, current.thesis),
+        current.notes.length && h('dl', { class: 'notes' }, current.notes.map((n) => [h('dt', {}, n.label), h('dd', {}, n.text)])),
+        h('div', { class: 'panel-head' },
+          h('div', { class: 'seg', role: 'group', 'aria-label': current.name },
+            h('button', { type: 'button', 'aria-pressed': String(view === 'screen'), onclick: () => { view = 'screen'; draw(); } }, L.viewScreen),
+            current.system && h('button', { type: 'button', 'aria-pressed': String(view === 'system'), onclick: () => { view = 'system'; draw(); } }, L.viewSystem)),
+          src && h('a', { href: src, target: '_blank', rel: 'noopener' }, L.openNewTab)),
+        src ? h('iframe', { src, title: `${current.name} — ${view === 'system' ? L.viewSystem : L.viewScreen}`, loading: 'lazy' })
+            : h('p', { class: 'empty' }, L.missingShot));
+    }
+    draw();
+    section('directions', L.navDirections, L.directionsIntro, h('div', { class: 'tabs', role: 'tablist' }, tabs), panel);
+  }
+
+  // ---- Findings -------------------------------------------------------------------------------
+  function findings() {
+    const filterKeys = D.kind === 'final' ? ['status', 'severity', 'kind', 'route'] : ['severity', 'kind', 'route'];
+    const options = {
+      status: ['open', 'resolved', 'deferred', 'wontfix'],
+      severity: ['high', 'medium', 'low'],
+      kind: ['visual', 'behavior', 'code'],
+      route: [...new Set(D.findings.map((f) => f.route || ''))],
+    };
+    // Filters live in the URL fragment so a filtered view can be reloaded or shared.
+    const params = new URLSearchParams(location.hash.startsWith('#findings?') ? location.hash.slice(10) : '');
+    const active = Object.fromEntries([...filterKeys, 'q'].map((key) => [key, params.get(key) || '']));
+    const list = h('div', {});
+    const tally = h('span', { class: 'muted num', role: 'status' });
+    const selects = {};
+    const controls = filterKeys.map((key) => {
+      selects[key] = h('select', { onchange: (event) => { active[key] = event.target.value; draw(true); } },
+        h('option', { value: '' }, L.all),
+        options[key].map((value) => h('option', { value }, key === 'route' ? routeTitle(value) : label(value))));
+      selects[key].value = active[key];
+      return h('label', { class: 'field' }, label(key), selects[key]);
+    });
+    let timer;
+    const search = h('input', { type: 'search', value: active.q, autocomplete: 'off', oninput: (event) => {
+      clearTimeout(timer);
+      // 250 ms debounce: long enough to skip per-keystroke redraws, short enough to feel live.
+      timer = setTimeout(() => { active.q = event.target.value.trim(); draw(true); }, 250);
+    } });
+    const clear = h('button', { class: 'linkish', type: 'button', onclick: () => {
+      for (const key of Object.keys(active)) active[key] = '';
+      for (const key of filterKeys) selects[key].value = '';
+      search.value = '';
+      draw(true);
+    } }, L.clearFilters);
+
+    function row(f) {
+      const shot = f.evidence && f.evidence.shot;
+      const caption = `${f.id} · ${f.rule || ''}`;
+      return h('article', { class: `finding${shot ? '' : ' no-shot'}` },
+        shot && h('button', { class: 'thumb', type: 'button', 'aria-label': `${L.enlarge}: ${caption}`, onclick: () => enlarge(shot, caption) },
+          h('img', { src: shot, alt: '', loading: 'lazy' })),
+        h('div', {},
+          h('div', { class: 'tags' },
+            h('span', { class: 'mono' }, f.id),
+            f.rule && h('span', { class: 'mono' }, f.rule),
+            h('span', { class: `sev sev-${f.severity}` }, `${L.severity}: ${label(f.severity)}`),
+            h('span', {}, label(f.kind)),
+            D.kind === 'final' && h('span', { class: `st-${f.status || 'open'}` }, label(f.status || 'open')),
+            f.needsBackend && h('span', {}, L.needsBackend)),
+          h('h4', {}, f.title),
+          h('div', { class: 'stack' },
+            f.detail && h('p', {}, f.detail),
+            f.fix && h('p', {}, h('span', { class: 'muted' }, `${L.fix}: `), f.fix),
+            f.deferredReason && h('p', {}, h('span', { class: 'muted' }, `${L.reason}: `), f.deferredReason),
+            f.file && h('p', { class: 'mono where' }, f.line ? `${f.file}:${f.line}` : f.file))));
+    }
+
+    function draw(updateUrl) {
+      const q = active.q.toLowerCase();
+      const shown = D.findings.filter((f) =>
+        filterKeys.every((key) => !active[key] || String(key === 'status' ? f.status || 'open' : key === 'route' ? f.route || '' : f[key]) === active[key]) &&
+        (!q || [f.id, f.rule, f.title, f.detail, f.fix, f.file].some((text) => String(text || '').toLowerCase().includes(q))));
+      tally.textContent = `${shown.length} ${L.ofWord} ${D.findings.length}`;
+      const filtered = Object.values(active).some(Boolean);
+      clear.hidden = !filtered;
+      if (updateUrl) {
+        const next = new URLSearchParams(Object.entries(active).filter(([, value]) => value));
+        history.replaceState(null, '', next.size ? `#findings?${next}` : '#findings');
+      }
+      if (!shown.length) {
+        list.replaceChildren(h('p', { class: 'empty' }, D.findings.length ? L.noResults : L.noFindings));
+        return;
+      }
+      const order = { high: 0, medium: 1, low: 2 };
+      const groups = new Map();
+      for (const f of shown) {
+        const key = f.route || '';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(f);
+      }
+      list.replaceChildren(...[...groups].map(([route, items]) =>
+        h('div', { class: 'group' },
+          h('header', {}, h('h3', {}, routeTitle(route)), routePath(route) && h('code', { class: 'muted' }, routePath(route)),
+            h('span', { class: 'muted num' }, items.length)),
+          items.sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3)).map(row))));
+    }
+    draw(false);
+    section('findings', L.navFindings, null,
+      h('div', { class: 'controls' }, controls, h('label', { class: 'field' }, L.search, search), tally, clear), list);
+  }
+
+  // ---- Before and after -----------------------------------------------------------------------
+  function beforeAfter() {
+    const before = new Map(D.shots.before.map((s) => [s.key, s]));
+    const after = new Map(D.shots.after.map((s) => [s.key, s]));
+    const all = [...D.shots.before, ...D.shots.after];
+    const routes = [...new Set(all.map((s) => s.route))];
+    let mode = 'slider';
+    const blocks = [];
+
+    function block(route) {
+      const mine = all.filter((s) => s.route === route);
+      const dims = { viewport: [...new Set(mine.map((s) => s.viewport))], theme: [...new Set(mine.map((s) => s.theme))], state: [...new Set(mine.map((s) => s.state))] };
+      const pick = { viewport: dims.viewport[0], theme: dims.theme[0], state: dims.state.includes('default') ? 'default' : dims.state[0] };
+      const stage = h('div', {});
+      const controls = ['viewport', 'theme', 'state'].filter((dim) => dims[dim].length > 1).map((dim) =>
+        h('div', { class: 'field' }, label(dim), h('div', { class: 'seg', role: 'group', 'aria-label': label(dim) },
+          dims[dim].map((value) => h('button', { type: 'button', 'data-dim': dim, 'data-value': value,
+            onclick: () => { pick[dim] = value; draw(); } }, value)))));
+      const wrap = h('div', { class: 'group' },
+        h('header', {}, h('h3', {}, routeTitle(route)), routePath(route) && h('code', { class: 'muted' }, routePath(route))),
+        h('div', { class: 'controls', style: 'margin-top: var(--s4)' }, controls), stage);
+      function draw() {
+        wrap.querySelectorAll('button[data-dim]').forEach((b) => b.setAttribute('aria-pressed', String(pick[b.dataset.dim] === b.dataset.value)));
+        const key = `${route}/${pick.state}.${pick.viewport}.${pick.theme}`;
+        const a = before.get(key);
+        const b = after.get(key);
+        const image = (shot, cls, alt) => h('img', { src: shot.src, class: cls, alt, loading: 'lazy', width: shot.width, height: shot.height });
+        if (!a || !b) {
+          const only = a || b;
+          stage.replaceChildren(h('p', { class: 'empty' }, L.missingShot),
+            only && h('figure', { style: 'margin: 0' }, h('figcaption', { class: 'muted' }, a ? L.before : L.after), image(only, '', a ? L.before : L.after)));
+          return;
+        }
+        if (mode === 'side') {
+          stage.replaceChildren(h('div', { class: 'side' },
+            h('figure', {}, h('figcaption', {}, L.before), image(a, '', `${L.before}: ${routeTitle(route)}`)),
+            h('figure', {}, h('figcaption', {}, L.after), image(b, '', `${L.after}: ${routeTitle(route)}`))));
+          return;
+        }
+        const frame = h('div', { class: 'ba' }, image(a, '', `${L.before}: ${routeTitle(route)}`), image(b, 'top', `${L.after}: ${routeTitle(route)}`), h('div', { class: 'rule' }));
+        const range = h('input', { type: 'range', min: 0, max: 100, value: 50, 'aria-label': L.sliderLabel,
+          oninput: (event) => frame.style.setProperty('--pos', `${event.target.value}%`) });
+        stage.replaceChildren(h('div', { class: 'slider' }, h('span', { class: 'slider-ends' }, L.before), range, h('span', { class: 'slider-ends' }, L.after)), frame);
+      }
+      blocks.push(draw);
+      draw();
+      return wrap;
+    }
+
+    const modeButtons = [['slider', L.compareSlider], ['side', L.compareSide]].map(([value, text]) =>
+      h('button', { type: 'button', 'aria-pressed': String(value === mode), onclick: () => {
+        mode = value;
+        modeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(['slider', 'side'][i] === mode)));
+        blocks.forEach((draw) => draw());
+      } }, text));
+    section('before-after', L.navBeforeAfter, null,
+      h('div', { class: 'field' }, L.compareMode, h('div', { class: 'seg', role: 'group', 'aria-label': L.compareMode }, modeButtons)),
+      routes.map(block));
+  }
+
+  // ---- Checks, checklist, changes, deferred ---------------------------------------------------
+  function checks() {
+    if (!D.checks.length) return;
+    const cell = (value) => h('td', { class: value === 'pass' ? 'st-resolved' : value === 'fail' ? 'st-open' : 'muted' },
+      value === 'pass' ? L.pass : value === 'fail' ? L.fail : L.notRun);
+    section('checks', L.navChecks, null, h('table', {},
+      h('thead', {}, h('tr', {}, [L.check, L.before, L.after, L.note].map((text) => h('th', { scope: 'col' }, text)))),
+      h('tbody', {}, D.checks.map((c) => h('tr', {}, h('td', {}, c.name), cell(c.before), cell(c.after), h('td', { class: 'muted' }, c.note || ''))))));
+  }
+
+  function checklist() {
+    const items = D.final.checklist || [];
+    if (!items.length) return;
+    const storeKey = `overhaul-checklist:${D.project.name}:${D.project.date || ''}`;
+    let done = {};
+    try { done = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { done = {}; }
+    const progress = h('p', { class: 'muted num', role: 'status' });
+    const update = () => { progress.textContent = `${items.filter((item) => done[item.id]).length} ${L.ofWord} ${items.length} ${L.checklistProgress}`; };
+    update();
+    section('checklist', L.navChecklist, L.checklistIntro, progress, h('ul', { class: 'list' }, items.map((item) =>
+      h('li', { style: 'padding: 0' }, h('label', { class: 'tick' },
+        h('input', { type: 'checkbox', checked: Boolean(done[item.id]), onchange: (event) => {
+          done[item.id] = event.target.checked;
+          try { localStorage.setItem(storeKey, JSON.stringify(done)); } catch { /* storage unavailable: ticks last for this visit only */ }
+          update();
+        } }),
+        h('span', {}, item.text, item.route && h('span', { class: 'muted' }, ` — ${routeTitle(item.route)}`)))))));
+  }
+
+  function changes() {
+    const items = D.final.changes || [];
+    if (!items.length) return;
+    section('changes', L.navChanges, null, h('ul', { class: 'list' }, items.map((c) =>
+      h('li', {}, h('h3', {}, c.title), c.detail && h('p', { class: 'muted', style: 'margin-top: var(--s1)' }, c.detail)))));
+  }
+
+  // ---- Compose --------------------------------------------------------------------------------
+  summary();
+  if (D.kind === 'findings') { directions(); findings(); }
+  else { beforeAfter(); checks(); checklist(); findings(); changes(); }
+
+  document.getElementById('bar-title').textContent = document.title;
+  const navLabels = { summary: L.navSummary };
+  const nav = document.getElementById('bar-nav');
+  const links = sections.map(({ id, title }) => h('a', { href: `#${id}` }, navLabels[id] || title));
+  nav.append(...links);
+  const spy = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      links.forEach((link) => link.setAttribute('aria-current', String(link.getAttribute('href') === `#${entry.target.id}`)));
+    }
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(({ id }) => spy.observe(document.getElementById(id)));
+})();
+</script>
+</body>
+</html>

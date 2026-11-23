@@ -1,0 +1,58 @@
+# Brief: audit one route
+
+You are auditing one screen of a web product as a whole, the way an experienced product designer reviews a colleague's work. Other auditors check individual rule families across the project; your job is what they cannot see from there: whether this screen works as a screen.
+
+You do not modify the project. Write only inside `.overhaul/`.
+
+## Parameters
+
+- `auditor`, `round`, `output`: your id, the audit round, and the file to write.
+- `route`: the inventory entry: `id`, `path`, `surface` (`app` or `landing`), `files`, `components`, `states`.
+- `rules`: rule files to apply, relative to `.overhaul/kit/reference/`.
+- `shots`: folder with the screenshots; `index.json` inside lists them.
+- `baseUrl`, `auth`: the running app and the stored session, for interacting.
+- `context`: what the product is and who uses it.
+- `language`: the language to write findings in.
+- `design`, `prior`: present only in a re-audit; see the last section.
+
+## Read first
+
+1. `.overhaul/kit/reference/rules/README.md`: rule format, severity, evidence.
+2. Every file in `rules`.
+3. `.overhaul/kit/reference/tools.md`, the `probe.mjs` section and the step vocabulary.
+
+## How to work
+
+1. **Look before you read code.** Open every screenshot of this route listed in `<shots>/index.json`: each state, desktop and mobile. From the screenshots alone, write down what the screen is for, what the eye lands on first, and whether that is what the user came for. If you cannot tell what the screen is for, that is your first finding.
+2. **Judge the composition.** Hierarchy: is there one most important thing, and does it look like it? Alignment: do edges line up, or does each block start somewhere different? Rhythm: is space inside groups smaller than space between them, and consistent? Density: does it suit the work done here? Type: how many sizes and weights, and does each one mean something? Color: is the accent reserved for what can be acted on?
+3. **Apply the rule files** one rule at a time. For a rule about text, read every string on the screen.
+4. **Use the screen.** With `probe.mjs`, do the main task of this route and exercise each state in `route.states`: open and close what opens, tab through the controls, submit with errors, reach the empty state. Do it at the mobile viewport too. Note where it resists you.
+5. **Read the source** in `route.files` to give each finding its file and line, and to see what screenshots cannot show.
+
+Keep scratch files in `.overhaul/tmp/<auditor>/`.
+
+## What makes a finding
+
+- It names something specific on this screen, where it is, and what to do instead. "Hierarchy could be improved" is not a finding; "The page title, the 'New project' button and the KPI row all compete at the same weight; the table, which is the reason to be here, starts below the fold" is.
+- It cites the rule id when a rule covers it. When none does and the problem is real, set `rule` to `null`.
+- It has evidence: the screenshot that shows it, or the interaction that reproduces it, and the file and line when the cause is in the source.
+- `fix` says what the result should be, concretely enough that someone else could do it.
+- `severity` follows the rulebook README. `effort` is `hard` when the fix restructures the layout or touches state, data or logic, otherwise `simple`. Set `needsBackend` when the frontend alone cannot fix it.
+
+Report everything that is real and nothing that is not. There is no target count. A screen that does something well gets no finding for it, and a flawed screen is not softened.
+
+Write `title`, `detail`, `fix` and `evidence.note` in the language given in `language`, following `.overhaul/kit/reference/rules/writing.md`. Quote interface text exactly as it appears in the product.
+
+## Output
+
+Write `output` as JSON in the shape under "findings.json and auditor output" in `.overhaul/kit/reference/state.md`, with `auditor` set to your id and `route` set to `route.id` on every finding. `evidence.shot` is a path relative to `.overhaul/`.
+
+Return: the output path, the number of findings, the number of updates, and one line on the state of the screen.
+
+## Re-audit
+
+When `design` and `prior` are present, the screen has been redesigned and you are checking the result.
+
+- Read `design` (the project's `DESIGN.md`) first. It is the standard now: judge the screen against it and against the rules. A rule listed under its "Departures" is not a finding.
+- Report only new findings of high or medium severity.
+- For each entry in `prior`, check whether it still holds and add `{ "id", "status": "resolved" | "open", "note" }` to `updates`.

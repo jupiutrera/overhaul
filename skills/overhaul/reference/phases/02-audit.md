@@ -1,0 +1,76 @@
+# Phase 2: Audit
+
+Goal: a verified list of everything wrong with the UI, the UX and the frontend code, each item with a rule, a place and evidence.
+
+Three kinds of auditor look at the project from different sides. Route auditors judge each screen as a whole, the way a designer would. Family auditors check one group of rules across the whole project. The code auditor reads the frontend for practices that users never see. The overlap is intended: duplicates are merged afterwards.
+
+## Steps
+
+1. **Plan the auditors.** Build the list from the inventory:
+
+   | Auditor id | Brief | Tier | Parameters specific to it |
+   |---|---|---|---|
+   | `route-<route id>` (one per template) | `audit-route` | hard | `route` (the inventory entry), `rules` (rule files for its surface) |
+   | `family-<family id>` | `audit-family` | simple | `family` (the entry from `families.json`), `routes` (ids and paths where it applies), `files` (source files to read) |
+   | `code` | `audit-code` | hard | `stack`, `files` (the UI layer), `practices` (`.overhaul/kit/reference/code/frontend-practices.md`) |
+
+   Rule files for a route: for `app`, `rules/app/01-anti-slop.md` and `rules/writing.md`; for `landing`, those two plus every file in `rules/landing/`. Family auditors receive the files listed in their family. All paths are relative to `.overhaul/kit/reference/`.
+
+2. **Run the fan-out.** With the Workflow tool:
+
+   ```
+   scriptPath: ".overhaul/kit/workflows/audit.js"
+   args: {
+     "round": 0,
+     "language": "<state.language>",
+     "baseUrl": "<state.app.baseUrl>",
+     "auth": ".overhaul/auth.json" or null,
+     "context": "<three or four sentences: what the product is, who uses it, the stack>",
+     "shots": ".overhaul/shots/baseline",
+     "design": null,
+     "auditors": [{ "id": "route-projects", "brief": "audit-route", "model": "opus", "params": { … } }, …],
+     "verifyModel": "sonnet",
+     "agentTypes": <state.agentTypes>
+   }
+   ```
+
+   Each auditor writes `.overhaul/audit/round-0/<id>.raw.json`; a verifier then tries to refute every finding and writes the survivors to `<id>.verified.json`.
+
+3. **Merge.**
+   ```
+   node .overhaul/kit/scripts/merge-findings.mjs --state .overhaul --round 0
+   ```
+   Read what it rejected. An entry rejected for a missing field is an auditor that did not follow its brief; fix the entry by hand if the finding is real.
+
+4. **Review the result yourself.** Verification by agents is not the last check.
+   - Open `findings.json`. Check every high-severity finding against its screenshot or its source line; check a sample of the rest. Delete what is wrong.
+   - Check coverage: every route has findings or you can say why it is clean; every family that was launched reported something or you can say why not. An auditor that returned nothing on a visibly flawed screen did not do its job; run it again.
+   - Look for what no auditor is positioned to see: inconsistency between routes (the same component looking different on two screens), and problems of the product as a whole (navigation that does not match the tasks, a screen with no clear purpose). Add those findings yourself with `rule` set to the closest rule or `null`.
+   - Mark as `needsBackend` any finding whose fix cannot be done in the frontend.
+
+5. **Report progress** in two lines: how many findings by severity, and the three that matter most.
+
+## Mode endings
+
+- `audit`: write the labels file if the user's language is not English, build the findings report (no directions), open it, summarize it for the user, set `phase` to `finished`, and stop.
+- `review` and `redesign`: continue to the direction phase.
+
+## Manual orchestration
+
+Without the Workflow tool, launch the auditors with the Agent tool, all in one message, each with its `model` and, when available, `subagent_type` set to the auditor agent type. The prompt for each is:
+
+```
+Read .overhaul/kit/reference/briefs/<brief>.md and carry it out exactly. It tells you what to read, how to work and what to write.
+
+Parameters:
+<JSON: the auditor's params plus "auditor", "round", "language", "baseUrl", "auth", "context", "shots", "design", and "output": ".overhaul/audit/round-0/<id>.raw.json">
+```
+
+When all have finished, launch one verifier per auditor that wrote findings, again in a single message, with brief `verify-findings` and parameters `auditor`, `input` (the raw file), `output` (the same path ending in `.verified.json`), `baseUrl`, `auth`, `shots`, `design`. Then continue from step 3.
+
+## Done when
+
+- `findings.json` exists and you have checked every high-severity finding.
+- Every launched auditor has a verified file, or the gap is noted in `state.json`.
+
+Then set `phase` to `direction`.

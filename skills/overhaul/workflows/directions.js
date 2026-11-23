@@ -1,0 +1,89 @@
+export const meta = {
+  name: 'overhaul-directions',
+  description: 'Design three art directions on the key screen, critique each one, and revise once',
+  whenToUse: 'Phase 3 of the overhaul skill. Args are described in reference/phases/03-direction.md.',
+  phases: [
+    { title: 'Design', detail: 'one designer per lens' },
+    { title: 'Critique', detail: 'each sample checked against the rulebook and its lens' },
+    { title: 'Revise', detail: 'the designer fixes what the critique found' },
+  ],
+}
+
+// Control flow only. What each agent does is in its brief under .overhaul/kit/reference/briefs/.
+
+const A = args || {}
+if (!Array.isArray(A.directions) || A.directions.length === 0) throw new Error('args.directions must be a non-empty array')
+const models = A.models || {}
+
+const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
+const briefPrompt = (brief, params) =>
+  `Read .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
+
+const dirOf = (direction) => `.overhaul/directions/${direction.id}`
+const designParams = (direction) => ({
+  id: direction.id,
+  lens: direction.lens,
+  context: A.context,
+  keyScreen: A.keyScreen,
+  findingsSummary: A.findingsSummary,
+  darkTheme: Boolean(A.darkTheme),
+  language: A.language || 'en',
+  output: dirOf(direction),
+})
+
+const DESIGN_RESULT = {
+  type: 'object',
+  properties: { dir: { type: 'string' }, name: { type: 'string' }, thesis: { type: 'string' } },
+  required: ['dir', 'name'],
+}
+
+const CRITIQUE_RESULT = {
+  type: 'object',
+  properties: {
+    pass: { type: 'boolean' },
+    high: { type: 'integer' },
+    medium: { type: 'integer' },
+    low: { type: 'integer' },
+    firstImpression: { type: 'string' },
+  },
+  required: ['pass'],
+}
+
+const results = await pipeline(
+  A.directions,
+  (direction) =>
+    agent(briefPrompt('design-direction', designParams(direction)), {
+      label: `design:${direction.id}`, phase: 'Design', model: models.design, schema: DESIGN_RESULT, ...agentType('designer'),
+    }),
+  async (design, direction) => {
+    if (!design) return { id: direction.id, status: 'design-failed' }
+    const critique = await agent(
+      briefPrompt('critique-direction', { id: direction.id, lens: direction.lens, context: A.context, language: A.language || 'en', dir: dirOf(direction) }),
+      { label: `critique:${direction.id}`, phase: 'Critique', model: models.critique, schema: CRITIQUE_RESULT, ...agentType('verifier') },
+    )
+    return { id: direction.id, name: design.name, thesis: design.thesis || '', critique }
+  },
+  async (state, direction) => {
+    if (state.status) return state
+    const { critique } = state
+    const summary = { id: state.id, name: state.name, thesis: state.thesis, dir: dirOf(direction) }
+    if (!critique) return { ...summary, status: 'not-critiqued' }
+    if (critique.pass) return { ...summary, status: 'ready', firstImpression: critique.firstImpression || '' }
+    const revised = await agent(
+      briefPrompt('design-direction', { ...designParams(direction), revise: `${dirOf(direction)}/critique.json` }),
+      { label: `revise:${direction.id}`, phase: 'Revise', model: models.design, schema: DESIGN_RESULT, ...agentType('designer') },
+    )
+    return {
+      ...summary,
+      status: revised ? 'revised' : 'revision-failed',
+      issues: { high: critique.high || 0, medium: critique.medium || 0, low: critique.low || 0 },
+      firstImpression: critique.firstImpression || '',
+    }
+  },
+)
+
+const done = results.map((result, index) => result || { id: A.directions[index].id, status: 'design-failed' })
+const unfinished = done.filter((d) => d.status !== 'ready' && d.status !== 'revised')
+if (unfinished.length) log(`Needs the integrator: ${unfinished.map((d) => `${d.id} (${d.status})`).join(', ')}`)
+
+return { directions: done, unfinished: unfinished.map((d) => d.id) }

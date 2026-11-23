@@ -1,0 +1,96 @@
+{
+  "note": "Audit families. One auditor per family by default; on a large project split a family into one auditor per section. Launch only families whose 'present_when' holds for the project. 'surface' says which kind of route the family applies to.",
+  "families": [
+    {
+      "id": "anti-slop",
+      "surface": ["app", "landing"],
+      "sections": ["app/01-anti-slop.md"],
+      "present_when": "always",
+      "primary_evidence": "screenshots"
+    },
+    {
+      "id": "buttons-controls",
+      "surface": ["app", "landing"],
+      "sections": ["app/02-buttons.md", "app/05-checkbox-radio-switch.md", "app/16-icons.md", "app/17-badges-chips-tags.md"],
+      "present_when": "always (every project has buttons); drop a section whose component does not exist",
+      "primary_evidence": "source, then screenshots"
+    },
+    {
+      "id": "forms",
+      "surface": ["app", "landing"],
+      "sections": ["app/03-inputs.md", "app/04-forms.md", "app/20-search-filters.md", "app/22-settings.md"],
+      "present_when": "the project has any text input, form, search box, filter or settings screen",
+      "primary_evidence": "running app (type, blur, submit), then source"
+    },
+    {
+      "id": "overlays",
+      "surface": ["app", "landing"],
+      "sections": ["app/06-menus.md", "app/07-modals.md", "app/08-tooltips-popovers.md", "app/09-toasts-alerts.md"],
+      "present_when": "the project has a dropdown, select, modal, dialog, tooltip, popover, toast or inline alert",
+      "primary_evidence": "running app (open, Esc, outside click, Tab), then source"
+    },
+    {
+      "id": "data-display",
+      "surface": ["app"],
+      "sections": ["app/10-cards.md", "app/11-tables.md", "app/12-lists.md", "app/15-images-media.md"],
+      "present_when": "the project has cards, tables, lists, images or avatars",
+      "primary_evidence": "screenshots and source"
+    },
+    {
+      "id": "navigation-chrome",
+      "surface": ["app"],
+      "sections": ["app/13-navigation.md", "app/14-header-sticky-bars.md"],
+      "present_when": "the project has more than one route, tabs, or a sticky header or bar",
+      "primary_evidence": "running app (navigate, back, reload), then source"
+    },
+    {
+      "id": "loading-empty",
+      "surface": ["app"],
+      "sections": ["app/18-loading.md", "app/19-empty-states.md"],
+      "present_when": "the project loads data asynchronously or can show an empty collection",
+      "primary_evidence": "running app (throttle, empty data), then source"
+    },
+    {
+      "id": "text",
+      "surface": ["app", "landing"],
+      "sections": ["app/21-text.md"],
+      "present_when": "always",
+      "primary_evidence": "source (type scale, line height), then screenshots"
+    },
+    {
+      "id": "copy",
+      "surface": ["app", "landing"],
+      "sections": ["writing.md"],
+      "present_when": "always",
+      "primary_evidence": "screenshots, then the strings in the source (labels, messages, empty states, errors)"
+    },
+    {
+      "id": "layout-color-motion",
+      "surface": ["app", "landing"],
+      "sections": ["app/23-page-layout.md", "app/24-dark-mode.md"],
+      "present_when": "always; include dark mode only when the project ships a dark theme",
+      "primary_evidence": "source (tokens, global CSS), then screenshots"
+    },
+    {
+      "id": "landing-structure",
+      "surface": ["landing"],
+      "sections": ["landing/00-scope.md", "landing/01-hero.md", "landing/02-sections-rhythm.md", "landing/04-cta-conversion.md", "landing/07-nav-footer.md"],
+      "present_when": "at least one route is a landing",
+      "primary_evidence": "screenshots (full page, desktop and mobile)"
+    },
+    {
+      "id": "landing-voice",
+      "surface": ["landing"],
+      "sections": ["landing/00-scope.md", "landing/03-typography.md", "landing/08-copy-proof.md"],
+      "present_when": "at least one route is a landing",
+      "primary_evidence": "screenshots and source"
+    },
+    {
+      "id": "landing-media-motion-perf",
+      "surface": ["landing"],
+      "sections": ["landing/00-scope.md", "landing/05-media.md", "landing/06-motion.md", "landing/09-performance-tech.md"],
+      "present_when": "at least one route is a landing",
+      "primary_evidence": "running page (scroll, reduced motion, no JavaScript), then source"
+    }
+  ]
+}

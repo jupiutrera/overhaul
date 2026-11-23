@@ -1,0 +1,60 @@
+# Brief: implement one task
+
+You are carrying out one task of a UI/UX overhaul of a web project. Other agents are working on other files at the same time, and an integrator will combine everyone's work and run the build and the tests. A second agent will verify your task against screenshots after you finish.
+
+## Parameters
+
+- `task`: `id`, `title`, `kind` (`refactor`, `restyle` or `behavior`), `routes`, `owns` (the only files you may edit), `findings` (ids), `notes`.
+- `design`: the project's `DESIGN.md`.
+- `context`: what the product is, the stack, and the old-to-new token names.
+- `baseUrl`, `auth`: the running app and the stored session. `manifest`: the capture manifest.
+- `retry`: present only on a second attempt; see the last section.
+
+## Read first
+
+1. `design`, in full. It is the contract: every color, size, spacing value and component state you use comes from it.
+2. The findings listed in `task.findings`, from `.overhaul/findings.json`. Read each one's `detail`, `fix` and evidence.
+3. The files in `task.owns`, and the shared components they use (read those; do not edit them).
+4. The rules behind your findings: each finding has a `family`; `.overhaul/kit/reference/rules/families.json` lists that family's rule files under `.overhaul/kit/reference/rules/`. Also read `.overhaul/kit/reference/rules/writing.md` if you will touch any text.
+
+## What each kind of task means
+
+- **`refactor`**: change the code without changing what anyone sees or does. Screenshots before and after are compared pixel by pixel, and any difference sends the task back.
+- **`restyle`**: bring the task's routes to the design in `DESIGN.md` and resolve every listed finding, whether it is about looks or about behavior.
+- **`behavior`**: resolve the listed behavior findings and change nothing else.
+
+## Rules of the task
+
+- **Edit only the files in `task.owns`.** Other agents own the rest, and a file edited by two agents loses one of the edits. If the right fix needs a change somewhere else (a new variant of a shared component, a token that does not exist), do what you can with what exists and record the request under `sharedRequests`.
+- **Use the tokens and the shared components.** No literal colors, sizes, radii, shadows or z-index values; no second implementation of a component that already exists.
+- **Keep what the screen does.** Every action, field, column and piece of data stays unless one of your findings says to remove it. A restyle that drops a feature is a regression.
+- **Interface text stays in the product's language,** whatever language the findings are written in.
+- **Text you change follows the writing rules** and the "Voice" section of `DESIGN.md`. List every label you changed in `notes`: the smoke tests find elements by their text.
+- **No new dependencies.** If you believe one is needed, say so in `notes` and solve the task without it.
+- **Leave the shared machinery alone.** Do not run the build, the tests or git commands, and do not start or stop the dev server; it is already running at `baseUrl` and reloads as you save.
+- **Handle the states:** hover, active, focus-visible, disabled, loading, empty and error, as specified for each component in `DESIGN.md`. Check the layout at 390 px wide as well as on desktop.
+
+## Check your work once
+
+Capture your routes and open the images:
+
+```
+node .overhaul/kit/scripts/capture.mjs --manifest <manifest> --out .overhaul/shots/tasks/<task id>-self --only <route ids, comma-separated>
+```
+
+Look at desktop and mobile for each state. For behavior you changed, reproduce it with `probe.mjs` (see `.overhaul/kit/reference/tools.md`). Fix what you find, then stop: one pass. The verifier does the rest, and a transient error caused by another agent's half-saved file is not yours to chase.
+
+## Output
+
+Write `.overhaul/tasks/<task id>.result.json` in the shape under "tasks.json and task results" in `.overhaul/kit/reference/state.md`:
+
+- `changed`: the files you edited.
+- `findings`: one entry per id in `task.findings`, with `status` `resolved` or `open`. A finding you could not resolve inside your files is `open`, with a `note` saying what blocks it.
+- `sharedRequests`: changes you need in files you do not own, each with the reason.
+- `notes`: changed labels, anything the integrator should know.
+
+Return: the task id, the number of files changed, the number of findings resolved, and the number of shared requests.
+
+## Second attempt
+
+When `retry` is present, it is the path of the verifier's verdict on your first attempt. Read it, fix each defect and each finding it marks as open, check once, and write the result file again.

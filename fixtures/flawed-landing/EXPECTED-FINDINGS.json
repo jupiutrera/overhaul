@@ -1,0 +1,298 @@
+[
+  {
+    "rule_id": "SLOP-01",
+    "rule_text_es": "Nada de degradados morado→azul (ni rosa→naranja) como identidad por defecto.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "The hero background is a purple-to-blue gradient (#6d28d9 to #2563eb); buttons, metrics and CTA reuse the same gradient."
+  },
+  {
+    "rule_id": "SLOP-02",
+    "rule_text_es": "Nada de texto con degradado en titulares.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "The hero headline uses a text gradient via background-clip: text."
+  },
+  {
+    "rule_id": "SLOP-03",
+    "rule_text_es": "No usar la paleta de la librería sin tocar (el índigo/violeta por defecto de Tailwind o shadcn): elige y ajusta tus colores.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "The page uses the default Tailwind indigo/violet palette (#6366f1, #8b5cf6, #4f46e5) untouched."
+  },
+  {
+    "rule_id": "SLOP-04",
+    "rule_text_es": "Nada de glassmorphism o `backdrop-filter` sin una función real (contenido que pasa por debajo).",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Feature cards and the nav use glassmorphism (translucent white plus backdrop-filter) over backgrounds with nothing passing underneath."
+  },
+  {
+    "rule_id": "SLOP-05",
+    "rule_text_es": "Nada de resplandores de neón, bordes brillantes ni sombras de colores.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Primary buttons have a violet neon glow (box-shadow 0 0 24px rgba(139,92,246,.7)) and cards use colored shadows."
+  },
+  {
+    "rule_id": "SLOP-06",
+    "rule_text_es": "Nada de fondos decorativos: manchas difuminadas, rejillas de puntos, partículas, auroras.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Three decorative blurred blobs (filter: blur(80px)) sit behind the hero."
+  },
+  {
+    "rule_id": "SLOP-14",
+    "rule_text_es": "No centrar todo: las apps se leen alineadas a la izquierda.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Everything is centered (body text-align: center), including paragraphs and cards."
+  },
+  {
+    "rule_id": "SLOP-15",
+    "rule_text_es": "No recurrir siempre a la rejilla simétrica de tres columnas con icono, título y dos líneas.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Features, testimonials and pricing all use the same symmetric three-column grid of icon + title + two lines."
+  },
+  {
+    "rule_id": "SLOP-19",
+    "rule_text_es": "Nada de emojis como iconos ni en títulos, botones o etiquetas.",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "Features use emoji as icons (🚀 🔒 ✨ 🔗 📊 🤝)."
+  },
+  {
+    "rule_id": "SLOP-21",
+    "rule_text_es": "Nada de icono dentro de un cuadrado redondeado de color encima de cada título.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Each feature icon sits in a gradient rounded square on top of the title."
+  },
+  {
+    "rule_id": "SLOP-22",
+    "rule_text_es": "Nada de destellos (✨) ni degradados para señalar que algo \"lleva IA\".",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "The \"AI-Powered Insights\" feature is flagged with a ✨ sparkle."
+  },
+  {
+    "rule_id": "SLOP-23",
+    "rule_text_es": "Nada de badges \"Nuevo\", \"Pro\" o \"Beta\" decorativos.",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "A decorative \"New\" pill sits above the hero headline (and \"Most Popular\" on pricing)."
+  },
+  {
+    "rule_id": "SLOP-27",
+    "rule_text_es": "No hacer `scale(1.05)` ni levantar la card en cada hover.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Every feature card lifts and scales to 1.05 on hover."
+  },
+  {
+    "rule_id": "SLOP-28",
+    "rule_text_es": "No animar la aparición de cada sección al hacer scroll.",
+    "kind": "behavior",
+    "route": "/",
+    "file": "main.js",
+    "description": "Every section fades and slides in on scroll through an IntersectionObserver (.reveal)."
+  },
+  {
+    "rule_id": "SLOP-31",
+    "rule_text_es": "Nada de contadores que suben desde cero ni barras que se llenan solas para impresionar.",
+    "kind": "behavior",
+    "route": "/",
+    "file": "main.js",
+    "description": "The metrics count up from 0 when they scroll into view."
+  },
+  {
+    "rule_id": "SLOP-33",
+    "rule_text_es": "Nada de frases de marketing vacías: \"potencia tu flujo de trabajo\", \"sin fricciones\", \"lleva tu productividad al siguiente nivel\".",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "Empty marketing phrases: \"Supercharge Your Workflow Like Never Before\", \"Take your productivity to the next level with seamless, AI-powered collaboration that just works\"."
+  },
+  {
+    "rule_id": "SLOP-39",
+    "rule_text_es": "Mayúscula solo en la primera palabra, no En Cada Palabra Del Título.",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "Headings use Title Case On Every Word (\"Powerful Features For Modern Teams\", \"Loved By Teams Everywhere\", \"Simple, Transparent Pricing\")."
+  },
+  {
+    "rule_id": "SLOP-42",
+    "rule_text_es": "Nada de lorem ipsum, métricas inventadas (\"+10.000 usuarios\") ni testimonios falsos.",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "Invented metrics: 10,000+ happy teams, 99.9% uptime, 2,500,000+ tasks completed."
+  },
+  {
+    "rule_id": "SLOP-42",
+    "rule_text_es": "Nada de lorem ipsum, métricas inventadas (\"+10.000 usuarios\") ni testimonios falsos.",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "Fabricated testimonials with generic names and companies (Sarah Johnson CEO TechCorp, Michael Chen CTO StartupXYZ)."
+  },
+  {
+    "rule_id": "SLOP-46",
+    "rule_text_es": "No duplicar la misma acción en tres sitios de la pantalla.",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "The same sign-up action is repeated in the hero (x3), in every pricing card, in the final CTA (x2) and in the nav under different names."
+  },
+  {
+    "rule_id": "BTN-01",
+    "rule_text_es": "En cada pantalla hay una sola acción primaria.",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "The hero shows three equally weighted gradient primary buttons (\"Get Started Free\", \"Start Free Trial\", \"Book A Demo\") plus a fourth ghost button."
+  },
+  {
+    "rule_id": "CARD-12",
+    "rule_text_es": "El hover no cambia el tamaño.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Feature card hover changes the size of the card (scale 1.05), shifting its footprint."
+  },
+  {
+    "rule_id": "TEXT-02",
+    "rule_text_es": "Interlineado inverso al tamaño: 1,4–1,6 en cuerpo y 1,1–1,25 en titulares.",
+    "kind": "code",
+    "route": "/",
+    "file": "style.css",
+    "description": "The 72px hero headline has line-height 1.5 where a tight 1.1-1.25 is expected for large headings."
+  },
+  {
+    "rule_id": "TEXT-09",
+    "rule_text_es": "Texto alineado a la izquierda, nunca justificado.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "The \"Built For The Way You Work\" paragraph is justified."
+  },
+  {
+    "rule_id": "TEXT-11",
+    "rule_text_es": "Contraste mínimo de 4,5:1, sin llegar a negro puro sobre blanco puro.",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "Section subtitles and the logo wall use light gray (#9ca3af, #d1d5db) on white/near-white, far below 4.5:1."
+  },
+  {
+    "rule_id": "PAGE-03",
+    "rule_text_es": "`100dvh` en lugar de `100vh` en móvil.",
+    "kind": "code",
+    "route": "/",
+    "file": "style.css",
+    "description": "The hero uses min-height: 100vh instead of 100dvh."
+  },
+  {
+    "rule_id": "PAGE-08",
+    "rule_text_es": "Escala de `z-index` con tokens; nada de 9999.",
+    "kind": "code",
+    "route": "/",
+    "file": "style.css",
+    "description": "The fixed nav uses z-index: 9999."
+  },
+  {
+    "rule_id": "PAGE-09",
+    "rule_text_es": "Respetar `prefers-reduced-motion` y el tamaño de fuente del sistema.",
+    "kind": "code",
+    "route": "/",
+    "file": "style.css",
+    "description": "There is no prefers-reduced-motion handling for the reveal, count-up, smooth scroll and hover animations."
+  },
+  {
+    "rule_id": "PAGE-10",
+    "rule_text_es": "Animaciones de 150–250 ms, solo con `transform` y `opacity`, y nunca `transition: all`.",
+    "kind": "code",
+    "route": "/",
+    "file": "style.css",
+    "description": "Buttons, cards, nav links and the reveal animation use transition: all."
+  },
+  {
+    "rule_id": "IMG-01",
+    "rule_text_es": "Reservar siempre ancho y alto, o `aspect-ratio`.",
+    "kind": "code",
+    "route": "/",
+    "file": "index.html",
+    "description": "The hero mockup image has no width/height or aspect-ratio (the testimonial avatars have none either)."
+  },
+  {
+    "rule_id": "IMG-07",
+    "rule_text_es": "Texto alternativo.",
+    "kind": "code",
+    "route": "/",
+    "file": "index.html",
+    "description": "The hero mockup and the testimonial avatars have no alt attribute."
+  },
+  {
+    "rule_id": "INP-01",
+    "rule_text_es": "Etiqueta siempre visible; el placeholder no es una etiqueta.",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "The newsletter email field has only a placeholder and no label."
+  },
+  {
+    "rule_id": "BAR-01",
+    "rule_text_es": "`scroll-margin-top` igual a su altura para los anclajes.",
+    "kind": "code",
+    "route": "/",
+    "file": "style.css",
+    "description": "The fixed nav links jump to #features, #pricing, etc. but the sections have no scroll-margin-top, so headings land under the nav."
+  },
+  {
+    "rule_id": "LANDING",
+    "rule_text_es": "",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "Fake \"Trusted by the world's most innovative teams\" logo wall made of generic placeholder company names in light gray text."
+  },
+  {
+    "rule_id": "LANDING",
+    "rule_text_es": "",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "Fake urgency on the pricing card: \"Only 3 spots left at this price!\" for a self-serve SaaS plan."
+  },
+  {
+    "rule_id": "LANDING",
+    "rule_text_es": "",
+    "kind": "visual",
+    "route": "/",
+    "file": "index.html",
+    "description": "The hero shows an abstract placeholder dashboard illustration instead of the real product, so the page never shows what FlowSync does."
+  },
+  {
+    "rule_id": "LANDING",
+    "rule_text_es": "",
+    "kind": "visual",
+    "route": "/",
+    "file": "style.css",
+    "description": "The translucent white nav (15% white) with white links becomes illegible when it scrolls over the white and pale sections below the hero."
+  }
+]

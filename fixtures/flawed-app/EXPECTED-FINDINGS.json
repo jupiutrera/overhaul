@@ -1,0 +1,658 @@
+[
+  {
+    "rule_id": "SLOP-01",
+    "rule_text_es": "Nada de degradados morado→azul (ni rosa→naranja) como identidad por defecto.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/pages.css",
+    "description": "The dashboard greeting banner (and primary buttons) use a purple-to-blue gradient (#8b5cf6 to #3b82f6) as the default identity."
+  },
+  {
+    "rule_id": "SLOP-02",
+    "rule_text_es": "Nada de texto con degradado en titulares.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/pages.css",
+    "description": "The banner headline \"Welcome back, Alex!\" is painted with a text gradient via background-clip: text."
+  },
+  {
+    "rule_id": "SLOP-04",
+    "rule_text_es": "Nada de glassmorphism o `backdrop-filter` sin una función real (contenido que pasa por debajo).",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/pages.css",
+    "description": "The \"glass-chip\" blocks inside the banner use backdrop-filter blur over a flat gradient with no content passing underneath."
+  },
+  {
+    "rule_id": "SLOP-10",
+    "rule_text_es": "Nunca cards dentro de cards.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "Each recent-activity entry is a full \"card\" (border, shadow, radius) rendered inside the \"activity-card\" container card."
+  },
+  {
+    "rule_id": "SLOP-11",
+    "rule_text_es": "Nada de borde izquierdo de color como adorno en cards y avisos.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "Every KPI card gets a 4px colored left border used purely as decoration."
+  },
+  {
+    "rule_id": "SLOP-14",
+    "rule_text_es": "No centrar todo: las apps se leen alineadas a la izquierda.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/pages.css",
+    "description": "The banner, the tip cards and all page and section titles are center-aligned instead of left-aligned."
+  },
+  {
+    "rule_id": "SLOP-15",
+    "rule_text_es": "No recurrir siempre a la rejilla simétrica de tres columnas con icono, título y dos líneas.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "The \"Tips to get started\" block is the symmetric three-column grid of icon + title + two lines of text."
+  },
+  {
+    "rule_id": "SLOP-19",
+    "rule_text_es": "Nada de emojis como iconos ni en títulos, botones o etiquetas.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "KPI and tip cards use emoji as icons (📊 ✅ ⏰ 👥 📁); the sidebar nav and row actions do the same."
+  },
+  {
+    "rule_id": "SLOP-27",
+    "rule_text_es": "No hacer `scale(1.05)` ni levantar la card en cada hover.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/pages.css",
+    "description": "Every card lifts and scales to 1.05 on hover (translateY(-4px) scale(1.05))."
+  },
+  {
+    "rule_id": "SLOP-31",
+    "rule_text_es": "Nada de contadores que suben desde cero ni barras que se llenan solas para impresionar.",
+    "kind": "behavior",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "KPI values count up from 0 on every load via the CountUp component."
+  },
+  {
+    "rule_id": "SLOP-36",
+    "rule_text_es": "Nada de saludos de relleno (\"¡Bienvenido de nuevo! 👋\") ocupando la mejor zona de la pantalla.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "The best screen area is spent on a filler greeting \"Welcome back, Alex! 👋\" with a vague marketing subtitle."
+  },
+  {
+    "rule_id": "CARD-03",
+    "rule_text_es": "El padding de la card es mayor o igual que el gap entre sus hijos.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/pages.css",
+    "description": "KPI cards have 12px padding while the gap between their children is 20px, so padding is smaller than the internal gap."
+  },
+  {
+    "rule_id": "BTN-01",
+    "rule_text_es": "En cada pantalla hay una sola acción primaria.",
+    "kind": "visual",
+    "route": "/projects/new",
+    "file": "src/pages/NewProject.tsx",
+    "description": "The form shows two equally weighted gradient primary buttons: \"Create Project\" and \"Create & Add Tasks\" (the header and sidebar add a third and fourth \"New project\")."
+  },
+  {
+    "rule_id": "BTN-02",
+    "rule_text_es": "La etiqueta nombra la acción (\"Eliminar proyecto\"), nunca \"Sí / No / OK\".",
+    "kind": "visual",
+    "route": "/projects/:id",
+    "file": "src/components/Modal.tsx",
+    "description": "The delete confirmation dialog uses \"Yes\" / \"No\" as button labels instead of naming the action."
+  },
+  {
+    "rule_id": "BTN-09",
+    "rule_text_es": "Se desactiva tras el primer clic para evitar envíos dobles.",
+    "kind": "behavior",
+    "route": "/projects/new",
+    "file": "src/pages/NewProject.tsx",
+    "description": "The submit button is not disabled while submitting (only \"disabled={!isValid}\"), so a double click creates the project twice."
+  },
+  {
+    "rule_id": "BTN-17",
+    "rule_text_es": "Los de solo icono llevan `aria-label` y tooltip.",
+    "kind": "visual",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "Row action buttons (✏️ 🗑️) are icon-only with no aria-label and no tooltip (the header search and bell buttons have the same problem)."
+  },
+  {
+    "rule_id": "INP-01",
+    "rule_text_es": "Etiqueta siempre visible; el placeholder no es una etiqueta.",
+    "kind": "visual",
+    "route": "/projects/new",
+    "file": "src/pages/NewProject.tsx",
+    "description": "Project name, Client and Budget have only a placeholder and no visible label."
+  },
+  {
+    "rule_id": "INP-07",
+    "rule_text_es": "Permitir pegar siempre, también en contraseñas y códigos.",
+    "kind": "behavior",
+    "route": "/projects/new",
+    "file": "src/pages/NewProject.tsx",
+    "description": "The client email field blocks pasting with onPaste preventDefault."
+  },
+  {
+    "rule_id": "INP-09",
+    "rule_text_es": "Validar al salir del campo, no mientras se escribe ni solo al enviar.",
+    "kind": "behavior",
+    "route": "/projects/new",
+    "file": "src/pages/NewProject.tsx",
+    "description": "Validation runs on every keystroke (onChange), so \"Invalid value.\" appears while the user is still typing the name."
+  },
+  {
+    "rule_id": "INP-13",
+    "rule_text_es": "El borde de error o foco no cambia el tamaño (`outline` o `box-shadow`).",
+    "kind": "code",
+    "route": "/projects/new",
+    "file": "src/styles/components.css",
+    "description": "Focus and error states change the border from 1px to 2px, which resizes the field instead of using outline or box-shadow."
+  },
+  {
+    "rule_id": "FORM-02",
+    "rule_text_es": "No borrar nunca lo escrito tras un error.",
+    "kind": "behavior",
+    "route": "/projects/new",
+    "file": "src/pages/NewProject.tsx",
+    "description": "When creation fails (e.g. a name that already exists) the catch block resets the whole form to its initial values, erasing what was typed."
+  },
+  {
+    "rule_id": "FORM-03",
+    "rule_text_es": "Avisar antes de salir con cambios sin guardar.",
+    "kind": "behavior",
+    "route": "/projects/new",
+    "file": "src/pages/NewProject.tsx",
+    "description": "Cancel (and any navigation) discards a filled form silently; there is no unsaved-changes warning."
+  },
+  {
+    "rule_id": "CHK-01",
+    "rule_text_es": "Un clic en la etiqueta activa el control; mejor aún, toda la fila.",
+    "kind": "behavior",
+    "route": "/projects/new",
+    "file": "src/pages/NewProject.tsx",
+    "description": "The \"Make project public\" text is a plain span next to the checkbox; clicking the text does not toggle it."
+  },
+  {
+    "rule_id": "CHK-08",
+    "rule_text_es": "El switch aplica el cambio al instante; si requiere \"Guardar\", usa checkbox.",
+    "kind": "behavior",
+    "route": "/settings",
+    "file": "src/pages/Settings.tsx",
+    "description": "Notification switches only change local state and need a separate \"Save Preferences\" click to apply."
+  },
+  {
+    "rule_id": "MENU-01",
+    "rule_text_es": "Padding en vez de margin entre ítems, para no dejar zonas muertas sin clic.",
+    "kind": "code",
+    "route": "/",
+    "file": "src/styles/components.css",
+    "description": "User menu items are separated with margin-bottom: 6px, leaving dead zones between items."
+  },
+  {
+    "rule_id": "MENU-03",
+    "rule_text_es": "Entra desde escala 0,9–0,95 con opacidad, nunca desde 0.",
+    "kind": "code",
+    "route": "/",
+    "file": "src/styles/components.css",
+    "description": "The user menu enters from scale(0) with a linear timing and the default transform-origin instead of the trigger."
+  },
+  {
+    "rule_id": "MENU-07",
+    "rule_text_es": "Se cierra con Esc y clic fuera.",
+    "kind": "behavior",
+    "route": "/",
+    "file": "src/components/UserMenu.tsx",
+    "description": "The menu closes on outside click (backdrop) but has no Escape key handler and its items are clickable divs with no keyboard navigation."
+  },
+  {
+    "rule_id": "MODAL-01",
+    "rule_text_es": "Se cierran con Esc y clic fuera, salvo que haya datos sin guardar.",
+    "kind": "behavior",
+    "route": "/projects/:id",
+    "file": "src/components/Modal.tsx",
+    "description": "The modal does not close with Escape and the overlay ignores clicks outside."
+  },
+  {
+    "rule_id": "MODAL-02",
+    "rule_text_es": "No apilar un modal sobre otro.",
+    "kind": "behavior",
+    "route": "/settings",
+    "file": "src/pages/Settings.tsx",
+    "description": "Deleting the account opens a second confirmation modal on top of the first one, which stays mounted."
+  },
+  {
+    "rule_id": "MODAL-07",
+    "rule_text_es": "El foco inicial nunca va en el botón destructivo.",
+    "kind": "behavior",
+    "route": "/projects/:id",
+    "file": "src/components/Modal.tsx",
+    "description": "The destructive \"Yes\" button has autoFocus, so Enter confirms the deletion immediately."
+  },
+  {
+    "rule_id": "MODAL-15",
+    "rule_text_es": "El foco queda atrapado dentro y vuelve al disparador al cerrar.",
+    "kind": "behavior",
+    "route": "/projects/:id",
+    "file": "src/components/Modal.tsx",
+    "description": "Focus is not trapped inside the modal and is not returned to the trigger on close; Tab reaches elements behind the overlay."
+  },
+  {
+    "rule_id": "TIP-01",
+    "rule_text_es": "300–500 ms de retardo al entrar y 0 al salir; los siguientes, inmediatos.",
+    "kind": "behavior",
+    "route": "/projects/:id",
+    "file": "src/components/Tooltip.tsx",
+    "description": "The tooltip appears immediately on mouseenter with no 300-500 ms delay (and does not show on keyboard focus)."
+  },
+  {
+    "rule_id": "TIP-04",
+    "rule_text_es": "No esconden acciones ni información crítica (el hover no existe en táctil).",
+    "kind": "visual",
+    "route": "/projects/:id",
+    "file": "src/pages/ProjectDetail.tsx",
+    "description": "The consequence of deleting (\"Also deletes all tasks and files. This cannot be undone.\") lives only in a hover tooltip, invisible on touch."
+  },
+  {
+    "rule_id": "TOAST-01",
+    "rule_text_es": "Los errores importantes no van en toasts que desaparecen.",
+    "kind": "behavior",
+    "route": "/projects/new",
+    "file": "src/App.tsx",
+    "description": "All toasts, including the error \"Oops! Something went wrong!\", disappear after 3 seconds."
+  },
+  {
+    "rule_id": "TOAST-03",
+    "rule_text_es": "Ofrecen \"Deshacer\" tras acciones destructivas reversibles (unos 10 s).",
+    "kind": "behavior",
+    "route": "/projects/:id",
+    "file": "src/pages/ProjectDetail.tsx",
+    "description": "Deleting a project shows a toast \"Project deleted!\" with no Undo action."
+  },
+  {
+    "rule_id": "TABLE-01",
+    "rule_text_es": "Cabecera sticky, y primera columna sticky con scroll horizontal.",
+    "kind": "code",
+    "route": "/projects",
+    "file": "src/styles/components.css",
+    "description": "The table header is not sticky (no position: sticky on th) and neither is the first column."
+  },
+  {
+    "rule_id": "TABLE-03",
+    "rule_text_es": "Líneas horizontales finas o cebra, no ambas, y sin líneas verticales.",
+    "kind": "visual",
+    "route": "/projects",
+    "file": "src/styles/components.css",
+    "description": "The table combines zebra striping with full horizontal and vertical cell borders."
+  },
+  {
+    "rule_id": "TABLE-07",
+    "rule_text_es": "Las acciones de fila van siempre en la misma columna y no aparecen solo en hover.",
+    "kind": "behavior",
+    "route": "/projects",
+    "file": "src/styles/components.css",
+    "description": "Row actions have opacity: 0 and only appear when the row is hovered, so they are invisible to keyboard and touch users."
+  },
+  {
+    "rule_id": "TABLE-13",
+    "rule_text_es": "Filtros, orden y página se reflejan en la URL.",
+    "kind": "behavior",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "Search text, status filter and page number live in useState, not in the URL, and are lost when returning from a detail page."
+  },
+  {
+    "rule_id": "LIST-01",
+    "rule_text_es": "Padding en vez de margin entre ítems.",
+    "kind": "code",
+    "route": "/projects/:id",
+    "file": "src/styles/pages.css",
+    "description": "Task rows are separated with margin-bottom: 10px instead of padding."
+  },
+  {
+    "rule_id": "LIST-10",
+    "rule_text_es": "Borrado con deshacer o papelera.",
+    "kind": "behavior",
+    "route": "/projects/:id",
+    "file": "src/components/TaskPanel.tsx",
+    "description": "Deleting a task removes it immediately with no undo or trash."
+  },
+  {
+    "rule_id": "NAV-01",
+    "rule_text_es": "Indica siempre dónde está el usuario (ítem activo, migas de pan).",
+    "kind": "behavior",
+    "route": "/projects/:id",
+    "file": "src/components/Sidebar.tsx",
+    "description": "The sidebar uses NavLink with \"end\", so on a project detail page no item is highlighted and there are no breadcrumbs."
+  },
+  {
+    "rule_id": "NAV-03",
+    "rule_text_es": "La pestaña activa no cambia el `font-weight` sin reservar el ancho.",
+    "kind": "visual",
+    "route": "/projects/:id",
+    "file": "src/styles/components.css",
+    "description": "The active tab switches to font-weight: 700 without reserving width, so the tab row shifts when selecting a tab."
+  },
+  {
+    "rule_id": "NAV-04",
+    "rule_text_es": "El estado se refleja en la URL (filtros, pestañas, página) y \"atrás\" funciona.",
+    "kind": "behavior",
+    "route": "/projects/:id",
+    "file": "src/pages/ProjectDetail.tsx",
+    "description": "The selected tab is kept in useState, not in the URL, so reload and back button lose it."
+  },
+  {
+    "rule_id": "NAV-10",
+    "rule_text_es": "El `<title>` refleja la vista actual.",
+    "kind": "behavior",
+    "route": "/",
+    "file": "index.html",
+    "description": "The document title is always \"ProjectHub\"; no route updates it."
+  },
+  {
+    "rule_id": "BAR-01",
+    "rule_text_es": "`scroll-margin-top` igual a su altura para los anclajes.",
+    "kind": "code",
+    "route": "/settings",
+    "file": "src/pages/Settings.tsx",
+    "description": "The \"Jump to billing\" anchor targets #billing under a sticky header with no scroll-margin-top, so the section heading is hidden behind the header."
+  },
+  {
+    "rule_id": "IMG-01",
+    "rule_text_es": "Reservar siempre ancho y alto, o `aspect-ratio`.",
+    "kind": "code",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "Avatar images have no width/height or aspect-ratio, so layout shifts while they load."
+  },
+  {
+    "rule_id": "IMG-07",
+    "rule_text_es": "Texto alternativo.",
+    "kind": "code",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "Avatar images have no alt attribute."
+  },
+  {
+    "rule_id": "ICON-05",
+    "rule_text_es": "Mismo grosor de trazo y estilo en toda la app.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/components/Header.tsx",
+    "description": "The header mixes emoji (✏️) with two inline SVG icons drawn with different stroke widths (1.25 and 3)."
+  },
+  {
+    "rule_id": "BADGE-02",
+    "rule_text_es": "Mínimo 12 px de texto.",
+    "kind": "visual",
+    "route": "/projects",
+    "file": "src/styles/components.css",
+    "description": "Status badges use 10px text."
+  },
+  {
+    "rule_id": "LOAD-01",
+    "rule_text_es": "Skeleton con las dimensiones reales del contenido, no spinners que luego empujan todo.",
+    "kind": "visual",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "Loading shows a bare spinner instead of a skeleton with the real row dimensions, so the page jumps when data arrives."
+  },
+  {
+    "rule_id": "LOAD-06",
+    "rule_text_es": "Respetar `prefers-reduced-motion`.",
+    "kind": "code",
+    "route": "/projects",
+    "file": "src/styles/base.css",
+    "description": "The spinner and other keyframe animations have no prefers-reduced-motion handling."
+  },
+  {
+    "rule_id": "EMPTY-01",
+    "rule_text_es": "Explican qué va ahí y ofrecen la primera acción.",
+    "kind": "visual",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "The empty state is a generic stock illustration and the text \"No data\", with no explanation and no first action."
+  },
+  {
+    "rule_id": "EMPTY-04",
+    "rule_text_es": "Se distinguen \"sin datos\", \"sin resultados del filtro\" y \"error\".",
+    "kind": "behavior",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "No data, no filter results and a failed fetch all render the same \"No data\" state (the catch block just empties the list)."
+  },
+  {
+    "rule_id": "SEARCH-01",
+    "rule_text_es": "Debounce de 200–300 ms.",
+    "kind": "behavior",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "Every keystroke triggers a new fetch (effect depends on query) with no 200-300 ms debounce."
+  },
+  {
+    "rule_id": "SEARCH-02",
+    "rule_text_es": "El estado se refleja en la URL.",
+    "kind": "behavior",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "The search query is only component state; it is not reflected in the URL."
+  },
+  {
+    "rule_id": "SEARCH-04",
+    "rule_text_es": "Skeleton o resultados anteriores atenuados en lugar de un salto de layout.",
+    "kind": "visual",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "While searching, the whole table is swapped for a spinner, collapsing the layout instead of dimming previous results or showing a skeleton."
+  },
+  {
+    "rule_id": "TEXT-09",
+    "rule_text_es": "Texto alineado a la izquierda, nunca justificado.",
+    "kind": "visual",
+    "route": "/projects/:id",
+    "file": "src/styles/base.css",
+    "description": "The project description paragraph is justified (text-align: justify) at full width."
+  },
+  {
+    "rule_id": "TEXT-11",
+    "rule_text_es": "Contraste mínimo de 4,5:1, sin llegar a negro puro sobre blanco puro.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/base.css",
+    "description": "Secondary text (.muted) is #9ca3af on a light background (about 2.5:1) at 11px / weight 300, and body text is pure #000."
+  },
+  {
+    "rule_id": "TEXT-12",
+    "rule_text_es": "Los enlaces en párrafo van subrayados; el color solo no basta.",
+    "kind": "visual",
+    "route": "/projects/:id",
+    "file": "src/pages/ProjectDetail.tsx",
+    "description": "Links inside the description paragraph have no underline (a { text-decoration: none }) and are distinguished only by color."
+  },
+  {
+    "rule_id": "SET-01",
+    "rule_text_es": "Reservar una \"danger zone\" al final, separada del resto.",
+    "kind": "visual",
+    "route": "/settings",
+    "file": "src/pages/Settings.tsx",
+    "description": "There is no separated danger zone: \"Delete Account\" sits right next to \"Save Changes\" in the Profile card."
+  },
+  {
+    "rule_id": "SET-02",
+    "rule_text_es": "Confirmación en lo irreversible, escribiendo el nombre del recurso en lo grave.",
+    "kind": "behavior",
+    "route": "/settings",
+    "file": "src/pages/Settings.tsx",
+    "description": "Account deletion is confirmed with Yes/No clicks only; the user is never asked to type the account name."
+  },
+  {
+    "rule_id": "SET-03",
+    "rule_text_es": "Borrado lógico o papelera con periodo de recuperación.",
+    "kind": "behavior",
+    "route": "/settings",
+    "file": "src/pages/Settings.tsx",
+    "description": "Deleting the account is a hard, immediate delete with no soft delete or recovery period."
+  },
+  {
+    "rule_id": "PAGE-02",
+    "rule_text_es": "Ancho máximo del contenido de 1200–1440 px; no estires a pantalla completa.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/layout.css",
+    "description": "The content area stretches to the full viewport width (width: 100%, no max-width)."
+  },
+  {
+    "rule_id": "PAGE-03",
+    "rule_text_es": "`100dvh` en lugar de `100vh` en móvil.",
+    "kind": "code",
+    "route": "/",
+    "file": "src/styles/layout.css",
+    "description": "The app shell uses min-height: 100vh (and the sidebar and modal overlay use 100vh) instead of 100dvh."
+  },
+  {
+    "rule_id": "PAGE-08",
+    "rule_text_es": "Escala de `z-index` con tokens; nada de 9999.",
+    "kind": "code",
+    "route": "/",
+    "file": "src/styles/layout.css",
+    "description": "The sticky header uses z-index: 9999 (the modal overlay and toast do the same) instead of a token scale."
+  },
+  {
+    "rule_id": "PAGE-10",
+    "rule_text_es": "Animaciones de 150–250 ms, solo con `transform` y `opacity`, y nunca `transition: all`.",
+    "kind": "code",
+    "route": "/",
+    "file": "src/styles/components.css",
+    "description": "Buttons, inputs, cards and nav links use transition: all 0.3s, animating layout properties."
+  },
+  {
+    "rule_id": "PAGE-11",
+    "rule_text_es": "Foco de teclado visible y en orden lógico en toda la app.",
+    "kind": "behavior",
+    "route": "/",
+    "file": "src/styles/base.css",
+    "description": "A global *:focus { outline: none } removes the keyboard focus indicator across the app."
+  },
+  {
+    "rule_id": "DARK-01",
+    "rule_text_es": "Rediseña la paleta, no la inviertas.",
+    "kind": "visual",
+    "route": "/",
+    "file": "src/styles/base.css",
+    "description": "The dark theme (prefers-color-scheme: dark) simply inverts to pure black/white with a neon cyan accent and glow instead of a redesigned palette."
+  },
+  {
+    "rule_id": "DARK-06",
+    "rule_text_es": "Declara `color-scheme` para que scrollbars y controles nativos acompañen.",
+    "kind": "code",
+    "route": "/",
+    "file": "src/styles/base.css",
+    "description": "No color-scheme is declared anywhere, so native scrollbars and form controls stay light in dark mode."
+  },
+  {
+    "rule_id": "CODE-01",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/projects",
+    "file": "src/components/Button.tsx",
+    "description": "Three different hand-rolled button implementations: PrimaryButton component, a clickable div \"FakeButton\" in Projects.tsx, and an inline-styled button in Settings.tsx (plus raw <button className=\"btn\"> elsewhere)."
+  },
+  {
+    "rule_id": "CODE-02",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "Heavy use of inline style objects for layout and colors instead of CSS classes."
+  },
+  {
+    "rule_id": "CODE-03",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "Array index used as React key for table rows (also for tasks and activity items)."
+  },
+  {
+    "rule_id": "CODE-04",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "Data fetching in useEffect with no cleanup or cancellation, so slow earlier responses can overwrite newer search results and set state after unmount."
+  },
+  {
+    "rule_id": "CODE-05",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/projects/:id",
+    "file": "src/pages/ProjectDetail.tsx",
+    "description": "The same load-flag-then-fetch effect is copy-pasted in Dashboard, Projects and ProjectDetail instead of a shared hook."
+  },
+  {
+    "rule_id": "CODE-06",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/projects/:id",
+    "file": "src/components/TaskPanel.tsx",
+    "description": "notify, projectId, tasks and setTasks are drilled ProjectDetail -> TaskPanel -> TaskList -> TaskRow, with the middle components only forwarding them."
+  },
+  {
+    "rule_id": "CODE-07",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/projects/:id",
+    "file": "src/pages/ProjectDetail.tsx",
+    "description": "ProjectDetail is a single component of over 300 lines mixing data loading, tabs, stats, activity, files, notes and the delete modal."
+  },
+  {
+    "rule_id": "CODE-08",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "Pervasive use of any (useState<any[]>, (p: any), fetched data) in pages and task components, losing the Project/Task types."
+  },
+  {
+    "rule_id": "CODE-09",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/projects",
+    "file": "src/pages/Projects.tsx",
+    "description": "formatDate / timeAgo and money formatting helpers are duplicated in Dashboard.tsx, Projects.tsx and ProjectDetail.tsx."
+  },
+  {
+    "rule_id": "CODE-10",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/",
+    "file": "src/styles/pages.css",
+    "description": "Colors, radii and shadows are hard-coded hex/px values repeated across CSS and TSX; there are no CSS custom properties or design tokens."
+  },
+  {
+    "rule_id": "CODE-11",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/",
+    "file": "src/components/UserMenu.tsx",
+    "description": "Clickable <div>/<span> elements with onClick (menu items, task checkbox, switches) instead of buttons, with no roles or keyboard support."
+  },
+  {
+    "rule_id": "CODE-12",
+    "rule_text_es": "",
+    "kind": "code",
+    "route": "/",
+    "file": "src/pages/Dashboard.tsx",
+    "description": "CountUp starts a setInterval in useEffect and never clears it on unmount; App also schedules toast timeouts it never cancels."
+  }
+]

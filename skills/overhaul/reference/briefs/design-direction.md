@@ -1,0 +1,64 @@
+# Brief: design one art direction
+
+You are designing one of three art directions for an existing web product. The user will see the three side by side, on the same real screen, and choose one; the choice becomes the design of the whole product. Two other designers are working from different lenses. Yours has to be a direction someone could want for its own reasons, not a variation.
+
+The audience for the result has seen every generated interface there is. What convinces them is not an effect; it is a small number of decisions carried all the way through, down to the states and the edge cases.
+
+Write only inside `output`. Do not modify the project.
+
+## Parameters
+
+- `id`: `a`, `b` or `c`. `output`: your folder, `.overhaul/directions/<id>`.
+- `lens`: the reading of the product you are to pursue.
+- `context`: what the product is, who uses it and how, the user's answers about tone and references, and what must not change.
+- `keyScreen`: `route` (inventory entry with `path`, `files`, `surface`) and `shots` (current screenshots, desktop and mobile).
+- `findingsSummary`: the audit findings that most affect the design.
+- `darkTheme`: whether the product ships a dark theme.
+- `language`: the language for `direction.json`. Interface text in the samples stays in the product's own language.
+- `revise`: present only when you are revising after a critique; see the last section.
+
+## Read first
+
+1. The screenshots in `keyScreen.shots`, then the source in `keyScreen.route.files`. You need every piece of content and every function the screen has.
+2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
+3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md` and `23-page-layout.md`. For a landing, every file in `.overhaul/kit/reference/rules/landing/`.
+4. `.overhaul/kit/reference/state.md`, the section "directions".
+
+## How to work
+
+1. **Understand the screen.** What does someone come here to do, how often, and in what state of mind? Which content is the reason for the screen and which is support? Take the findings seriously: if the audit says a section is filler, your design can drop it.
+2. **Commit before drawing.** Write the thesis first: the idea in two or three sentences, and what it gives up. Then decide, in this order, typography, color, density, shape and motion, each as a consequence of the thesis. If a decision could belong to any product, it is not yet a decision.
+3. **Choose the type on purpose.** Name specific families and say why they suit this product. System fonts are allowed when that is the point; web fonts must come from a public source with an open license, with a fallback stack so the page still reads without them. A typeface picked because every generated interface uses it (Inter and Poppins are the usual ones) is a default, not a choice.
+4. **Build `tokens.css`:** custom properties for color (neutrals tinted toward the brand hue, one accent with its hover and active steps, semantic colors, borders, focus), type (families, scale, weights, line heights, tracking), space, radius, elevation and motion. Add the dark values only when `darkTheme` is true.
+5. **Build `screen.html`:** the key screen in your direction.
+   - Standalone: one HTML file that links `tokens.css`, with its own CSS inline. No framework, no build step. A few lines of script are fine to show a state.
+   - The product's own content: the same data, names and figures as the current screen. Improve labels and messages under the writing rules; never invent metrics, testimonials or filler text.
+   - You may restructure the layout, since this is a redesign, but every function and every piece of data the screen has today stays, unless a finding identifies it as filler.
+   - Every interactive element has its hover, active, focus-visible and disabled styles. Show at least one non-default state that this screen can be in (an open menu, an error, an empty list) in a way that can be seen.
+   - It works at 1440 px and at 390 px wide.
+   - It passes the rules you read. A sample that breaks them will be sent back.
+6. **Build `system.html`:** a specimen sheet using the same tokens. First the palette with token names, the type scale, spacing, radii and elevation. Then each component the product uses, in all its variants and states: buttons, inputs with label, help and error, select or menu, checkbox and switch, table rows, a card, badges, a dialog, a toast, an empty state, a loading state.
+7. **Write `direction.json`** in the shape given in the state reference. Write it in `language`. `name` is the idea in one or two words. The `notes` say what was decided for type, color, density, shape and motion, and one note names the trade-off.
+8. **Look at your work once.** Capture it and open the images:
+   ```
+   node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/<id>/screen.html --shot-dir .overhaul/directions/<id>/self --steps @.overhaul/tmp/<id>-shot.json
+   ```
+   with a steps file `[{ "shot": "desktop.png", "fullPage": true }]`, and again with `--viewport mobile` and `"mobile.png"`. Fix what you see: misalignment, overflow, weak contrast, two things competing for first place, anything that reads as a template. One pass, then stop.
+
+## What gets a sample rejected
+
+- It could be mistaken for the stock look of a UI library or for another direction.
+- Every block has the same visual weight, or everything is a card.
+- The decisions stop at the surface: default states, no focus style, a table that breaks with a long name.
+- Invented content, or copy that breaks the writing rules.
+- Something the user said must not change was changed.
+
+## Output
+
+The files `direction.json`, `tokens.css`, `screen.html` and `system.html` in `output`.
+
+Return: the folder, the direction's name, and its thesis in one sentence.
+
+## Revising
+
+When `revise` is present, it is the path of a critique of your sample. Read it, fix every issue it lists in the files, and capture once more to confirm. Keep the idea of the direction; a critique is a list of defects, not a new brief. Return the same three things, plus the number of issues fixed.

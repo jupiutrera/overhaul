@@ -1,0 +1,12 @@
+{
+  "name": "overhaul-marketplace",
+  "description": "The overhaul plugin: full UI/UX audit and redesign of web projects with coordinated agents.",
+  "owner": { "name": "jupiutrera" },
+  "plugins": [
+    {
+      "name": "overhaul",
+      "source": "./",
+      "description": "Full UI/UX audit and redesign of a web app or landing page, run by coordinated groups of agents."
+    }
+  ]
+}

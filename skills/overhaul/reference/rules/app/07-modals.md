@@ -1,0 +1,17 @@
+# 7. Modals and dialogs (MODAL)
+
+- **MODAL-01** `runtime` They close with Esc and on outside click, unless there is unsaved data.
+- **MODAL-02** `runtime` Do not stack one modal on another.
+- **MODAL-03** `code` Maximum width of 480–600 px for forms.
+- **MODAL-04** `code` `overscroll-behavior: contain`.
+- **MODAL-05** `code` Reserve the scrollbar gap (`scrollbar-gutter: stable`) so the background does not jump when it opens.
+- **MODAL-06** `visual` Buttons carry the name of the action.
+- **MODAL-07** `runtime` Initial focus never lands on the destructive button.
+- **MODAL-08** `runtime` Confirmation is reserved for the irreversible; everything else gets undo. Always confirming breeds dialog blindness.
+- **MODAL-09** `runtime` For serious deletions, ask the user to type the resource name.
+- **MODAL-10** `visual` A single primary action.
+- **MODAL-11** `code` It enters from scale 0.9–0.95 with opacity, in 150–250 ms, with a faster exit.
+- **MODAL-12** `code` Inner radius = outer radius − padding for nested content.
+- **MODAL-13** `code` Maximum elevation: more blur and offset, less opacity.
+- **MODAL-14** `code` `100dvh` and `env(safe-area-inset-*)` when it fills the screen on mobile.
+- **MODAL-15** `runtime` Focus is trapped inside and returns to the trigger on close.

@@ -1,0 +1,44 @@
+# Phase 4: Foundations
+
+Goal: clean the frontend without changing a pixel, then lay the new design's base (tokens, shared components, behavior primitives) and prove it on one real screen before spending the fan-out.
+
+The two halves are kept apart on purpose. If the refactor and the restyle landed together, a regression could not be traced to either.
+
+## Part A: Refactor with no visual change
+
+1. **Select the work.** Take the open findings of kind `code`, plus whatever the restyle needs to be done once instead of many times: duplicated components consolidated into one, shared primitives extracted, repeated literal values moved to variables with the same value.
+2. **Do it in tasks of kind `refactor`.** You, or one hard-tier agent at a time, handle anything that touches shared files. Route-local refactors can run in parallel through the implementation workflow described in the implementation phase file, with `kind: "refactor"`.
+3. **Prove nothing changed.**
+   ```
+   node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/refactor
+   node .overhaul/kit/scripts/diff.mjs --a .overhaul/shots/baseline --b .overhaul/shots/refactor --out .overhaul/diff/refactor --images --fail-over 0
+   ```
+   Every shot must be identical. For each one that is not, open its diff image, find the change that caused it, and fix or revert that change. Accept a difference only when it comes from content that varies between runs; then add the element to `mask` in the manifest and capture both sides again.
+4. **Run the checks:** build, typecheck, lint, tests, smoke tests. All that passed at baseline must pass now.
+5. **Commit** with a `refactor:` message per coherent change. Mark the findings resolved in `findings.json`.
+
+## Part B: Design foundations
+
+Work serially here: these files are shared by every route.
+
+6. **Tokens.** Implement the tokens from `DESIGN.md` in the project's own format: CSS custom properties, the Tailwind theme, or the theme object of its styling library. Replace the old tokens instead of adding a second set, and keep a note of old-to-new names for the implementers.
+7. **Shared components and the shell.** Restyle each shared component to its specification in `DESIGN.md`, including every state: hover, active, focus, disabled, loading, error. Apply the rulebook section for that component while you are in it; a button rebuilt without its focus ring or touch target is rebuilt twice. Restyle the app shell: navigation, header, page container.
+8. **Behavior primitives.** For the open behavior findings, build each mechanism once in shared code: undo after a destructive action, list state in the URL, a guard for unsaved changes, focus trapping and return for dialogs, debounced search. Before adding anything, use what the stack already provides: the router's search params, the native `dialog` element, a library the project already depends on. A new dependency needs the user's agreement. Add a unit test for each primitive when the project has unit tests.
+9. **Pilot.** Convert the key screen completely: its restyle and all of its findings. Then have a separate agent verify it with the `verify-task` brief (task id `pilot`), and fix what it reports.
+10. **Check and capture.** Run every check, then capture all routes to `.overhaul/shots/pilot`. The other routes will look half-converted, because the shared components changed under them; that is expected, and it tells you how much work each route needs.
+11. **Commit** tokens, shared components, primitives and the pilot.
+
+## Gate 2: pilot and estimate B
+
+12. **Plan the implementation** so the estimate is real: build `tasks.json` as the implementation phase file describes.
+13. **Show the user the pilot.** Give them the before and after screenshots of the key screen on desktop and mobile, and the URL to try it in the running app. Say what the pilot proves and what it does not: the other routes are not converted yet.
+14. **Show estimate B:** the tasks by tier and model, one verifier per task, and the re-audit that follows (the same auditors as the first audit, run at most twice).
+15. **Ask:** proceed, adjust the direction, or stop here. If they want adjustments, update `DESIGN.md`, the tokens and the pilot, show it once more, and ask again.
+
+## Done when
+
+- The refactor diff shows no changed shot, and every check that passed at baseline passes.
+- Tokens, shared components and primitives are committed.
+- The user approved the pilot and estimate B.
+
+Then set `phase` to `implement`.

@@ -1,0 +1,10 @@
+{
+  "name": "overhaul",
+  "description": "Audits and redesigns the whole UI/UX of a web app or landing page with coordinated groups of agents: real-browser screenshots, a UI/UX rulebook, three art directions to choose from, verified implementation, and a before/after report.",
+  "version": "0.1.0",
+  "author": {
+    "name": "jupiutrera"
+  },
+  "workflows": "./skills/overhaul/workflows",
+  "license": "MIT"
+}

@@ -91,3 +91,9 @@ node fixtures/score.mjs fixtures/flawed-app
 ```
 
 It reports how many planted flaws were caught, which were missed, and which findings match no planted flaw.
+
+The control flow of the three Workflow scripts has its own tests, which run against stand-ins for the runtime and launch no agents:
+
+```
+node --test tests/workflows.test.mjs
+```

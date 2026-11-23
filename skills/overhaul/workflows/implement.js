@@ -25,6 +25,10 @@ for (const task of A.tasks) {
   }
 }
 
+// agent() resolves to null when the subagent dies, most often from a network error. One more attempt
+// costs little and saves a second run of the whole workflow.
+const reliable = async (prompt, opts) =>
+  (await agent(prompt, opts)) || (await agent(prompt, { ...opts, label: `${opts.label} (retry)` }))
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 const briefPrompt = (brief, params) =>
   `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
@@ -62,13 +66,13 @@ const VERDICT = {
 }
 
 const implement = (task, phase, extra) =>
-  agent(briefPrompt('implement-task', { ...paramsFor(task), ...extra }), {
+  reliable(briefPrompt('implement-task', { ...paramsFor(task), ...extra }), {
     label: `${phase.toLowerCase()}:${task.id}`, phase, model: task.model, schema: IMPLEMENT_RESULT, ...agentType('implementer'),
   })
 
 // The verifier runs on the same tier as the task: judging a hard task takes the same judgment as doing it.
 const verify = (task, attempt) =>
-  agent(briefPrompt('verify-task', paramsFor(task)), {
+  reliable(briefPrompt('verify-task', paramsFor(task)), {
     label: `verify:${task.id}${attempt > 1 ? ' (retry)' : ''}`, phase: 'Verify', model: task.model, schema: VERDICT, ...agentType('verifier'),
   })
 

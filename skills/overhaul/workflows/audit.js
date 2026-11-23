@@ -18,6 +18,10 @@ if (!Array.isArray(A.auditors) || A.auditors.length === 0) throw new Error('args
 if (typeof A.round !== 'number') throw new Error('args.round must be a number')
 
 const roundDir = `.overhaul/audit/round-${A.round}`
+// agent() resolves to null when the subagent dies, most often from a network error. One more attempt
+// costs little and saves a second run of the whole workflow.
+const reliable = async (prompt, opts) =>
+  (await agent(prompt, opts)) || (await agent(prompt, { ...opts, label: `${opts.label} (retry)` }))
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 const briefPrompt = (brief, params) =>
   `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
@@ -49,14 +53,14 @@ const VERIFY_RESULT = {
 const results = await pipeline(
   A.auditors,
   (auditor) =>
-    agent(
+    reliable(
       briefPrompt(auditor.brief, { ...auditor.params, ...shared, auditor: auditor.id, output: `${roundDir}/${auditor.id}.raw.json` }),
       { label: `audit:${auditor.id}`, phase: 'Audit', model: auditor.model, schema: AUDIT_RESULT, ...agentType('auditor') },
     ),
   async (audit, auditor) => {
     if (!audit) return { id: auditor.id, status: 'audit-failed' }
     if (audit.findings === 0 && !audit.updates) return { id: auditor.id, status: 'clean', notes: audit.notes || '' }
-    const verdict = await agent(
+    const verdict = await reliable(
       briefPrompt('verify-findings', {
         auditor: auditor.id,
         input: `${roundDir}/${auditor.id}.raw.json`,

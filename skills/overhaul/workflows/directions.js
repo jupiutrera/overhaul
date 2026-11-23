@@ -17,6 +17,10 @@ const appDir = A.appDir || '.'
 if (!Array.isArray(A.directions) || A.directions.length === 0) throw new Error('args.directions must be a non-empty array')
 const models = A.models || {}
 
+// agent() resolves to null when the subagent dies, most often from a network error. One more attempt
+// costs little and saves a second run of the whole workflow.
+const reliable = async (prompt, opts) =>
+  (await agent(prompt, opts)) || (await agent(prompt, { ...opts, label: `${opts.label} (retry)` }))
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 const briefPrompt = (brief, params) =>
   `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
@@ -54,12 +58,12 @@ const CRITIQUE_RESULT = {
 const results = await pipeline(
   A.directions,
   (direction) =>
-    agent(briefPrompt('design-direction', designParams(direction)), {
+    reliable(briefPrompt('design-direction', designParams(direction)), {
       label: `design:${direction.id}`, phase: 'Design', model: models.design, schema: DESIGN_RESULT, ...agentType('designer'),
     }),
   async (design, direction) => {
     if (!design) return { id: direction.id, status: 'design-failed' }
-    const critique = await agent(
+    const critique = await reliable(
       briefPrompt('critique-direction', { id: direction.id, lens: direction.lens, context: A.context, language: A.language || 'en', dir: dirOf(direction) }),
       { label: `critique:${direction.id}`, phase: 'Critique', model: models.critique, schema: CRITIQUE_RESULT, ...agentType('verifier') },
     )
@@ -71,7 +75,7 @@ const results = await pipeline(
     const summary = { id: state.id, name: state.name, thesis: state.thesis, dir: dirOf(direction) }
     if (!critique) return { ...summary, status: 'not-critiqued' }
     if (critique.pass) return { ...summary, status: 'ready', firstImpression: critique.firstImpression || '' }
-    const revised = await agent(
+    const revised = await reliable(
       briefPrompt('design-direction', { ...designParams(direction), revise: `${dirOf(direction)}/critique.json` }),
       { label: `revise:${direction.id}`, phase: 'Revise', model: models.design, schema: DESIGN_RESULT, ...agentType('designer') },
     )

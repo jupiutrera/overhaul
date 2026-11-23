@@ -1,0 +1,142 @@
+// Runs the three workflow scripts against stand-ins for the Workflow runtime, so their control flow
+// can be checked without launching a single agent.
+//
+//   node --test tests/workflows.test.mjs
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'overhaul', 'workflows');
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+// pipeline: each item goes through every stage; a stage that throws drops the item to null.
+async function pipeline(items, ...stages) {
+  return Promise.all(
+    items.map(async (item, index) => {
+      let value = item;
+      for (const stage of stages) {
+        try {
+          value = await stage(value, item, index);
+        } catch {
+          return null;
+        }
+      }
+      return value;
+    }),
+  );
+}
+
+async function run(name, args, respond) {
+  const source = fs.readFileSync(path.join(root, name), 'utf8').replace('export const meta', 'const meta');
+  const body = new AsyncFunction('agent', 'pipeline', 'parallel', 'log', 'phase', 'args', 'budget', 'workflow', source);
+  const calls = [];
+  const logs = [];
+  const agent = async (prompt, opts) => {
+    calls.push({ label: opts.label, model: opts.model, agentType: opts.agentType, prompt });
+    return respond(opts.label, prompt, calls);
+  };
+  const out = await body(agent, pipeline, null, (message) => logs.push(message), () => {}, args, { total: null }, null);
+  return { out, calls, logs, labels: calls.map((c) => c.label) };
+}
+
+const auditArgs = (auditors) => ({
+  appDir: '/app', round: 0, language: 'es', mutations: 'allowed', baseUrl: 'http://x', context: 'c', shots: 's', verifyModel: 'sonnet',
+  agentTypes: { auditor: 'overhaul:auditor', verifier: 'overhaul:verifier' }, auditors,
+});
+const auditor = (id, brief, model) => ({ id, brief, model, params: { marker: id } });
+
+test('audit: verifies auditors with findings and skips clean ones', async () => {
+  const r = await run('audit.js', auditArgs([auditor('route-a', 'audit-route', 'opus'), auditor('family-b', 'audit-family', 'sonnet')]), (label) => {
+    if (label === 'audit:route-a') return { file: 'f', findings: 3 };
+    if (label === 'audit:family-b') return { file: 'f', findings: 0 };
+    if (label === 'verify:route-a') return { file: 'v', kept: 2, dropped: 1 };
+    return null;
+  });
+  assert.deepEqual(r.labels.sort(), ['audit:family-b', 'audit:route-a', 'verify:route-a']);
+  assert.equal(r.out.kept, 2);
+  assert.equal(r.out.dropped, 1);
+  assert.deepEqual(r.out.failed, []);
+  assert.equal(r.out.auditors.find((a) => a.id === 'family-b').status, 'clean');
+  const first = r.calls.find((c) => c.label === 'audit:route-a');
+  assert.equal(first.model, 'opus');
+  assert.equal(first.agentType, 'overhaul:auditor');
+  assert.match(first.prompt, /Work in the directory "\/app"/);
+  assert.match(first.prompt, /briefs\/audit-route\.md/);
+  assert.match(first.prompt, /"output": "\.overhaul\/audit\/round-0\/route-a\.raw\.json"/);
+  assert.match(first.prompt, /"mutations": "allowed"/);
+  assert.match(first.prompt, /"language": "es"/);
+});
+
+test('audit: retries a dead agent once, then reports it as failed', async () => {
+  const r = await run('audit.js', auditArgs([auditor('flaky', 'audit-route', 'opus'), auditor('dead', 'audit-code', 'opus')]), (label) => {
+    if (label === 'audit:flaky') return null;
+    if (label === 'audit:flaky (retry)') return { file: 'f', findings: 1 };
+    if (label === 'verify:flaky') return { file: 'v', kept: 1, dropped: 0 };
+    return null;
+  });
+  assert.ok(r.labels.includes('audit:flaky (retry)'));
+  assert.ok(r.labels.includes('audit:dead (retry)'));
+  assert.equal(r.labels.filter((l) => l.startsWith('audit:dead')).length, 2);
+  assert.deepEqual(r.out.failed, ['dead']);
+  assert.equal(r.out.kept, 1);
+  assert.equal(r.logs.length, 1);
+});
+
+test('audit: rejects an empty auditor list', async () => {
+  await assert.rejects(run('audit.js', { round: 0, auditors: [] }, () => null), /non-empty array/);
+});
+
+test('audit: mutations default to forbidden', async () => {
+  const args = auditArgs([auditor('a', 'audit-route', 'opus')]);
+  delete args.mutations;
+  const r = await run('audit.js', args, () => ({ file: 'f', findings: 0 }));
+  assert.match(r.calls[0].prompt, /"mutations": "forbidden"/);
+});
+
+test('directions: revises only the samples that fail their critique', async () => {
+  const args = {
+    appDir: '/app', context: 'c', keyScreen: {}, findingsSummary: '', language: 'es', models: { design: 'opus', critique: 'opus' }, agentTypes: null,
+    directions: [{ id: 'a', lens: 'la' }, { id: 'b', lens: 'lb' }, { id: 'c', lens: 'lc' }],
+  };
+  const r = await run('directions.js', args, (label) => {
+    if (label.startsWith('design:c')) return null;
+    if (label.startsWith('design:')) return { dir: 'd', name: `N${label.at(-1)}`, thesis: 't' };
+    if (label === 'critique:a') return { pass: true, firstImpression: 'good' };
+    if (label === 'critique:b') return { pass: false, high: 1, medium: 2 };
+    if (label === 'revise:b') return { dir: 'd', name: 'Nb' };
+    return null;
+  });
+  const status = Object.fromEntries(r.out.directions.map((d) => [d.id, d.status]));
+  assert.deepEqual(status, { a: 'ready', b: 'revised', c: 'design-failed' });
+  assert.deepEqual(r.out.unfinished, ['c']);
+  assert.ok(!r.labels.includes('revise:a'));
+  assert.match(r.calls.find((c) => c.label === 'revise:b').prompt, /"revise": "\.overhaul\/directions\/b\/critique\.json"/);
+});
+
+const task = (id, model, owns) => ({ id, title: id, kind: 'restyle', tier: 'simple', model, routes: ['r'], owns, findings: ['F-001'] });
+const implementArgs = (tasks) => ({ appDir: '/app', baseUrl: 'http://x', design: 'DESIGN.md', context: 'c', manifest: 'm', mutations: 'allowed', agentTypes: null, tasks });
+
+test('implement: one retry after a failed verification, then the integrator', async () => {
+  const verifications = {};
+  const r = await run('implement.js', implementArgs([task('T1', 'sonnet', ['a']), task('T2', 'opus', ['b']), task('T3', 'sonnet', ['c']), task('T4', 'sonnet', ['d'])]), (label) => {
+    const id = label.split(':')[1].split(' ')[0];
+    if (label.startsWith('implement:T4')) return null;
+    if (label.startsWith('implement:') || label.startsWith('fix:')) return { task: id, sharedRequests: id === 'T2' ? 1 : 0 };
+    verifications[id] = (verifications[id] || 0) + 1;
+    if (id === 'T1') return { task: id, pass: true };
+    if (id === 'T2') return { task: id, pass: verifications[id] === 2 };
+    return { task: id, pass: false };
+  });
+  assert.deepEqual(r.out.done.sort(), ['T1', 'T2']);
+  assert.deepEqual(r.out.needsIntegrator.map((t) => t.id).sort(), ['T3', 'T4']);
+  assert.equal(r.out.sharedRequests, 1);
+  assert.equal(r.calls.find((c) => c.label === 'verify:T2').model, 'opus');
+  assert.match(r.calls.find((c) => c.label === 'fix:T3').prompt, /"retry": "\.overhaul\/tasks\/T3\.verdict\.json"/);
+});
+
+test('implement: refuses two tasks that own the same file', async () => {
+  await assert.rejects(run('implement.js', implementArgs([task('T1', 'sonnet', ['a.css']), task('T2', 'opus', ['a.css'])]), () => null), /owned by both T1 and T2/);
+});

@@ -58,7 +58,14 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
 
 6. **Gate 1.** Ask the user to choose a direction, or to name what to combine ("B with the type of A"). Also ask whether any finding is intentional and should stay; mark those `wontfix`. If they ask for changes, have the chosen sample revised once and show it again. Record the choice in `state.json` under `direction`.
 
-7. **Write the contract.** Create `DESIGN.md` at the app root following `.overhaul/kit/reference/design-contract.md`, from the chosen direction's `direction.json`, `tokens.css` and samples. If a `DESIGN.md` already exists, replace it; the old one remains in git history. Do not apply the tokens to the project yet: that is the next phase.
+7. **Have the contract written.** The designer of the chosen direction knows its decisions best, so launch it once more (hard tier, with the Agent tool) on the `design-direction` brief, with its original parameters plus:
+   - `"contract": "DESIGN.md"`
+   - `"inventory": ".overhaul/inventory.json"`
+   - `"mix"`: what the user asked to combine or change, or an empty string.
+
+   It completes the system sheet for every component the product uses, on every route, and writes `DESIGN.md` at the app root. If a `DESIGN.md` already exists it is replaced; the old one remains in git history.
+
+8. **Review the contract yourself.** Read `DESIGN.md` against `.overhaul/kit/reference/design-contract.md`: every section present, values instead of adjectives, every component of the inventory specified, the departures listed. Fix what is missing. Do not apply the tokens to the project yet: that is the next phase.
 
 ## Review mode
 

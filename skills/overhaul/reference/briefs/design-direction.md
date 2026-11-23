@@ -15,7 +15,8 @@ Write only inside `output`. Do not modify the project.
 - `findingsSummary`: the audit findings that most affect the design.
 - `darkTheme`: whether the product ships a dark theme.
 - `language`: the language for `direction.json`. Interface text in the samples stays in the product's own language.
-- `revise`: present only when you are revising after a critique; see the last section.
+- `revise`: present only when you are revising after a critique; see "Revising".
+- `contract`, `inventory`, `mix`: present only when your direction was chosen; see "Writing the contract".
 
 ## Read first
 
@@ -62,3 +63,17 @@ Return: the folder, the direction's name, and its thesis in one sentence.
 ## Revising
 
 When `revise` is present, it is the path of a critique of your sample. Read it, fix every issue it lists in the files, and capture once more to confirm. Keep the idea of the direction; a critique is a list of defects, not a new brief. Return the same three things, plus the number of issues fixed.
+
+## Writing the contract
+
+When `contract` is present, the user chose your direction and it becomes the design of the whole product. Other agents will now build every screen from what you write, without talking to you, so anything left unsaid will be decided differently on each route.
+
+1. Read `.overhaul/kit/reference/design-contract.md` and `inventory` (every route and the components each one uses).
+2. Apply `mix`: what the user asked to change or to take from another direction. Update `tokens.css` and the samples to match, keeping the idea of the direction.
+3. Complete `system.html` so it draws every component the inventory lists, on every route, in all its variants and states. The key screen was one route; the others have forms, tabs, task rows, settings rows, toasts and whatever else the inventory names. Capture it and look at it once.
+4. Write the file named in `contract` at the app root, following the design contract reference section by section. Give values, not adjectives. Under "Departures", list every rulebook rule the direction overrides on purpose, with the reason.
+5. End the contract with a section "Reference" that names `tokens.css`, `screen.html` and `system.html` by their paths, and says that their CSS is the exact specification of each component.
+
+Write the contract in the language of the project's other documentation; when there is none, use `language`.
+
+Return: the path of the contract, the number of components specified, and the departures.

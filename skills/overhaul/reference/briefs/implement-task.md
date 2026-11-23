@@ -13,7 +13,7 @@ You are carrying out one task of a UI/UX overhaul of a web project. Other agents
 
 ## Read first
 
-1. `design`, in full. It is the contract: every color, size, spacing value and component state you use comes from it.
+1. `design`, in full. It is the contract: every color, size, spacing value and component state you use comes from it. Its last section names the reference samples; read the CSS of the components you will build there and copy the values instead of approximating them.
 2. The findings listed in `task.findings`, from `.overhaul/findings.json`. Read each one's `detail`, `fix` and evidence.
 3. The files in `task.owns`, and the shared components they use (read those; do not edit them).
 4. The rules behind your findings: each finding has a `family`; `.overhaul/kit/reference/rules/families.json` lists that family's rule files under `.overhaul/kit/reference/rules/`. Also read `.overhaul/kit/reference/rules/writing.md` if you will touch any text.

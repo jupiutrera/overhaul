@@ -14,7 +14,7 @@ You do not modify the project. Write only inside `.overhaul/`.
 
 ## Read first
 
-1. `design`, in full.
+1. `design`, in full, and the reference samples its last section names: they show what each component must look like.
 2. The findings listed in `task.findings`, from `.overhaul/findings.json`.
 3. `.overhaul/tasks/<task id>.result.json`: what the implementer says it did.
 4. `.overhaul/kit/reference/tools.md`.

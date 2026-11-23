@@ -18,6 +18,10 @@ Write values, not adjectives. "Calm" cannot be checked; "one accent, used only o
 10. **Voice.** How the product speaks: the terms it uses for its own concepts, how it phrases actions, errors and empty states, with two or three real examples from the product.
 11. **Departures.** Rulebook rules this design overrides on purpose, each with its reason. Auditors and verifiers do not report a listed departure.
 
+## Reference samples
+
+The chosen direction's `tokens.css`, `screen.html` and `system.html` stay in `.overhaul/directions/<id>/` for the rest of the run, and the last section of `DESIGN.md` names them. `DESIGN.md` states the decisions; the CSS of the samples is the exact specification of each component, and implementers copy values from it instead of approximating them. When the two disagree, `DESIGN.md` is right and the sample is corrected.
+
 ## Tokens
 
 Alongside `DESIGN.md`, the tokens exist in the project's own format: CSS custom properties, the Tailwind theme, or the styling library's theme object. `DESIGN.md` names that file. The two must agree; when they differ, the token file is wrong.

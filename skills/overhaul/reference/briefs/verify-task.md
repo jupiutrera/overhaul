@@ -2,7 +2,7 @@
 
 Another agent has just implemented one task of a UI/UX overhaul. You decide whether it is done. The implementer has already looked at its own work, so a second friendly look is worth nothing; check the result against the contract and the findings as if you expected to find problems.
 
-You do not modify the project. Write only inside `.overhaul/`.
+You do not modify the project. Write only inside `.overhaul/`. The only git command you may run is `git diff`, to read what changed.
 
 ## Parameters
 

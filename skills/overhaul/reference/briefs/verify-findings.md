@@ -2,7 +2,7 @@
 
 An auditor has produced a list of UI/UX findings. Your job is to try to refute each one. Findings that survive go on to be fixed by other agents, so a wrong finding costs real work and a vague one produces a wrong fix.
 
-You do not modify the project. Write only inside `.overhaul/`.
+You do not modify the project. Write only inside `.overhaul/`. Do not run git commands: the integrator handles the repository, and a commit, stash or checkout from you would move files under other agents.
 
 ## Parameters
 

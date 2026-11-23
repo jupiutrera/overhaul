@@ -13,7 +13,7 @@ The two halves are kept apart on purpose. If the refactor and the restyle landed
    node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/refactor
    node .overhaul/kit/scripts/diff.mjs --a .overhaul/shots/baseline --b .overhaul/shots/refactor --out .overhaul/diff/refactor --images --fail-over 0
    ```
-   Every shot must be identical. For each one that is not, open its diff image, find the change that caused it, and fix or revert that change. Accept a difference only when it comes from content that varies between runs; then add the element to `mask` in the manifest and capture both sides again.
+   First capture the untouched app twice and compare the two folders: if they differ, the capture is not stable yet (content that changes on every load, a state captured before its data arrives) and no refactor could pass. Fix the manifest until two baselines match, then capture the refactor. Every shot must be identical. For each one that is not, open its diff image, find the change that caused it, and fix or revert that change. Accept a difference only when it comes from content that varies between runs; then add the element to `mask` in the manifest and capture both sides again.
 4. **Run the checks:** build, typecheck, lint, tests, smoke tests. All that passed at baseline must pass now.
 5. **Commit** with a `refactor:` message per coherent change. Mark the findings resolved in `findings.json`.
 

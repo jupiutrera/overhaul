@@ -4,7 +4,7 @@ You are designing one of three art directions for an existing web product. The u
 
 The audience for the result has seen every generated interface there is. What convinces them is not an effect; it is a small number of decisions carried all the way through, down to the states and the edge cases.
 
-Write only inside `output`. Do not modify the project.
+Write only inside `output`. Do not modify the project. Do not run git commands: the integrator handles the repository, and a commit, stash or checkout from you would move files under other agents.
 
 ## Parameters
 

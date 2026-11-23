@@ -19,7 +19,7 @@ These hold in every phase.
 3. **Three gates, and nothing proceeds past one without the user's answer:** the direction (after the audit), the pilot screen (before the fan-out), and the final verification.
 4. **Before each fan-out, show the estimate** (how many agents on which model, and for what) and wait for approval.
 5. **State lives on disk in `.overhaul/`.** Write results to files as you go and keep `state.json` current, so the run survives compaction and can resume.
-6. **Only you edit shared files, run the build and tests, and commit.** Subagents edit the files their task owns and nothing else.
+6. **Only you edit shared files, run the build and tests, and commit.** Subagents edit the files their task owns and nothing else, and run no git commands. While any agent is running, do not stash, reset, check out or switch branches: it would pull files out from under it. Commit only between fan-outs.
 7. **Behavior and content are preserved** unless a finding says otherwise. A redesign changes how the product looks and feels to use, not what it does.
 8. **A fix that needs backend or data-model work is deferred, not improvised.** Record why and what it would take.
 9. **Add nothing nobody asked for:** no new features, sections, settings, or a dark theme the project does not have.

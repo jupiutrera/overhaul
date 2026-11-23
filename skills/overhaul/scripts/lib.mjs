@@ -130,7 +130,24 @@ export async function settle(page, { waitFor, delayMs = 250, freeze = true } = {
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
   if (waitFor) await page.waitForSelector(waitFor, { state: 'visible', timeout: 10000 });
   await page.evaluate(() => (document.fonts ? document.fonts.ready : null)).catch(() => {});
-  if (freeze) await page.addStyleTag({ content: FREEZE_CSS }).catch(() => {});
+  if (freeze) {
+    await page.addStyleTag({ content: FREEZE_CSS }).catch(() => {});
+    // The style above only affects animations that start from now on. One already running (a color
+    // transition started when the data arrived) keeps its own duration and would be caught mid-way on
+    // some runs, so jump each to its end. An endless one cannot finish: rewind and pause it instead.
+    await page
+      .evaluate(() => {
+        for (const animation of document.getAnimations()) {
+          try {
+            animation.finish();
+          } catch {
+            animation.currentTime = 0;
+            animation.pause();
+          }
+        }
+      })
+      .catch(() => {});
+  }
   await page.waitForTimeout(delayMs);
 }
 

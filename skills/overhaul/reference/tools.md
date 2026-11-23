@@ -59,6 +59,7 @@ Manifest:
 
 - `viewports` and `themes` are optional; the defaults are desktop plus mobile, light only. List a dark theme only when the project ships one.
 - `auth` is optional. The sign-in steps run once and the session is stored at `storageState`; delete that file to sign in again.
+- Before each screenshot the script stops animations: new ones get zero duration and those already running are jumped to their end, so two captures of the same code are identical. A state that is only visible mid-animation cannot be captured this way; use `probe.mjs` without `--freeze` for that.
 - `fixedTime` freezes the clock so relative dates do not change between runs. `mask` covers elements that change on every load.
 - A state with `"fullPage": false` captures only the viewport; use it when the state opens an overlay.
 - For a state that loads data, end its steps with `waitFor` or `waitForGone` on what appears or disappears, not with a fixed `wait`: a fixed delay captures the loading state on some runs and the result on others, and the pixel comparison then reports a change nobody made.

@@ -20,7 +20,7 @@ You are carrying out one task of a UI/UX overhaul of a web project. Other agents
 
 ## What each kind of task means
 
-- **`refactor`**: change the code without changing what anyone sees or does. Screenshots before and after are compared pixel by pixel, and any difference sends the task back.
+- **`refactor`**: change the code without changing what anyone sees or does. A refactor does not use the design contract, so skip that reading; when `design` is `null`, the contract has not been written yet. Screenshots before and after are compared pixel by pixel, and any difference sends the task back.
 - **`restyle`**: bring the task's routes to the design in `DESIGN.md` and resolve every listed finding, whether it is about looks or about behavior.
 - **`behavior`**: resolve the listed behavior findings and change nothing else.
 

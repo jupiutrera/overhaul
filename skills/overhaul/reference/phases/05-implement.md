@@ -46,7 +46,7 @@ After the wave returns:
    ```
    node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/after
    ```
-   Read `index.json`: no failed shots, no console errors or uncaught exceptions that the baseline did not have, no horizontal overflow on mobile.
+   Repair any state whose steps no longer find their element before judging the result. Read `index.json`: no failed shots, no console errors or uncaught exceptions that the baseline did not have, no horizontal overflow on mobile.
 6. **Review consistency across routes yourself.** Agents each saw one route; you are the only one who sees them all. Look at the after screenshots route by route and check: the same component looks the same everywhere, page titles and spacing follow one rhythm, no route still speaks the old visual language. Then search the source for leftovers: old token names, hard-coded colors and sizes outside the token file, old class names.
 7. **Commit** per wave, listing the routes.
 

@@ -25,7 +25,7 @@ In `audit` mode skip steps 2, 12 and 13: nothing in the project is modified, so 
    - The rule families present, using `present_when` in `.overhaul/kit/reference/rules/families.json`.
    - `keyScreen`: the route that best represents the product. Prefer the screen where users spend their time over the home page.
    - On a large UI layer (more than about 60 source files), map it with parallel Explore agents, one per area, and assemble their results.
-10. **Write the capture manifest** `.overhaul/capture.json` from the inventory. Set `fixedTime` if the UI shows relative dates, and `mask` for anything that changes on every load.
+10. **Write the capture manifest** `.overhaul/capture.json` from the inventory. Set `fixedTime` if the UI shows relative dates, and `mask` for anything that changes on every load. Write the steps of each state with role and text selectors (`role=button[name="Delete"]`, `text=Tasks`) wherever the markup allows: class names are the first thing a redesign changes, and a state whose selector no longer matches cannot be compared before and after.
 11. **Capture the baseline:**
     ```
     node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/baseline

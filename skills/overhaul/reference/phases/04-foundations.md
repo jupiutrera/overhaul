@@ -19,7 +19,9 @@ The two halves are kept apart on purpose. If the refactor and the restyle landed
 
 ## Part B: Design foundations
 
-Work serially here: these files are shared by every route.
+Work serially here: these files are shared by every route. Steps 6 to 9 can be one task for one hard-tier agent on the `implement-task` brief, owning the shared files and the key screen: the pilot is what proves the foundations, so building them together keeps them honest. Tell it which files the route tasks will own, so that it keeps those compiling with the smallest edits and leaves the rest to them.
+
+In a project with global stylesheets, the foundations style every component of the contract, including those only other routes use: a route task owns its page files and cannot add CSS.
 
 6. **Tokens.** Implement the tokens from `DESIGN.md` in the project's own format: CSS custom properties, the Tailwind theme, or the theme object of its styling library. Replace the old tokens instead of adding a second set, and keep a note of old-to-new names for the implementers.
 7. **Shared components and the shell.** Restyle each shared component to its specification in `DESIGN.md`, including every state: hover, active, focus, disabled, loading, error. Apply the rulebook section for that component while you are in it; a button rebuilt without its focus ring or touch target is rebuilt twice. Restyle the app shell: navigation, header, page container.

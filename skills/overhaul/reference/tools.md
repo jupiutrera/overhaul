@@ -62,6 +62,7 @@ Manifest:
 - Before each screenshot the script stops animations: new ones get zero duration and those already running are jumped to their end, so two captures of the same code are identical. A state that is only visible mid-animation cannot be captured this way; use `probe.mjs` without `--freeze` for that.
 - `fixedTime` freezes the clock so relative dates do not change between runs. `mask` covers elements that change on every load.
 - A state with `"fullPage": false` captures only the viewport; use it when the state opens an overlay.
+- Before a full-page screenshot the script scrolls through the page once, so lazy images and sections revealed on scroll are in the picture.
 - For a state that loads data, end its steps with `waitFor` or `waitForGone` on what appears or disappears, not with a fixed `wait`: a fixed delay captures the loading state on some runs and the result on others, and the pixel comparison then reports a change nobody made.
 - `baseUrl` also accepts a local folder, which is opened as static files.
 - Route `id` is the same `id` used in `inventory.json`.
@@ -75,7 +76,7 @@ node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/a/screen.html --
 
 `--url` takes the whole address, or the path of a local HTML file such as a direction sample. Always pass the full URL: Git Bash on Windows rewrites an argument that starts with a slash, so a bare `/projects` never reaches the script. Inside a steps file, `goto` can use a path (`{ "goto": "/settings" }`).
 
-Options: `--viewport desktop|mobile|WIDTHxHEIGHT`, `--scheme light|dark`, `--auth .overhaul/auth.json`, `--shot-dir <folder>` for `shot` steps, `--out <file>` to write the JSON instead of printing it, `--freeze` to stop animations. Write the steps to a file and pass `@file`: inline JSON is fragile across shells.
+Options: `--viewport desktop|mobile|WIDTHxHEIGHT`, `--scheme light|dark`, `--auth .overhaul/auth.json`, `--shot-dir <folder>` for `shot` steps, `--out <file>` to write the JSON instead of printing it, `--freeze` to stop animations, `--no-js` to load the page with JavaScript off and see what the HTML alone delivers. Write the steps to a file and pass `@file`: inline JSON is fragile across shells.
 
 The output lists each step with `ok` or `error`, the `records` produced by `state`, `measure`, `eval` and `shot` steps, a `final` state snapshot, and any console errors, uncaught exceptions and failed requests.
 

@@ -38,6 +38,7 @@ test('merge-findings: dedupes, normalises and rejects', () => {
       finding({}),
       finding({ rule: 'MODAL-01', kind: 'runtime', title: 'Esc does not close', evidence: { shot: '.overhaul/shots/a.png' } }),
       finding({ rule: 'TABLE-07', title: 'Cites a missing screenshot', evidence: { shot: 'shots/missing.png' } }),
+      finding({ rule: 'NAV-02', title: 'Path relative to the shots folder', evidence: { shot: 'a.png' } }),
       finding({ rule: 'BTN-03', severity: 'banana', title: 'Bad severity' }),
     ],
   });
@@ -48,7 +49,8 @@ test('merge-findings: dedupes, normalises and rejects', () => {
   const result = run('merge-findings.mjs', ['--state', state, '--round', '0']);
   assert.equal(result.status, 0, result.stderr);
   const findings = readFindings(state);
-  assert.equal(findings.length, 3);
+  assert.equal(findings.length, 4);
+  assert.equal(findings.find((f) => f.rule === 'NAV-02').evidence.shot, 'shots/a.png', 'a path relative to the shots folder is completed');
 
   const labels = findings.find((f) => f.rule === 'BTN-02');
   assert.equal(labels.severity, 'high', 'the duplicate raised the severity');

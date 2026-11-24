@@ -41,6 +41,8 @@ function checkedEvidence(evidence, title) {
   if (shot.startsWith('./')) shot = shot.slice(2);
   if (shot.startsWith(prefix)) shot = shot.slice(prefix.length);
   if (fs.existsSync(path.join(args.state, shot))) return { ...evidence, shot };
+  // A path given relative to the shots folder ("baseline/home/default.desktop.light.png") is also accepted.
+  if (fs.existsSync(path.join(args.state, 'shots', shot))) return { ...evidence, shot: `shots/${shot}` };
   warnings.push(`"${title}": screenshot ${evidence.shot} does not exist; kept the finding without it`);
   const { shot: missing, ...rest } = evidence;
   return { ...rest, note: rest.note || 'The cited screenshot was not saved.' };

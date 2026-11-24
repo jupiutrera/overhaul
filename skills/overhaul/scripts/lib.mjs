@@ -295,8 +295,30 @@ export const VIEWPORTS = {
   mobile: { id: 'mobile', width: 390, height: 844, mobile: true },
 };
 
-export function contextOptions(viewport, theme = {}, storageState) {
+/**
+ * Scrolls through the page one viewport at a time and back to the top. A full-page screenshot does not
+ * scroll, so content that appears on scroll (lazy images, sections revealed by an IntersectionObserver)
+ * would otherwise be captured blank.
+ */
+export async function revealWholePage(page) {
+  await page
+    .evaluate(async () => {
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const step = Math.max(200, Math.floor(window.innerHeight * 0.8));
+      // 200 steps covers a page 160 viewports tall; a page that keeps growing (infinite scroll) stops there.
+      for (let i = 0; i < 200 && window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 1; i++) {
+        window.scrollBy(0, step);
+        await pause(60);
+      }
+      window.scrollTo(0, 0);
+      await pause(60);
+    })
+    .catch(() => {});
+}
+
+export function contextOptions(viewport, theme = {}, storageState, { javaScript = true } = {}) {
   const options = {
+    javaScriptEnabled: javaScript,
     viewport: { width: viewport.width, height: viewport.height },
     // Scale factor 1 keeps files small and makes pixel comparisons independent of the host display.
     deviceScaleFactor: 1,

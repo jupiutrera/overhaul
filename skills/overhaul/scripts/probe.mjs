@@ -24,6 +24,8 @@ const args = parseArgs(process.argv.slice(2), {
   'shot-dir': { default: '.overhaul/tmp' },
   out: {},
   freeze: { type: 'boolean', default: false },
+  // Loads the page with JavaScript off, to check what a visitor gets from the HTML alone.
+  'no-js': { type: 'boolean', default: false },
   project: { default: process.cwd() },
 });
 
@@ -50,7 +52,7 @@ const target = resolveTarget(args.url);
 await assertReachable(target);
 const playwright = loadPlaywright(args.project);
 const browser = await launch(playwright);
-const context = await browser.newContext(contextOptions(viewport, { colorScheme: args.scheme }, args.auth));
+const context = await browser.newContext(contextOptions(viewport, { colorScheme: args.scheme }, args.auth, { javaScript: !args['no-js'] }));
 const page = await context.newPage();
 const seen = watchPage(page);
 

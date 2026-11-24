@@ -10,8 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  VIEWPORTS, assertReachable, contextOptions, fail, launch, loadPlaywright, parseArgs, readJson, resolveBase, runSteps,
-  settle, watchPage, writeJson,
+  VIEWPORTS, assertReachable, contextOptions, fail, launch, loadPlaywright, parseArgs, readJson, resolveBase,
+  revealWholePage, runSteps, settle, watchPage, writeJson,
 } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2), {
@@ -96,6 +96,10 @@ async function takeShot({ viewport, theme, route, state }) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const mask = (manifest.mask || []).map((selector) => page.locator(selector));
     // Full page by default; a state that opens an overlay sets "fullPage": false to keep the overlay in frame.
+    if (state.fullPage !== false) {
+      await revealWholePage(page);
+      await settle(page, { freeze: manifest.freeze !== false, delayMs: 150 });
+    }
     await page.screenshot({ path: file, fullPage: state.fullPage !== false, mask });
     Object.assign(shot, {
       url: page.url(),

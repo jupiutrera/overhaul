@@ -356,7 +356,9 @@
     function block(route) {
       const mine = all.filter((s) => s.route === route);
       const dims = { viewport: [...new Set(mine.map((s) => s.viewport))], theme: [...new Set(mine.map((s) => s.theme))], state: [...new Set(mine.map((s) => s.state))] };
-      const pick = { viewport: dims.viewport[0], theme: dims.theme[0], state: dims.state.includes('default') ? 'default' : dims.state[0] };
+      // Open on the most familiar combination: desktop, light theme, default state.
+      const prefer = (list, first) => (list.includes(first) ? first : list[0]);
+      const pick = { viewport: prefer(dims.viewport, 'desktop'), theme: prefer(dims.theme, 'light'), state: prefer(dims.state, 'default') };
       const stage = h('div', {});
       const controls = ['viewport', 'theme', 'state'].filter((dim) => dims[dim].length > 1).map((dim) =>
         h('div', { class: 'field' }, label(dim), h('div', { class: 'seg', role: 'group', 'aria-label': label(dim) },

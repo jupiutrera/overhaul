@@ -77,4 +77,4 @@ When `design` and `prior` are present, the project has been redesigned.
 
 - Read `design` (the project's `DESIGN.md`) first. A rule listed under its "Departures" is not a finding.
 - Go through every rule again, but report only new findings of high or medium severity.
-- For each entry in `prior`, check whether it still holds and add `{ "id", "status": "resolved" | "open", "note" }` to `updates`.
+- `prior` is the path of a JSON file listing the earlier findings in your scope, each with its id, rule, title, status and place. For each entry, check whether it still holds and add `{ "id", "status": "resolved" | "open", "note" }` to `updates`. Read the full finding in `.overhaul/findings.json` when the title is not enough.

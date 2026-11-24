@@ -93,7 +93,7 @@ const results = await pipeline(
       id: task.id,
       status: passed ? 'done' : 'needs-integrator',
       attempts: 2,
-      reason: passed ? undefined : 'failed verification twice; see the verdict file',
+      reason: passed ? undefined : second ? 'failed verification twice; see the verdict file' : 'the second verification did not finish; verify the retry yourself',
       sharedRequests: retry.sharedRequests || shared,
     }
   },

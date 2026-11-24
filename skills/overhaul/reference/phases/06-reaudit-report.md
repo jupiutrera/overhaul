@@ -10,7 +10,7 @@ At most two rounds. The limit exists because every correction can introduce some
    - `"round": 1`
    - `"shots": ".overhaul/shots/after"`
    - `"design": "DESIGN.md"`
-   - in each auditor's `params`, add `"prior"`: the open and resolved findings from earlier rounds in its scope, as `[{ "id", "rule", "title", "status" }]`. Leave out merged findings.
+   - in each auditor's `params`, add `"prior"`: the path of the file that lists the earlier findings in its scope. Write those files first with `node .overhaul/kit/scripts/prior.mjs --state .overhaul --round 1`; it produces `.overhaul/audit/round-1/<auditor id>.prior.json` for every route, family and the code auditor.
 
    With `design` and `prior` present, the auditor briefs switch to re-audit behavior: report only new findings of high or medium severity, and report on each prior finding as resolved or still open.
 

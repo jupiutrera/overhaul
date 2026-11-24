@@ -48,4 +48,4 @@ Return: the output path, the number of findings, and one line naming the two cha
 
 ## Re-audit
 
-When `prior` is present, the code has been refactored and restyled. Report only new findings of high or medium severity, and for each entry in `prior` add `{ "id", "status": "resolved" | "open", "note" }` to `updates`.
+When `prior` is present, the code has been refactored and restyled. Report only new findings of high or medium severity, and `prior` is the path of a JSON file listing the earlier code findings; for each entry add `{ "id", "status": "resolved" | "open", "note" }` to `updates`.

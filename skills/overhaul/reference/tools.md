@@ -9,6 +9,7 @@ Run every script with Node from the directory that holds the app's `package.json
 - [diff.mjs](#diffmjs): pixel comparison of two capture folders
 - [merge-findings.mjs](#merge-findingsmjs): merge auditor output into `findings.json`
 - [consolidate.mjs](#consolidatemjs): group findings that share one cause
+- [prior.mjs](#priormjs): earlier findings for each auditor of a re-audit
 - [build-report.mjs](#build-reportmjs): HTML reports
 - [Step vocabulary](#step-vocabulary)
 
@@ -62,6 +63,7 @@ Manifest:
 - Before each screenshot the script stops animations: new ones get zero duration and those already running are jumped to their end, so two captures of the same code are identical. A state that is only visible mid-animation cannot be captured this way; use `probe.mjs` without `--freeze` for that.
 - `fixedTime` freezes the clock so relative dates do not change between runs. `mask` covers elements that change on every load.
 - A state with `"fullPage": false` captures only the viewport; use it when the state opens an overlay.
+- In a full-page screenshot, sticky and fixed elements are drawn where they sit with the page scrolled to the top, so a sticky action bar appears across the middle of a long form. That is how the capture works, not a defect of the page; check such bars with a viewport-sized state.
 - Before a full-page screenshot the script scrolls through the page once, so lazy images and sections revealed on scroll are in the picture.
 - For a state that loads data, end its steps with `waitFor` or `waitForGone` on what appears or disappears, not with a fixed `wait`: a fixed delay captures the loading state on some runs and the result on others, and the pixel comparison then reports a change nobody made.
 - `baseUrl` also accepts a local folder, which is opened as static files.
@@ -130,6 +132,14 @@ node .overhaul/kit/scripts/consolidate.mjs --state .overhaul --apply .overhaul/a
 ```
 
 The primary stays open, takes the highest severity of the group and lists the members' rule ids under `alsoRules`. Each member gets `status: "merged"` and `mergedInto`. Reports and task plans count only open findings, so each problem appears once. The script refuses a file that names an unknown id or puts one finding in two clusters.
+
+## prior.mjs
+
+```
+node .overhaul/kit/scripts/prior.mjs --state .overhaul --round 1
+```
+
+Writes `.overhaul/audit/round-<n>/<auditor id>.prior.json` for every route, every rule family and the code auditor: the open and resolved findings each one has to re-check. Pass the path as `prior` in the auditor's parameters.
 
 ## build-report.mjs
 

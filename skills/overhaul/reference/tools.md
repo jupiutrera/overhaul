@@ -6,11 +6,13 @@ Run every script with Node from the directory that holds the app's `package.json
 
 - [capture.mjs](#capturemjs): screenshots of every route
 - [probe.mjs](#probemjs): drive one page and report what happened
+- [sweep.mjs](#sweepmjs): every route at twelve widths
 - [diff.mjs](#diffmjs): pixel comparison of two capture folders
 - [merge-findings.mjs](#merge-findingsmjs): merge auditor output into `findings.json`
 - [consolidate.mjs](#consolidatemjs): group findings that share one cause
 - [prior.mjs](#priormjs): earlier findings for each auditor of a re-audit
 - [build-report.mjs](#build-reportmjs): HTML reports
+- [Recipes for runtime rules](#recipes-for-runtime-rules)
 - [Step vocabulary](#step-vocabulary)
 
 ## capture.mjs
@@ -20,7 +22,7 @@ node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .
 node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/tasks/T-07 --only projects,project-detail
 ```
 
-Writes `<out>/<route>/<state>.<viewport>.<theme>.png` and `<out>/index.json`. Each index entry carries `key`, `ok`, `error`, `consoleErrors`, `pageErrors`, `failedRequests`, `pageHeight` and `horizontalOverflow`. Exit code 1 means some shots failed; read `index.json` for which and why.
+Writes `<out>/<route>/<state>.<viewport>.<theme>.png` and `<out>/index.json`. Each index entry carries `key`, `ok`, `error`, `consoleErrors`, `pageErrors`, `failedRequests`, `pageHeight`, `horizontalOverflow` and `perf`: layout shift while loading (`cls`), largest contentful paint (`lcpMs`), response bytes by type (`bytes`) and the font faces loaded (`fonts`). Compare `cls` and `fonts` between baseline and after on any server; compare script bytes only on a production build, because a dev server ships unminified code. Exit code 1 means some shots failed; read `index.json` for which and why.
 
 Manifest:
 
@@ -78,7 +80,7 @@ node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/a/screen.html --
 
 `--url` takes the whole address, or the path of a local HTML file such as a direction sample. Always pass the full URL: Git Bash on Windows rewrites an argument that starts with a slash, so a bare `/projects` never reaches the script. Inside a steps file, `goto` can use a path (`{ "goto": "/settings" }`).
 
-Options: `--viewport desktop|mobile|WIDTHxHEIGHT`, `--scheme light|dark`, `--auth .overhaul/auth.json`, `--shot-dir <folder>` for `shot` steps, `--out <file>` to write the JSON instead of printing it, `--freeze` to stop animations, `--no-js` to load the page with JavaScript off and see what the HTML alone delivers. Write the steps to a file and pass `@file`: inline JSON is fragile across shells.
+Options: `--viewport desktop|mobile|WIDTHxHEIGHT`, `--scheme light|dark`, `--auth .overhaul/auth.json`, `--shot-dir <folder>` for `shot` steps, `--out <file>` to write the JSON instead of printing it, `--freeze` to stop animations, `--no-js` to load the page with JavaScript off and see what the HTML alone delivers, `--slowmo 0.2` to play animations five times slower so a `frames` step can catch them. Write the steps to a file and pass `@file`: inline JSON is fragile across shells.
 
 The output lists each step with `ok` or `error`, the `records` produced by `state`, `measure`, `eval` and `shot` steps, a `final` state snapshot, and any console errors, uncaught exceptions and failed requests.
 
@@ -99,6 +101,15 @@ Example, checking that Esc closes a dialog and focus returns to the trigger:
 ```
 
 Compare `dialogs`, `backdrops` and `focus` between the two snapshots.
+
+## sweep.mjs
+
+```
+node .overhaul/kit/scripts/sweep.mjs --manifest .overhaul/capture.json --out .overhaul/sweep/after
+node .overhaul/kit/scripts/sweep.mjs --manifest .overhaul/capture.json --out .overhaul/sweep/T-07 --only projects
+```
+
+Screenshots cover two widths, and layouts usually break between them. The sweep loads each route at 320, 375, 414, 600, 768, 834, 1024, 1180, 1280, 1366, 1536 and 1920 px (change the list with `--widths`), records horizontal overflow and the elements that stick out, and takes a screenshot only where something is wrong. It writes `<out>/sweep.json` and exits 1 when any width has a problem.
 
 ## diff.mjs
 
@@ -150,6 +161,19 @@ node .overhaul/kit/scripts/build-report.mjs --kind final --state .overhaul --out
 
 `--labels` replaces the English interface text. `.overhaul/kit/templates/labels.es.json` is ready for Spanish; for another language, translate `labels.en.json` into `.overhaul/report/labels.json`. Keep the report inside `.overhaul/`: it links screenshots and direction samples by relative path.
 
+## Recipes for runtime rules
+
+Short step lists for checks that a screenshot cannot show.
+
+- **Focus after a failed submit (FORM-11):** `click` the submit button of an empty form, then `state`; `focus` should name the first invalid field or the error summary.
+- **Focus after navigation (NAV-12):** `click` a navigation link, then `state`; `focus` should be the new heading or main region, not the link left behind.
+- **Announcements (TOAST-10):** trigger the message, then `state`; it should appear in `liveMessages`.
+- **Sticky bars over focus (BAR-07):** `press` Tab until the control next to the bar has focus, then `measure` the control and the bar and compare their boxes.
+- **Contrast (TEXT-11, PAGE-13, INP-18):** `contrast` on the text selector, and `contrast` with `"against": "surroundings"` on field borders, switch tracks and standalone icons; repeat with `--scheme dark`.
+- **Failed and slow requests (LOAD-07, EMPTY-04):** `failRequests` with the API pattern before the `goto` or the action, then a `shot`.
+- **High contrast (PAGE-19):** `emulate` with `forcedColors: "active"`, `press` Tab, then a `shot`: the focus ring and control borders must still show.
+- **Motion (MENU-02 to MENU-04, PAGE-16, PAGE-17):** run with `--slowmo 0.2` and put a `frames` step right after the click that opens the element.
+
 ## Step vocabulary
 
 Used by `states[].steps` and `auth.steps` in the capture manifest and by `probe.mjs --steps`. Selectors are Playwright selectors: CSS, `text=Save`, `role=button[name="Save"]`. Add `"optional": true` to a step that may fail without stopping the run.
@@ -166,8 +190,12 @@ Used by `states[].steps` and `auth.steps` in the capture manifest and by `probe.
 | `{ "scroll": 800 }`, `{ "scrollTo": "sel" }` | Scroll to a position or an element |
 | `{ "back": true }`, `{ "reload": true }` | History and reload |
 | `{ "viewport": [390, 844] }` | Resize |
-| `{ "emulate": { "reducedMotion": "reduce" } }` | Emulate media features (`colorScheme`, `reducedMotion`) |
+| `{ "emulate": { "reducedMotion": "reduce" } }` | Emulate media features: `colorScheme`, `reducedMotion`, and `forcedColors: "active"` for Windows high contrast |
+| `{ "offline": true }` | Cut the network, or restore it with `false` |
+| `{ "failRequests": "**/api/projects*", "status": 500 }` | Make matching requests fail with that status, or abort them when `status` is omitted |
 | `{ "state": "name" }` | Record a state snapshot |
 | `{ "measure": "sel", "as": "name", "props": ["height", "padding"] }` | Record the box and computed styles of up to 20 matches; `props` is optional |
+| `{ "contrast": "sel", "against": "background" }` | Record the WCAG contrast ratio of up to 20 matches. `background` (the default) compares the text color with what is behind it; `surroundings` compares the border, or the fill when there is no border, with what is around the element |
+| `{ "frames": 6, "every": 80, "as": "menu-open" }` | Take a burst of viewport screenshots, to see an animation; use it with `--slowmo` |
 | `{ "eval": "document.title", "as": "name" }` | Record the value of an expression evaluated in the page |
 | `{ "shot": "name.png", "fullPage": false }` | Screenshot into the shot folder |

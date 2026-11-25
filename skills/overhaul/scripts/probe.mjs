@@ -26,6 +26,8 @@ const args = parseArgs(process.argv.slice(2), {
   freeze: { type: 'boolean', default: false },
   // Loads the page with JavaScript off, to check what a visitor gets from the HTML alone.
   'no-js': { type: 'boolean', default: false },
+  // Plays CSS and Web Animations at this fraction of their speed (0.2 = five times slower), for use with a frames step.
+  slowmo: { type: 'number' },
   project: { default: process.cwd() },
 });
 
@@ -55,6 +57,11 @@ const browser = await launch(playwright);
 const context = await browser.newContext(contextOptions(viewport, { colorScheme: args.scheme }, args.auth, { javaScript: !args['no-js'] }));
 const page = await context.newPage();
 const seen = watchPage(page);
+if (args.slowmo) {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Animation.enable');
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: args.slowmo });
+}
 
 const report = { ok: true };
 try {

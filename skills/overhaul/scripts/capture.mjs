@@ -10,8 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  VIEWPORTS, assertReachable, contextOptions, fail, launch, loadPlaywright, parseArgs, readJson, resolveBase,
-  revealWholePage, runSteps, settle, watchPage, writeJson,
+  PERF_INIT, VIEWPORTS, assertReachable, contextOptions, fail, launch, loadPlaywright, parseArgs, perfInPage, readJson,
+  resolveBase, revealWholePage, runSteps, settle, watchPage, writeJson,
 } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2), {
@@ -85,8 +85,22 @@ async function takeShot({ viewport, theme, route, state }) {
     const page = await context.newPage();
     if (manifest.fixedTime && page.clock) await page.clock.setFixedTime(new Date(manifest.fixedTime));
     const seen = watchPage(page);
+    await page.addInitScript(PERF_INIT);
+    // Response bytes by type, counted on the network because resource timing reports zero for some servers.
+    const bytes = { script: 0, style: 0, font: 0, image: 0, other: 0 };
+    const sizing = [];
+    const kinds = { script: 'script', stylesheet: 'style', font: 'font', image: 'image' };
+    page.on('requestfinished', (request) => {
+      sizing.push(
+        request.sizes().then((sizes) => { bytes[kinds[request.resourceType()] || 'other'] += sizes.responseBodySize; }).catch(() => {}),
+      );
+    });
     await page.goto(new URL(route.path, manifest.baseUrl).href, { waitUntil: 'load' });
     await settle(page, { waitFor: route.waitFor, freeze: manifest.freeze !== false });
+    // Load metrics are read before any step runs, so they describe the page as it arrives.
+    await Promise.all(sizing);
+    const measured = await page.evaluate(perfInPage).catch(() => null);
+    const perf = measured ? { ...measured, bytes: { ...bytes } } : null;
     if (state.steps && state.steps.length) {
       const result = await runSteps(page, state.steps, { baseUrl: manifest.baseUrl, shotDir: outDir });
       const failed = result.steps.find((s) => !s.ok && !s.step.optional);
@@ -107,6 +121,7 @@ async function takeShot({ viewport, theme, route, state }) {
       pageHeight: await page.evaluate(() => document.documentElement.scrollHeight),
       pageWidth: await page.evaluate(() => document.documentElement.scrollWidth),
       horizontalOverflow: await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+      perf,
       ...seen,
     });
   } catch (error) {

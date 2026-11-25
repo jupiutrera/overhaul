@@ -160,6 +160,66 @@ const DEFAULT_PROPS = [
 // 20 elements keeps a measurement readable; a selector matching more is too broad to be useful.
 const MEASURE_LIMIT = 20;
 
+/**
+ * WCAG contrast of each matched element, computed in the page from resolved colors.
+ * against "background": the element's text color against the first opaque background behind it (for text).
+ * against "surroundings": the element's border, or its own background when it has no border, against the
+ * background behind it (for control boundaries, switch tracks and standalone icons).
+ */
+export function contrastInPage(elements, { limit, against }) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  // Drawing the color and reading the pixel back resolves any CSS color syntax, including oklch().
+  const rgba = (color) => {
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = 'rgba(0, 0, 0, 0)';
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  };
+  const over = (top, bottom) => {
+    const a = top[3];
+    return [0, 1, 2].map((i) => top[i] * a + bottom[i] * (1 - a)).concat(1);
+  };
+  const luminance = ([r, g, b]) => {
+    const channel = (v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+  };
+  // The background behind an element: its ancestors' backgrounds composited until one is opaque.
+  const backgroundBehind = (el) => {
+    const layers = [];
+    for (let node = el; node; node = node.parentElement) {
+      const color = rgba(getComputedStyle(node).backgroundColor);
+      if (color[3] > 0) layers.push(color);
+      if (color[3] >= 1) break;
+    }
+    const canvasColor = getComputedStyle(document.documentElement).colorScheme.includes('dark') && matchMedia('(prefers-color-scheme: dark)').matches ? [0, 0, 0, 1] : [255, 255, 255, 1];
+    return layers.reduceRight((below, layer) => over(layer, below), canvasColor);
+  };
+  return elements.slice(0, limit).map((el) => {
+    const style = getComputedStyle(el);
+    const text = (el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().slice(0, 60);
+    if (against === 'surroundings') {
+      const outside = backgroundBehind(el.parentElement || el);
+      const border = rgba(style.borderTopColor);
+      const hasBorder = parseFloat(style.borderTopWidth) > 0 && border[3] > 0;
+      const edge = over(hasBorder ? border : rgba(style.backgroundColor), outside);
+      return { text, ratio: ratio(edge, outside), edge: hasBorder ? 'border' : 'fill' };
+    }
+    const background = backgroundBehind(el);
+    return { text, ratio: ratio(over(rgba(style.color), background), background), fontSize: style.fontSize, fontWeight: style.fontWeight };
+  });
+}
+
 export function snapshotInPage() {
   const visible = (el) => {
     const r = el.getBoundingClientRect();
@@ -236,6 +296,26 @@ export async function runSteps(page, steps = [], { baseUrl = '', shotDir = '.' }
       else if ('reload' in step) await page.reload({ waitUntil: 'load' });
       else if ('viewport' in step) await page.setViewportSize({ width: step.viewport[0], height: step.viewport[1] });
       else if ('emulate' in step) await page.emulateMedia(step.emulate);
+      else if ('offline' in step) await page.context().setOffline(Boolean(step.offline));
+      else if ('failRequests' in step) {
+        // Requests whose URL matches the glob fail with the given status, or are aborted when none is given.
+        const status = step.status;
+        await page.route(step.failRequests, (route) => (status ? route.fulfill({ status, body: '' }) : route.abort()));
+      } else if ('frames' in step) {
+        // A burst of viewport screenshots, to see an animation that a single shot would miss.
+        const every = step.every || 80;
+        const name = step.as || 'frame';
+        for (let n = 1; n <= step.frames; n++) {
+          const file = path.resolve(shotDir, `${name}-${String(n).padStart(2, '0')}.png`);
+          fs.mkdirSync(path.dirname(file), { recursive: true });
+          await page.screenshot({ path: file });
+          records.push({ index: i, kind: 'shot', file });
+          await page.waitForTimeout(every);
+        }
+      } else if ('contrast' in step) {
+        const value = await page.locator(step.contrast).evaluateAll(contrastInPage, { limit: MEASURE_LIMIT, against: step.against || 'background' });
+        records.push({ index: i, kind: 'contrast', name: step.as || step.contrast, value });
+      }
       else if ('shot' in step) {
         const file = path.resolve(shotDir, step.shot);
         fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -314,6 +394,27 @@ export async function revealWholePage(page) {
       await pause(60);
     })
     .catch(() => {});
+}
+
+/** Installed before the page loads: accumulates layout shift and the last largest-contentful-paint entry. */
+export const PERF_INIT = `
+  window.__overhaulPerf = { cls: 0, lcp: 0 };
+  try {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__overhaulPerf.cls += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+    new PerformanceObserver((list) => {
+      const entries = list.getEntries();
+      if (entries.length) window.__overhaulPerf.lcp = entries[entries.length - 1].startTime;
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  } catch (error) {}
+`;
+
+/** Reads what PERF_INIT collected and the font faces in use. Bytes are counted from the network in capture.mjs. */
+export function perfInPage() {
+  const perf = window.__overhaulPerf || { cls: 0, lcp: 0 };
+  const fonts = document.fonts ? [...document.fonts].filter((face) => face.status === 'loaded').map((face) => `${face.family.replace(/["\']/g, '')} ${face.weight}`) : [];
+  return { cls: Math.round(perf.cls * 1000) / 1000, lcpMs: Math.round(perf.lcp), fonts: [...new Set(fonts)].sort() };
 }
 
 export function contextOptions(viewport, theme = {}, storageState, { javaScript = true } = {}) {

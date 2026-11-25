@@ -22,7 +22,7 @@ Write each text in the language it will be read in, with that language's own con
 - **WRITE-11** `visual` No closing aphorism at the end of a paragraph restating what was just said.
 - **WRITE-12** `visual` No colon or dash staged as a "reveal" where a plain sentence would do.
 - **WRITE-13** `visual` Sentence length varies because the content asks for it, not by system.
-- **WRITE-14** `visual` Few dashes and few parenthetical asides.
+- **WRITE-14** `visual` Few dashes and few parenthetical asides: no dash in headings, buttons, labels or captions, and at most one per paragraph of body text.
 
 ## Openings, endings and transitions
 

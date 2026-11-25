@@ -6,3 +6,4 @@
 - **BAR-04** `code` Fixed height, so it causes no jumps while loading.
 - **BAR-05** `runtime` Shadow or border only when content has scrolled underneath.
 - **BAR-06** `visual` The action bar is sticky at the bottom in long forms.
+- **BAR-07** `runtime` Tabbing never leaves the focused control under a sticky header, footer or cookie bar: `scroll-padding` matches their height.

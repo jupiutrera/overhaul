@@ -10,10 +10,11 @@ Applies to every project and every page.
 - **SLOP-02** `visual` No gradient text in headings.
 - **SLOP-03** `code` Do not ship the library palette untouched (Tailwind or shadcn default indigo/violet): choose and tune your colors.
 - **SLOP-04** `code` No glassmorphism or `backdrop-filter` without a real function (content passing underneath).
-- **SLOP-05** `visual` No neon glows, shiny borders or colored shadows.
+- **SLOP-05** `visual` No neon glows, shiny borders or colored shadows. A shadow tinted toward the background hue (CARD-06) is not a colored shadow; one in the accent color is.
 - **SLOP-06** `visual` No decorative backgrounds: blurred blobs, dot grids, particles, auroras.
 - **SLOP-07** `visual` Dark mode with neon accents is not an identity; it is the default of every demo.
 - **SLOP-08** `visual` Do not tint every block: colored backgrounds are reserved for states that mean something.
+- **SLOP-50** `visual` The look is neither the default of its category nor that default's stock opposite: a warm off-white page with an italic serif display and a rust accent is as generated as a purple gradient.
 
 ## Shape and structure
 
@@ -27,6 +28,7 @@ Applies to every project and every page.
 - **SLOP-16** `visual` Do not give everything the same visual weight: decide what must be seen first.
 - **SLOP-17** `visual` Tool density, not landing density: an app does not use marketing-page paddings or type sizes.
 - **SLOP-18** `visual` Do not build a dashboard of KPI cards and charts if nobody makes decisions with them.
+- **SLOP-53** `visual` In an app, standard controls keep their standard shape and behavior; the direction shows in type, color, density and detail, not in invented controls.
 
 ## Icons and ornaments
 
@@ -38,6 +40,8 @@ Applies to every project and every page.
 - **SLOP-24** `visual` No colored status dots that do not reflect a real state.
 - **SLOP-25** `visual` Do not mix icon families or stroke weights.
 - **SLOP-26** `visual` No generic stock illustrations in empty states.
+- **SLOP-51** `visual` No small uppercase tracked label above headings by default: none in an app, and on a landing at most one for every three sections, hero included.
+- **SLOP-52** `visual` No section numbers or "Step 1 / Step 2" labels unless the order is information the reader needs; a step is named by its own verb.
 
 ## Animation
 

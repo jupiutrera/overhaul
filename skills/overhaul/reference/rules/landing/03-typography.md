@@ -7,3 +7,4 @@
 - **LTYPE-05** `code` Paragraphs do not exceed 65ch even when the section is wide.
 - **LTYPE-06** `visual` Centered text only in short blocks (headline plus 1–2 lines); long text is left-aligned.
 - **LTYPE-07** `code` Web fonts load with `font-display: swap` and a metric-adjusted fallback so text does not jump.
+- **LTYPE-08** `visual` At line heights under 1.1, accented capitals and descenders are not clipped and do not touch the line above.

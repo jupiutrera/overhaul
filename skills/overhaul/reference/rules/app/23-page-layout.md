@@ -6,9 +6,19 @@
 - **PAGE-04** `code` `scrollbar-gutter: stable`.
 - **PAGE-05** `code` Breakpoints follow the content, not devices.
 - **PAGE-06** `visual` A 60/30/10 color proportion (neutral, secondary, accent), with a single accent reserved for the interactive.
-- **PAGE-07** `code` Grays tinted toward the brand hue, not pure gray.
+- **PAGE-07** `code` One neutral family, chosen on purpose: tinted toward the brand hue or plain, but never warm and cool grays mixed.
 - **PAGE-08** `code` A `z-index` scale with tokens; no 9999.
-- **PAGE-09** `code` Respect `prefers-reduced-motion` and the system font size.
-- **PAGE-10** `code` Animations of 150–250 ms, using only `transform` and `opacity`, and never `transition: all`.
+- **PAGE-09** `code` Respect `prefers-reduced-motion` (see PAGE-18) and the system font size.
+- **PAGE-10** `code` Animations of 150–250 ms, using only `transform` and `opacity`, and never `transition: all`. One exception: a disclosure may animate its height, or `grid-template-rows` from `0fr` to `1fr`, for about 200 ms.
 - **PAGE-11** `runtime` Keyboard focus is visible and in logical order across the app.
 - **PAGE-12** `visual` Nothing is communicated by color alone.
+- **PAGE-13** `visual` What identifies a control or its state reaches 3:1 against its surroundings: field, checkbox and radio borders, switch tracks, focus rings and icons that stand alone.
+- **PAGE-14** `runtime` The layout holds at every width from 320 to 1920 px, not only at the captured ones: no horizontal overflow, overlapping text or squeezed column in between.
+- **PAGE-15** `runtime` Loading a route shifts the layout by less than 0.1 (CLS), and the product loads no font file, weight or image size the design does not use.
+- **PAGE-16** `runtime` Anything opened from the keyboard or used dozens of times a day (shortcuts, a command palette, tab switches, moving through a list) appears and disappears without animation.
+- **PAGE-17** `code` UI that can be triggered again before its animation ends (toasts, toggles, accordions) animates with transitions, which continue from the current value, not with keyframes, which restart.
+- **PAGE-18** `code` Under reduced motion, movement is removed but the opacity and color changes that confirm an action stay; a rule that sets every duration to near zero is a finding.
+- **PAGE-19** `runtime` Focus rings, control borders and selected states stay visible with `forced-colors: active`: a focus or error style drawn with `box-shadow` also sets a transparent `outline`, and icons use `currentColor`.
+- **PAGE-20** `code` The viewport meta never sets `maximum-scale=1` or `user-scalable=no`, and every route stays usable at 200 % zoom.
+- **PAGE-21** `visual` A decision point shows at most about four options of equal weight; more are grouped, ranked or placed behind a "More" control.
+- **PAGE-22** `code` What the browser draws follows the palette: `::selection`, `caret-color`, `accent-color`, `scrollbar-color` and `text-underline-offset`; the page has a favicon and a `theme-color`.

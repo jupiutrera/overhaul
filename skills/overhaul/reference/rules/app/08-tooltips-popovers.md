@@ -1,7 +1,7 @@
 # 8. Tooltips and popovers (TIP)
 
 - **TIP-01** `runtime` 300–500 ms delay on enter and 0 on exit; subsequent ones are immediate.
-- **TIP-02** `runtime` They reposition when they collide with the viewport.
+- **TIP-02** `runtime` They reposition when they collide with the viewport, and are never clipped by a scrolling or `overflow: hidden` ancestor.
 - **TIP-03** `code` `transform-origin` at the trigger element.
 - **TIP-04** `visual` `runtime` They do not hide actions or critical information (hover does not exist on touch).
 - **TIP-05** `runtime` Mandatory on icon-only buttons.

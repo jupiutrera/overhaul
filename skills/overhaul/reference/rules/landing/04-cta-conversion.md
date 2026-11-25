@@ -8,3 +8,4 @@
 - **CTA-06** `visual` Pricing is clear, with what each plan includes; "Contact sales" is not the only option when a price exists.
 - **CTA-07** `runtime` After a form is sent, confirm what happens next.
 - **CTA-08** `runtime` Once the hero is out of view, the sticky header shows the primary action.
+- **CTA-09** `visual` Pricing columns line up price, features and button across plans; the recommended plan is marked by emphasis, not by extra height.

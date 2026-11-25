@@ -5,5 +5,6 @@
 - **MOTION-03** `runtime` No scroll hijacking and no parallax that causes motion sickness.
 - **MOTION-04** `runtime` One leading piece of motion per page; the rest supports it.
 - **MOTION-05** `runtime` Animation explains how the product works; it does not decorate.
-- **MOTION-06** `code` `prefers-reduced-motion` disables everything non-essential.
+- **MOTION-06** `code` Under `prefers-reduced-motion`, movement stops and nothing starts on its own, while opacity and color feedback stays (PAGE-18).
 - **MOTION-07** `code` Only `transform` and `opacity`; layout is not animated.
+- **MOTION-08** `runtime` Anything that moves on its own for more than 5 s (carousel, marquee, looping video or background) can be paused, stops when focused or off-screen, and does not start under reduced motion; at most one marquee per page.

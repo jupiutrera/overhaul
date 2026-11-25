@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">overhaul</title>
+  <style>
+    path { fill: #02657c; }
+    @media (prefers-color-scheme: dark) { path { fill: #84cbdc; } }
+  </style>
+  <path d="M7 1H4.101L0 5.101V10.899L4.101 15H7V12H5.343L3 9.657V6.343L5.343 4H7Z"/>
+  <path d="M9 1A7 7 0 0 1 9 15V12A4 4 0 0 0 9 4Z"/>
+</svg>

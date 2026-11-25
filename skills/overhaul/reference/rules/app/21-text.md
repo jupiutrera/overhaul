@@ -9,7 +9,10 @@
 - **TEXT-07** `code` A scale with a fixed ratio, and at most 2 families.
 - **TEXT-08** `code` Minimum 12 px, body of 14–16 px, and weights of 400 or more.
 - **TEXT-09** `code` Text aligned left, never justified.
-- **TEXT-10** `code` Sizes in `rem` and fluid with `clamp()`; borders in `px`.
+- **TEXT-10** `code` Sizes in `rem` from a fixed scale; borders in `px`. Fluid sizing with `clamp()` belongs to landings: in an app the same role must measure the same in every pane.
 - **TEXT-11** `visual` Minimum contrast of 4.5:1, without reaching pure black on pure white.
 - **TEXT-12** `visual` Links inside a paragraph are underlined; color alone is not enough.
 - **TEXT-13** `runtime` Absolute dates next to relative ones ("3 h ago").
+- **TEXT-14** `runtime` Counts use the language's plural forms, and numbers, dates and currency use `Intl` with the product's locale; no message is built by joining fragments.
+- **TEXT-15** `code` Long tokens (URLs, emails, ids, file names) wrap with `overflow-wrap: anywhere` inside a child that can shrink; prose never uses `word-break: break-all`.
+- **TEXT-16** `runtime` When the product ships more than one language, labels, buttons and navigation hold strings 35 % longer without truncating or wrapping badly.

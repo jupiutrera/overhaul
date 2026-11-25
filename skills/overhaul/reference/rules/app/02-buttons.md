@@ -6,12 +6,12 @@
 - **BTN-04** `code` With an icon, reduce the padding slightly on the icon side.
 - **BTN-05** `visual` Same height as adjacent inputs (32/36/40 px scale).
 - **BTN-06** `code` A borderless button next to a bordered one carries a transparent border so both measure the same.
-- **BTN-07** `code` States never change size: use `outline` or `box-shadow`; do not add a border or change `font-weight`.
+- **BTN-07** `code` States never change the layout size: use `outline` or `box-shadow`; do not add a border or change `font-weight`. A press that scales the button to 0.95–0.98 with `transform` is fine, because it leaves the layout box alone.
 - **BTN-08** `runtime` Width does not change when it switches to "loading".
 - **BTN-09** `runtime` It is disabled after the first click to prevent double submits.
 - **BTN-10** `runtime` It responds visually in under 100 ms (pressed state).
 - **BTN-11** `code` Hover and active derive from the base color (±4–8 % lightness with `oklch` or `color-mix`).
-- **BTN-12** `code` Hover styles live inside `@media (hover: hover)`, with instant entry and a transition on exit.
+- **BTN-12** `code` Hover styles live inside `@media (hover: hover) and (pointer: fine)`, with instant entry and a transition on exit.
 - **BTN-13** `code` Use `:focus-visible`; the focus ring follows the button radius plus its `outline-offset`.
 - **BTN-14** `code` Minimum touch target of 44×44 px, extended with a pseudo-element when the button is small.
 - **BTN-15** `code` `cursor: pointer` and `user-select: none`.
@@ -21,3 +21,5 @@
 - **BTN-19** `visual` Red is reserved for destructive actions.
 - **BTN-20** `code` Pill radius uses `9999px`, not `50%`.
 - **BTN-21** `visual` Radius is consistent with other elements at its level and proportional to its size.
+- **BTN-22** `code` When a control has visible text, its accessible name contains that text.
+- **BTN-23** `visual` A button label fits on one line at desktop width; shorten it or let the button grow.

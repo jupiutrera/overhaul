@@ -4,7 +4,7 @@ Numeric values are starting heuristics, not laws; what matters is the relationsh
 
 ## Layout
 
-- `app/`: 24 sections for product UI (tools, dashboards, admin, settings).
+- `app/`: 25 sections for product UI (tools, dashboards, admin, settings).
 - `landing/`: 9 sections for marketing surfaces. Landings also inherit some app sections; see `landing/00-scope.md`.
 - `writing.md`: rules for text on any surface and for everything the skill itself writes.
 - `families.json`: how sections are grouped into audit families and how to detect that a family is present in a project.
@@ -12,7 +12,7 @@ Numeric values are starting heuristics, not laws; what matters is the relationsh
 ## Rule format
 
 ```
-- **BTN-07** `code` States never change size: use `outline` or `box-shadow`; do not add a border or change `font-weight`.
+- **BTN-07** `code` States never change the layout size: use `outline` or `box-shadow`; do not add a border or change `font-weight`.
 ```
 
 - **ID** is stable. Cite it in every finding. Never renumber; new rules get the next free number.

@@ -10,8 +10,9 @@
 - **MODAL-08** `runtime` Confirmation is reserved for the irreversible; everything else gets undo. Always confirming breeds dialog blindness.
 - **MODAL-09** `runtime` For serious deletions, ask the user to type the resource name.
 - **MODAL-10** `visual` A single primary action.
-- **MODAL-11** `code` It enters from scale 0.9–0.95 with opacity, in 150–250 ms, with a faster exit.
+- **MODAL-11** `code` It enters from the center, from scale 0.9–0.95 with opacity, in 150–250 ms, and exits faster with the same ease-out curve; a sheet slides from its own edge instead.
 - **MODAL-12** `code` Inner radius = outer radius − padding for nested content.
 - **MODAL-13** `code` Maximum elevation: more blur and offset, less opacity.
 - **MODAL-14** `code` `100dvh` and `env(safe-area-inset-*)` when it fills the screen on mobile.
 - **MODAL-15** `runtime` Focus is trapped inside and returns to the trigger on close.
+- **MODAL-16** `visual` A task that needs neither interruption nor protected focus happens inline or in a side panel, not in a modal.

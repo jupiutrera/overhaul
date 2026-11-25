@@ -1,0 +1,49 @@
+# Cambios en las reglas respecto a los documentos originales
+
+Las reglas que usa la skill están en `skills/overhaul/reference/rules/`. Parten de [reglas-ui-ux-web.md](reglas-ui-ux-web.md), [reglas-landing.md](reglas-landing.md) y [reglas-texto.md](reglas-texto.md), que se conservan como estaban. Este archivo recoge lo que se ha añadido o cambiado después, para poder revisarlo.
+
+Las ideas salen de comparar la skill con otras de diseño (impeccable, emil-design-eng, design-taste-frontend, redesign-existing-projects, ui-ux-pro-max, animate y review-animations). Están redactadas de nuevo: ninguna frase está copiada de esas skills.
+
+## Reglas enmendadas
+
+Reglas tuyas cuyo texto ha cambiado. Si alguna enmienda no te convence, basta con restaurar la línea en su archivo.
+
+| Regla | Antes | Ahora | Motivo |
+|---|---|---|---|
+| BTN-07 | Los estados no alteran el tamaño | No alteran el tamaño de layout; escalar al pulsar con `transform` (0,95–0,98) es válido | Un auditor podía leer el pulsado con escala como infracción |
+| BTN-12 | Hover dentro de `@media (hover: hover)` | `(hover: hover) and (pointer: fine)` | Hay pantallas táctiles que declaran hover |
+| INP-15 | Bordes semitransparentes | El borde de un campo mantiene 3:1 sobre cada fondo donde aparece | Un borde con transparencia suele quedarse en 1,5:1 y el campo deja de verse |
+| MENU-04 | `ease-out` al entrar, `ease-in` al salir | `ease-out` fuerte en ambos, con la salida en dos tercios del tiempo | Con `ease-in` el primer tercio apenas se mueve y parece retraso tras el clic |
+| MODAL-11 | Entra desde escala 0,9–0,95 | Entra desde el centro; una hoja lateral, desde su borde | Faltaba el origen |
+| TOAST-09 | Entrada con `ease-out` | Entrada y salida con `ease-out` | Coherencia con MENU-04 |
+| TIP-02 | Se recolocan al chocar con el viewport | Además, nunca los recorta un ancestro con scroll u `overflow: hidden` | Fallo frecuente tras un rediseño |
+| TEXT-10 | Tamaños fluidos con `clamp()` | En apps, escala fija en `rem`; `clamp()` queda para landings | En una app el mismo rol debe medir igual en todos los paneles |
+| PAGE-07 | Grises teñidos hacia la marca | Una sola familia de neutros, teñida o no, sin mezclar cálidos y fríos | Un tinte obligatorio daría a todos los rediseños un rasgo común |
+| PAGE-10 | Solo `transform` y `opacity` | Una excepción: un desplegable puede animar su altura unos 200 ms | Caso legítimo que la regla prohibía |
+| DARK-04 | Texto con un punto menos de peso o contraste | Los pesos altos bajan un punto, los finos suben uno, y se evita el blanco puro | La regla solo era cierta para pesos altos |
+| SLOP-05 | Nada de sombras de colores | Aclara que una sombra teñida hacia el fondo (CARD-06) no cuenta | Las dos reglas parecían contradecirse |
+| MOTION-06 | Reduced motion desactiva lo no esencial | Se quita el movimiento y se conserva la respuesta de opacidad y color | "Desactivar todo" invita a poner todas las duraciones a cero |
+| WRITE-14 | Pocas rayas e incisos | Ninguna raya en titulares, botones, etiquetas ni pies; una por párrafo como mucho | La raya es hoy el delator más reconocible en inglés |
+
+## Reglas nuevas
+
+- **Anti-slop:** SLOP-50 (el aspecto no es ni el típico de la categoría ni su contrario de plantilla), SLOP-51 (sin etiquetas pequeñas en mayúsculas sobre los titulares), SLOP-52 (sin numerar secciones porque sí), SLOP-53 (en una app los controles estándar conservan su forma).
+- **Botones e inputs:** BTN-22, BTN-23, INP-18, INP-19.
+- **Formularios:** FORM-11 (foco al primer error tras un envío fallido), FORM-12, FORM-13.
+- **Menús, modales y avisos:** MENU-16 (menús que no se recortan dentro de contenedores), MODAL-16, TOAST-10, TOAST-11.
+- **Cards, navegación y barras:** CARD-16, NAV-12, NAV-13, BAR-07.
+- **Carga y vacíos:** LOAD-07, EMPTY-05.
+- **Texto:** TEXT-14 (plurales y formatos con `Intl`), TEXT-15, TEXT-16.
+- **Página:** PAGE-13 (contraste 3:1 de lo que no es texto), PAGE-14 (anchos intermedios), PAGE-15 (salto de layout al cargar), PAGE-16 a PAGE-18 (qué no se anima y cómo), PAGE-19 (alto contraste de Windows), PAGE-20 (no bloquear el zoom), PAGE-21, PAGE-22 (lo que dibuja el navegador sigue la paleta).
+- **Modo oscuro:** DARK-07.
+- **Gráficos:** sección nueva, CHART-01 a CHART-10.
+- **Landing:** SECT-09, LTYPE-08, CTA-09, MOTION-08.
+- **Código de frontend:** FE-25 (atributos que leen otros sistemas), FE-26 (controles que no llevan a nada).
+
+## Lo que no se ha tomado de esas skills
+
+- Catálogos que asignan estilo, paleta y tipografía según la categoría del producto: devuelven por construcción el aspecto típico que SLOP-48 y SLOP-50 quieren evitar.
+- Listas de tipografías o librerías de iconos recomendadas: una lista recomendada se convierte en el siguiente tic.
+- Efectos decorativos (grano, bordes con foco de luz, degradados de malla, parallax, muelles en todo) y animación obligatoria en el hero.
+- Contenido inventado: imágenes de relleno, marcas ficticias o cifras "creíbles". Un rediseño usa el contenido real del producto.
+- Puntuaciones numéricas de usabilidad: una opinión presentada como número. La skill cuenta hallazgos verificados con evidencia.

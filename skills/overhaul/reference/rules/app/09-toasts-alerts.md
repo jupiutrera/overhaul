@@ -8,4 +8,6 @@
 - **TOAST-06** `visual` Semantic colors are not reused for anything else, and always come with an icon or text.
 - **TOAST-07** `visual` The message says what is happening and how to fix it.
 - **TOAST-08** `code` `env(safe-area-inset-*)` on mobile.
-- **TOAST-09** `code` Enter with `ease-out`, and exit faster.
+- **TOAST-09** `code` Enter and exit with `ease-out`, and exit faster.
+- **TOAST-10** `runtime` Toasts and status messages are announced through a polite live region (`role="status"`) without taking focus; blocking errors use `role="alert"`.
+- **TOAST-11** `runtime` A message that dismisses itself pauses its timer on hover, on focus and while the tab is hidden.

@@ -8,3 +8,4 @@
 - **SECT-06** `visual` A background change marks a change of topic, not decoration; at most 2–3 distinct backgrounds on the whole page.
 - **SECT-07** `visual` Content width is constant across sections and breaks only on purpose (a full-bleed image).
 - **SECT-08** `visual` The page ends with a closing section that repeats the primary action, not directly with the footer.
+- **SECT-09** `visual` No decorative micro-text: scroll cues, version stamps, city, time or weather strips, credits on stock photos, or metadata chained with middle dots.

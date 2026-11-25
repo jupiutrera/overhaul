@@ -41,6 +41,11 @@ Report a practice only where it costs something: a bug waiting to happen, a chan
 - **FE-21** Errors are caught where the user can be told something useful, and an error boundary keeps one broken region from blanking the page.
 - **FE-22** Nothing from the user or the network is inserted as raw HTML.
 
+## What other systems read
+
+- **FE-25** Attributes and texts that other systems read keep their values unless a finding changes them: `id`, `name`, `autocomplete`, analytics and test `data-*` attributes, anchor ids, route paths, `<title>`, meta tags and structured data.
+- **FE-26** No control leads nowhere (`href="#"`, an empty handler), and errors and confirmations never use the native `alert()` or `confirm()`.
+
 ## Tests
 
 - **FE-23** The main flows have at least one end-to-end test that selects by role and text.

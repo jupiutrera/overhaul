@@ -59,7 +59,7 @@ When the Workflow tool is available the fan-outs run as scripts; otherwise the m
 
 The rules are plain Markdown in `skills/overhaul/reference/rules/`, each with a stable id:
 
-- `app/`: 24 sections for product UI, from anti-slop and buttons to tables, settings and dark mode.
+- `app/`: 25 sections for product UI, from anti-slop and buttons to tables, charts, settings and dark mode.
 - `landing/`: 9 sections for marketing pages.
 - `writing.md`: rules for text, applied to the product's copy and to everything the skill writes.
 

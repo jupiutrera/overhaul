@@ -11,3 +11,5 @@
 - **NAV-09** `code` 44×44 px touch target.
 - **NAV-10** `runtime` The `<title>` reflects the current view.
 - **NAV-11** `code` `z-index` from the token scale.
+- **NAV-12** `runtime` After a client-side route change, focus moves to the new view's heading or main region.
+- **NAV-13** `runtime` An unknown URL shows a not-found page inside the app's shell, with a way back.

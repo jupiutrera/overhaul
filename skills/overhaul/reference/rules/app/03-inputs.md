@@ -14,6 +14,8 @@
 - **INP-12** `visual` Errors are not communicated by color alone: add an icon or text.
 - **INP-13** `code` The error or focus border does not change the size (`outline` or `box-shadow`).
 - **INP-14** `code` `:focus-visible` with a ring that follows the radius.
-- **INP-15** `code` Semi-transparent borders so they work on any background.
+- **INP-15** `code` The border of a field identifies the control, so it keeps 3:1 against every surface the field sits on: use a solid token, or check a semi-transparent one on each surface.
 - **INP-16** `visual` Disabled is not just opacity.
 - **INP-17** `code` Inner radius = outer radius − padding when it holds nested elements (a button inside the input, chips).
+- **INP-18** `visual` Placeholder, help and error text reach 4.5:1 against the field background in every theme.
+- **INP-19** `visual` Format rules (length, accepted files, date format) are shown before the user types, not only in the error.

@@ -10,3 +10,6 @@
 - **FORM-08** `runtime` Confirm success discreetly and errors persistently.
 - **FORM-09** `code` The default value is the safest and the most common one.
 - **FORM-10** `runtime` Logical tab order.
+- **FORM-11** `runtime` After a failed submit, focus moves to the first invalid field or to an error summary that links to each one, and each error is tied to its field with `aria-describedby`.
+- **FORM-12** `runtime` A process never asks again for something already entered in it, and no step needs information the user can only find on another screen.
+- **FORM-13** `visual` Required and optional fields are marked one way across the product; when most are required, mark the optional ones.

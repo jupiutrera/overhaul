@@ -15,3 +15,4 @@
 - **CARD-13** `code` Images carry `aspect-ratio` and `object-fit: cover`.
 - **CARD-14** `code` `isolation: isolate` so `z-index` does not leak.
 - **CARD-15** `code` Container queries to adapt its content.
+- **CARD-16** `visual` In a row of sibling cards, shared parts (title, figure, list, action) line up across cards whatever the length of the content.

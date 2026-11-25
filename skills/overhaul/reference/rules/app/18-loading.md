@@ -6,3 +6,4 @@
 - **LOAD-04** `runtime` Optimistic UI for what almost never fails.
 - **LOAD-05** `runtime` A button in its loading state keeps its width.
 - **LOAD-06** `code` Respect `prefers-reduced-motion`.
+- **LOAD-07** `runtime` A request that fails or times out shows what failed and a way to retry, in place of the content it was loading.

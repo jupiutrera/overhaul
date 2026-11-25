@@ -85,9 +85,11 @@ If the plugin's agent types (`overhaul:auditor`, `overhaul:designer`, `overhaul:
 
 When an agent fails or returns nothing, retry it once. If it fails again, do its work yourself or record the gap in the report; never report work as done that no one did.
 
+A usage limit is different from a failure. When agents are refused because the account reached its limit, stop launching, tell the user what was refused and when the limit resets, and leave `state.json` pointing at the phase to resume. Retrying spends nothing and achieves nothing, and the work finished so far is on disk.
+
 ## Estimates
 
-Show an estimate as a small table with stage, number of agents and model, plus one sentence on what the stage produces. Then ask whether to proceed, reduce the scope, or stop. Reduce cost by auditing one route per template and by launching only the rule families the inventory lists, not by skipping verification.
+Show an estimate as a small table with stage, number of agents and model, plus one sentence on what the stage produces. Say plainly that a full run is large enough to use a substantial part of a subscription's weekly allowance, so the user can decide with that in view. Then ask whether to proceed, reduce the scope, or stop. Reduce cost by auditing one route per template and by launching only the rule families the inventory lists, not by skipping verification.
 
 ## Talking to the user
 

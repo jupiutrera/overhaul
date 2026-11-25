@@ -19,7 +19,7 @@ It stops for your decision three times: when you choose the direction, when you 
 - Node 18 or later, and an app that can be started locally. A real browser is mandatory: if the app cannot run, the skill stops and asks for what is missing.
 - Playwright. If the project does not have it, the skill installs `@playwright/test` as a dev dependency after telling you.
 
-A run on a medium-sized app launches dozens of agents. The audit alone is the cheap way to see what it finds.
+A run launches dozens of agents and is expensive. On the five-route fixture in this repository, the audit used about 4.8 million subagent tokens, the three art directions with their critiques and the design contract about 3.4 million, and the refactor, foundations, four route conversions and integration about 3.7 million: close to 12 million before the re-audit, enough to exhaust a subscription's weekly allowance in one night. The audit alone is the cheap way to see what it finds, and every fan-out waits for your approval of its estimate.
 
 ## Install
 

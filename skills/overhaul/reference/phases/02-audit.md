@@ -60,6 +60,7 @@ Three kinds of auditor look at the project from different sides. Route auditors 
    - Open `findings.json`. Check every high-severity finding against its screenshot or its source line; check a sample of the rest. Delete what is wrong.
    - Check coverage: every route has findings or you can say why it is clean; every family that was launched reported something or you can say why not. An auditor that returned nothing on a visibly flawed screen did not do its job; run it again.
    - Look for what no auditor is positioned to see: inconsistency between routes (the same component looking different on two screens), and problems of the product as a whole (navigation that does not match the tasks, a screen with no clear purpose). Add those findings yourself with `rule` set to the closest rule or `null`.
+   - Collect the `keep` lists from the route auditors' verified files into `inventory.json`, under each route as `keep`. They go to the designers and to every task that touches that route.
    - Mark as `needsBackend` any finding whose fix cannot be done in the frontend.
 
 6. **Report progress** in two lines: how many findings by severity after consolidation, and the three that matter most.

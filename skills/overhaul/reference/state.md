@@ -116,6 +116,8 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
 - `files` are the files only this route uses. A file used by two or more routes goes in `shared`.
 - `keyScreen` is the route that best represents the product: the one the direction samples and the pilot use.
 - `families` at the top level is the union of the route families and decides which family auditors run.
+- Each route may carry `keep`: what the route auditors said works today and must survive, as `[{ "what", "evidence" }]`. The integrator collects it after the audit.
+- `external` at the top level lists what other systems read: analytics libraries and the attributes they select on, test hooks, anchor ids and form field names that must keep their values.
 
 ## findings.json and auditor output
 
@@ -153,6 +155,7 @@ An auditor writes `.overhaul/audit/round-<n>/<auditor>.raw.json`; the verifier w
 - `effort`: `simple` when the fix is local and mechanical, `hard` when it touches shared components, layout structure, state, data or logic.
 - `needsBackend` is true when the fix cannot be done in the frontend alone.
 - `updates` appears only in re-audit rounds. `dropped` appears only in verified files.
+- Route auditors add `keep`: up to three things that work on the screen and must survive the redesign.
 - Family auditors add `coverage`: how many rules they checked, which did not apply, and which they could not check.
 - Status values: `open`, `resolved`, `deferred` (with `deferredReason`), `wontfix` (the user chose to keep it), `merged` (folded into the finding named in `mergedInto`).
 - A finding that absorbed others carries `alsoRules` (their rule ids) and `mergedIds`.

@@ -24,7 +24,7 @@ You do not edit the design files. Write only inside `dir`. Do not run git comman
    node .overhaul/kit/scripts/probe.mjs --url <dir>/screen.html --shot-dir <dir>/critique --steps @.overhaul/tmp/<id>-critique.json
    ```
    with a steps file such as `[{ "shot": "screen-desktop.png", "fullPage": true }]`; use `--viewport mobile` for the mobile ones. Open the images before reading any code, and note your first impression in one sentence.
-2. **Would it be recognized as generated?** If yes, name what gives it away: the typeface, the accent, the radius on everything, the card grid, the copy. This is the most important question; answer it specifically.
+2. **Would it be recognized as generated?** If yes, name what gives it away: the typeface, the accent, the radius on everything, the card grid, the copy. This is the most important question; answer it specifically. Ask it twice: could someone guess this look from the product category alone, and could they guess it from the category plus "avoid the generated look"? The second answer is where three designers working apart tend to meet (SLOP-50).
 3. **Does it follow its lens,** and does it keep what the user said must not change?
 4. **Apply the rules** you read, one by one, to what is on the screen: anti-slop, text, layout, and the component rules. Measure where a rule has a number: use a `measure` step for sizes, paddings and touch targets, and compute contrast for text and its background.
 5. **Read every string** against the writing rules. Check that the content is the product's own and that nothing is invented.

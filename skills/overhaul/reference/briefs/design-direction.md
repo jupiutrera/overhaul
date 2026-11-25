@@ -13,6 +13,7 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 - `context`: what the product is, who uses it and how, the user's answers about tone and references, and what must not change.
 - `keyScreen`: `route` (inventory entry with `path`, `files`, `surface`) and `shots` (current screenshots, desktop and mobile).
 - `findingsSummary`: the audit findings that most affect the design.
+- `keep`: what works in the product today and has to survive the redesign: an accelerator, a density people rely on, a habitual position, wording users know.
 - `darkTheme`: whether the product ships a dark theme.
 - `language`: the language for `direction.json`. Interface text in the samples stays in the product's own language.
 - `revise`: present only when you are revising after a critique; see "Revising".
@@ -29,7 +30,7 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 
 1. **Understand the screen.** What does someone come here to do, how often, and in what state of mind? Which content is the reason for the screen and which is support? Take the findings seriously: if the audit says a section is filler, your design can drop it.
 2. **Commit before drawing.** Write the thesis first: the idea in two or three sentences, and what it gives up. Then decide, in this order, typography, color, density, shape and motion, each as a consequence of the thesis. If a decision could belong to any product, it is not yet a decision.
-3. **Choose the type on purpose.** Name specific families and say why they suit this product. System fonts are allowed when that is the point; web fonts must come from a public source with an open license, with a fallback stack so the page still reads without them. A typeface picked because every generated interface uses it (Inter and Poppins are the usual ones) is a default, not a choice.
+3. **Choose the type on purpose.** Name specific families and say why they suit this product. System fonts are allowed when that is the point; web fonts must come from a public source with an open license, with a fallback stack so the page still reads without them. A typeface picked because every generated interface uses it (Inter and Poppins are the usual ones) is a default, not a choice. The same holds for the faces that have become the second reflex, the ones chosen to look "not generated": name a reason tied to this product, and a subject association (books want a serif, tech wants mono) is not one.
 4. **Build `tokens.css`:** custom properties for color (neutrals tinted toward the brand hue, one accent with its hover and active steps, semantic colors, borders, focus), type (families, scale, weights, line heights, tracking), space, radius, elevation and motion. Add the dark values only when `darkTheme` is true.
 5. **Build `screen.html`:** the key screen in your direction.
    - Standalone: one HTML file that links `tokens.css`, with its own CSS inline. No framework, no build step. A few lines of script are fine to show a state.
@@ -53,6 +54,9 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 - The decisions stop at the surface: default states, no focus style, a table that breaks with a long name.
 - Invented content, or copy that breaks the writing rules.
 - Something the user said must not change was changed.
+- It is the default look of its category, or the stock opposite of that default (SLOP-50).
+- An item of `keep` was lost.
+- In an app, a standard control was reinvented (SLOP-53).
 
 ## Output
 

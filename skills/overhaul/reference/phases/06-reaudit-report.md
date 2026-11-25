@@ -22,6 +22,8 @@ At most two rounds. The limit exists because every correction can introduce some
 
 ## Report
 
+   After the last correction, bring `DESIGN.md` up to date with every value and behavior the corrections changed, under a section "Amendments after the re-audit", and correct the reference samples' token file if it now differs. The committed contract describes the product that ships, not the plan it started from.
+
 5. **Final checks.** Run build, typecheck, lint, tests and smoke tests one last time and write each result to `state.json` under `checks[].after`.
 
 6. **Write `.overhaul/final.json`** in the user's language (shape in `.overhaul/kit/reference/state.md`):

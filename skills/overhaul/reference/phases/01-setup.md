@@ -21,6 +21,8 @@ In `audit` mode skip steps 2, 12 and 13: nothing in the project is modified, so 
    - Every route, from the router configuration or the file-based routing folder. For dynamic routes pick a real id from the data.
    - Per route: the files only it uses, the shared components it renders, its `surface` (`app` or `landing`), its `template`, and the states worth capturing: default, each overlay it can open (menu, dialog, popover), and the empty, error and loading states that can be reached.
    - Shared files and which routes use them.
+   - What other systems read: the analytics or tag libraries present and the attributes they select on, `data-testid` and similar hooks, anchor ids, form field names. Record them under `external`; a restyle can rename them while every screenshot stays the same.
+   - The screens no router lists: the not-found page, the app's error page, a read-only or permission-limited view when roles exist, and the main list when its request fails. Add them as routes or states so they are captured and converted with the rest (`failRequests` and `offline` steps make a request fail).
    - The stack, whether a dark theme exists, and the main flows: the three to eight tasks a user comes to do.
    - The rule families present, using `present_when` in `.overhaul/kit/reference/rules/families.json`.
    - `keyScreen`: the route that best represents the product. Prefer the screen where users spend their time over the home page.

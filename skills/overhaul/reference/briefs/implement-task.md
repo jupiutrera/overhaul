@@ -28,7 +28,7 @@ You are carrying out one task of a UI/UX overhaul of a web project. Other agents
 
 - **Edit only the files in `task.owns`.** Other agents own the rest, and a file edited by two agents loses one of the edits. If the right fix needs a change somewhere else (a new variant of a shared component, a token that does not exist), do what you can with what exists and record the request under `sharedRequests`.
 - **Use the tokens and the shared components.** No literal colors, sizes, radii, shadows or z-index values; no second implementation of a component that already exists.
-- **Keep what the screen does.** Every action, field, column and piece of data stays unless one of your findings says to remove it. A restyle that drops a feature is a regression.
+- **Keep what the screen does.** Every action, field, column and piece of data stays unless one of your findings says to remove it. A restyle that drops a feature is a regression. The same goes for what other systems read: `id`, `name`, `autocomplete`, analytics and test `data-*` attributes, anchor ids, page titles and meta tags keep their values unless a finding changes them. And for whatever the task notes list under "keep".
 - **Interface text stays in the product's language,** whatever language the findings are written in.
 - **Text you change follows the writing rules** and the "Voice" section of `DESIGN.md`. List every label you changed in `notes`: the smoke tests find elements by their text.
 - **No new dependencies.** If you believe one is needed, say so in `notes` and solve the task without it.

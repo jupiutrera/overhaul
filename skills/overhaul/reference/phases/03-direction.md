@@ -11,13 +11,18 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    - How it should feel, as a choice between opposites that both have a cost: calm or energetic, dense or airy, warm or precise.
    - Products or sites they admire, and ones they do not want to resemble.
    - What must not change: logo, brand color, typeface, component library.
+   - What would make a polished result feel wrong to them: the answer names the trap better than any reference does.
 
    Save the answers in `state.json` under `interview`.
 
-2. **Write three lenses.** A lens is one paragraph that tells a designer which reading of the product to pursue. The three must differ in at least three of: type personality, color temperature and accent, density, shape language, motion. Three colorways of one layout are one direction, not three.
+2. **Write three lenses.** A lens is one paragraph that tells a designer which reading of the product to pursue. The three must differ in at least three of: type personality, color temperature and accent, density, shape language, motion. Three colorways of one layout are one direction, not three. Color is one of those axes, and it differs by dosage as well as by hue: restrained, committed across a third or more of the surface, or a full palette.
    - Lens A stays closest to what the user described.
    - Lens B takes the same intent further than the user would have asked.
    - Lens C reads the product differently, starting from what its content or its users are like.
+
+   Before writing them, write one line naming the look this category of product gets by default and one naming its stock opposite, the look a designer reaches for when told only to avoid the first (today, for many products, a warm off-white page with a serif display and a rust accent). No lens may be either. Decide light or dark for each lens from one sentence about where and when the product is used, not from taste.
+
+   On an app, "further" in lens B means further in identity: type, color, density and detail. It does not mean inventing controls or adding page-load choreography; someone fluent in this kind of product must trust every control at a glance.
 
    Name each lens after its idea, not after adjectives. All three keep what the user said must not change, and none may be the stock look of the project's UI library.
 
@@ -30,6 +35,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
      "context": "<what the product is, who uses it, the interview answers, what must not change>",
      "keyScreen": { "route": <the inventory entry of keyScreen>, "shots": [".overhaul/shots/baseline/<route>/default.desktop.light.png", "…mobile…"] },
      "findingsSummary": "<the ten findings that most shape the design, one line each>",
+     "keep": "<what the route auditors said works today and must survive, one line each>",
      "darkTheme": <inventory.darkTheme>,
      "language": "<state.language>",
      "directions": [{ "id": "a", "lens": "…" }, { "id": "b", "lens": "…" }, { "id": "c", "lens": "…" }],
@@ -84,7 +90,7 @@ Work in the directory "<state.app.dir>": every path in the brief and in the para
 Read .overhaul/kit/reference/briefs/design-direction.md and carry it out exactly.
 
 Parameters:
-<JSON: "id", "lens", "context", "keyScreen", "findingsSummary", "darkTheme", "language", "output": ".overhaul/directions/<id>">
+<JSON: "id", "lens", "context", "keyScreen", "findingsSummary", "keep", "darkTheme", "language", "output": ".overhaul/directions/<id>">
 ```
 
 Then three critics in one message with brief `critique-direction` and parameters `id`, `lens`, `context`, `language`, `dir` (`.overhaul/directions/<id>`). For each critique that did not pass, launch the designer again with the same parameters plus `"revise": ".overhaul/directions/<id>/critique.json"`.

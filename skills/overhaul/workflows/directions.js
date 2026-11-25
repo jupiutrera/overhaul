@@ -32,6 +32,7 @@ const designParams = (direction) => ({
   context: A.context,
   keyScreen: A.keyScreen,
   findingsSummary: A.findingsSummary,
+  keep: A.keep || '',
   darkTheme: Boolean(A.darkTheme),
   language: A.language || 'en',
   output: dirOf(direction),

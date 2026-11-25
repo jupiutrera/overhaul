@@ -10,6 +10,7 @@ Write `.overhaul/tasks.json` (shape in `.overhaul/kit/reference/state.md`).
 - **No file belongs to two tasks in the same wave.** If two routes share a file that is not in the inventory's `shared` list, give both routes to one task.
 - **Shared files belong to you.** Before the wave, make the changes to shared components that the route findings call for, so no task has to ask.
 - **Carry the foundations forward.** The foundations task leaves shared requests addressed to the routes (which primitive to use where, what to drop). Put each one in the `notes` of the task that owns that file, and describe in `context` what the shared code now offers, so each route is built from it instead of beside it.
+- **Carry forward what works.** Put each route's `keep` list from the inventory in the notes of the task that converts it.
 - **Tier:** `simple` when the task is replacing tokens and restyling one route or a leaf component; `hard` when it restructures layout, or touches state, data or logic. A task with any hard finding is hard.
 - **Deferred:** a finding marked `needsBackend` gets `status: "deferred"` and a `deferredReason` saying what it would take. It is not assigned to a task.
 - One wave is normal. Use a second wave only when tasks depend on each other's output.
@@ -48,6 +49,7 @@ After the wave returns:
    node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/after
    ```
    Repair any state whose steps no longer find their element before judging the result. Read `index.json`: no failed shots, no console errors or uncaught exceptions that the baseline did not have, no horizontal overflow on mobile.
+   Then sweep the widths between the captured ones (`node .overhaul/kit/scripts/sweep.mjs --manifest .overhaul/capture.json --out .overhaul/sweep/after`) and compare `perf` in the after index with the baseline: layout shift on load, and font files or weights the design does not use.
 6. **Review consistency across routes yourself.** Agents each saw one route; you are the only one who sees them all. Look at the after screenshots route by route and check: the same component looks the same everywhere, page titles and spacing follow one rhythm, no route still speaks the old visual language. Then search the source for leftovers: old token names, hard-coded colors and sizes outside the token file, old class names.
 7. **Commit** per wave, listing the routes.
 

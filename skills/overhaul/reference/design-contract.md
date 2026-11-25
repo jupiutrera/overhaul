@@ -13,7 +13,7 @@ Write values, not adjectives. "Calm" cannot be checked; "one accent, used only o
 5. **Space and layout.** The spacing scale, content widths, page gutters, the density of rows and controls, breakpoints and what changes at each.
 6. **Shape.** The radius scale and which level of element gets which step, with the nesting rule.
 7. **Elevation.** The shadow or surface steps and which elements use them.
-8. **Motion.** Durations, easings, what animates and what never does, and reduced-motion behavior.
+8. **Motion.** Durations, easings, what animates and what never does, and reduced-motion behavior. Name the easing curves as tokens (a strong ease-out for entering and leaving), give the exit as a fraction of the enter, and list the actions that never animate: anything started from the keyboard or repeated dozens of times a day.
 9. **Components.** One block per component the product uses: button, input, select and menu, checkbox and switch, dialog, table, list row, card, badge, toast, tooltip, tabs, navigation, empty state, loading state. Each block gives sizes, padding, the variants and every state, in numbers.
 10. **Voice.** How the product speaks: the terms it uses for its own concepts, how it phrases actions, errors and empty states, with two or three real examples from the product.
 11. **Departures.** Rulebook rules this design overrides on purpose, each with its reason. Auditors and verifiers do not report a listed departure.

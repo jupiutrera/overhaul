@@ -26,6 +26,8 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
    node .overhaul/kit/scripts/capture.mjs --manifest <manifest> --out .overhaul/shots/tasks/<task id> --only <route ids, comma-separated>
    ```
    Read `index.json` there. A failed shot, a console error, an uncaught exception or horizontal overflow on mobile that the baseline (`.overhaul/shots/baseline/index.json`) did not have is a defect.
+   Before judging anything, confirm each screenshot shows what its name claims: a skeleton, a login wall or a half-loaded page is not the screen, and is captured again.
+   Then run the width sweep on the same routes (`node .overhaul/kit/scripts/sweep.mjs --manifest <manifest> --out .overhaul/sweep/<task id> --only <route ids>`): an overflow at any width that the baseline did not have is a defect.
 2. **For a `refactor` task, compare with the baseline** and stop there if it differs:
    ```
    node .overhaul/kit/scripts/diff.mjs --a .overhaul/shots/baseline --b .overhaul/shots/tasks/<task id> --out .overhaul/diff/<task id> --common --images --fail-over 0
@@ -35,8 +37,10 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
    - Against `DESIGN.md`: colors, type sizes and weights, spacing, radii, component specifications. Use a `measure` step when a value is in doubt.
    - Against the baseline: every action, field, column and piece of data that was there is still there, unless a finding asked for its removal.
    - As a screen: one clear first thing, edges aligned, consistent rhythm, nothing left in the old style.
+   - Against the sample, when the task includes the key screen: before reading `DESIGN.md`, list in your own words what makes the chosen sample distinctive, then find each item in the built screen. It is either there, adapted for a reason you can cite (a finding, the real data, accessibility), missing, or contradicted; an adaptation with no reason is a defect. Check that every font family of the contract has a loaded face (`perf.fonts` in the capture index): a fallback font looks almost right in a screenshot.
+   - Against the task notes: each item listed under "keep" is still there.
 4. **Check each finding in `task.findings`.** Look at the screenshot for a visual one, read the source for a code one, reproduce the interaction with `probe.mjs` for a behavior one. Mark it `resolved` only when you saw it resolved.
-5. **Read the diff** of the owned files (`git diff -- <files>`). Literal colors or sizes instead of tokens, a second implementation of a shared component, a new dependency, or removed functionality are defects.
+5. **Read the diff** of the owned files (`git diff -- <files>`). Literal colors or sizes instead of tokens, a second implementation of a shared component, a new dependency, or removed functionality are defects. A removed or renamed `id`, `name`, `autocomplete` or `data-*` attribute is a defect unless a finding asked for it.
 6. **Check the states** the implementer may have skipped: focus-visible on every control, disabled, loading, empty, error.
 
 ## Verdict

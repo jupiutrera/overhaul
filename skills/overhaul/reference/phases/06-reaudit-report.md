@@ -16,7 +16,7 @@ At most two rounds. The limit exists because every correction can introduce some
 
 2. **Merge** with `--round 1`, consolidate, and review the new findings yourself as in the audit phase.
 
-3. **Fix** every open finding of high or medium severity. Up to about five, fix them yourself. More than that, group them into tasks and run the implementation workflow again. Then run the checks and capture `.overhaul/shots/after` again.
+3. **Fix** every open finding of high or medium severity. Up to about five, fix them yourself. More than that, hand them to one hard-tier agent on the `implement-task` brief that owns the whole UI layer, which is safe because nothing else is running; split them into route tasks and run the implementation workflow again only when there are too many for one agent. Then run the checks and capture `.overhaul/shots/after` again.
 
 4. **Second round only if the first one found high or medium findings.** Use `"round": 2`. After it, fix what is quick and stop. Whatever is still open stays open in the report with its evidence. Record the number of rounds in `state.json` under `reauditRounds`.
 

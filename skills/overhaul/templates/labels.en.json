@@ -62,5 +62,18 @@
   "checklistIntro": "Tick each item once you have verified it in the running app. Tell Claude which ones fail and what you saw.",
   "checklistProgress": "verified",
   "deferredIntro": "Not changed in this run. Each one says why and what it would take.",
-  "reason": "Why"
+  "reason": "Why",
+  "navLabel": "Sections",
+  "carousel": "carousel",
+  "slide": "direction",
+  "prevDirection": "Previous direction",
+  "nextDirection": "Next direction",
+  "keysHint": "{keys} to switch",
+  "viewLabel": "View",
+  "missingSample": "This direction has no sample: its folder has no screen.html.",
+  "desktop": "Desktop",
+  "mobile": "Mobile",
+  "light": "Light",
+  "dark": "Dark",
+  "default": "Default"
 }

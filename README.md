@@ -1,4 +1,4 @@
-# overhaul
+<h1><img src="assets/logo.svg" alt="overhaul" width="240" height="36"></h1>
 
 A Claude Code plugin that audits and redesigns the whole UI/UX of a web app or landing page. One session coordinates groups of agents: they capture every route in a real browser, check it against a written rulebook, design three art directions on your own screen for you to choose from, apply the chosen one across the project, and hand back a before/after report.
 

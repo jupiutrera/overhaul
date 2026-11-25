@@ -60,7 +60,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    ```
    node .overhaul/kit/scripts/build-report.mjs --kind findings --state .overhaul --out .overhaul/report/findings.html --labels <labels file>
    ```
-   Use `.overhaul/kit/templates/labels.es.json` for Spanish; for another language translate `labels.en.json` into `.overhaul/report/labels.json`; omit `--labels` for English. Open the file in the user's browser and give them its path.
+   Use `.overhaul/kit/templates/labels.es.json` for Spanish; for another language translate `labels.en.json` into `.overhaul/report/labels.json`; omit `--labels` for English. Open the file in the user's browser and give them its path. The report shows the directions as a carousel, one per slide with its live sample at full width; a link ending in `#directions?direction=b` opens on that slide.
 
 6. **Gate 1.** Ask the user to choose a direction, or to name what to combine ("B with the type of A"). Also ask whether any finding is intentional and should stay; mark those `wontfix`. If they ask for changes, have the chosen sample revised once and show it again. Record the choice in `state.json` under `direction`.
 

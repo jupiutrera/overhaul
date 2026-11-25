@@ -53,6 +53,9 @@ function loadShots(set) {
       src: rel(path.join(dir, shot.file)),
       width: (shot.fullPage === false ? shot.viewportWidth : shot.pageWidth || shot.viewportWidth) || null,
       height: shot.fullPage === false ? shot.viewportHeight || null : shot.pageHeight || null,
+      // The report draws before and after at the same scale: one CSS pixel of the captured window
+      // per pixel, so a page that overflowed its viewport shows the overflow.
+      viewportWidth: shot.viewportWidth || null,
     }));
 }
 

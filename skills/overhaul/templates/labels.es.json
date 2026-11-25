@@ -62,5 +62,18 @@
   "checklistIntro": "Marca cada punto cuando lo hayas comprobado en la app. Dile a Claude cuáles fallan y qué has visto.",
   "checklistProgress": "comprobados",
   "deferredIntro": "No se han cambiado en esta ejecución. Cada uno indica por qué y qué haría falta.",
-  "reason": "Motivo"
+  "reason": "Motivo",
+  "navLabel": "Secciones",
+  "carousel": "carrusel",
+  "slide": "dirección",
+  "prevDirection": "Dirección anterior",
+  "nextDirection": "Dirección siguiente",
+  "keysHint": "{keys} para cambiar",
+  "viewLabel": "Vista",
+  "missingSample": "Esta dirección no tiene muestra: falta screen.html en su carpeta.",
+  "desktop": "Escritorio",
+  "mobile": "Móvil",
+  "light": "Claro",
+  "dark": "Oscuro",
+  "default": "Inicial"
 }

@@ -64,11 +64,11 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
    }
    ```
    `name` is the idea in one or two words. The `notes` say what was decided for structure (composition and representation, and what changed from today), type, color, density, shape and motion, and one note names the trade-off.
-8. **Look at your work once.** Capture it and open the images:
+8. **Look at your work once.** Capture it at both widths with one command and open the two images in one message:
    ```
-   node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/<id>/screen.html --shot-dir .overhaul/directions/<id>/self --steps @.overhaul/tmp/<id>-shot.json
+   node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/<id>/screen.html --shot-dir .overhaul/directions/<id>/self --viewport desktop,mobile --steps @.overhaul/tmp/<id>-shot.json
    ```
-   with a steps file `[{ "shot": "desktop.png", "fullPage": true }]`, and again with `--viewport mobile` and `"mobile.png"`. Fix what you see: misalignment, overflow, weak contrast, two things competing for first place, anything that reads as a template. One pass, then stop.
+   with a steps file `[{ "shot": "screen.png", "fullPage": true }]`; it writes `screen.desktop.png` and `screen.mobile.png`. Do the same for `system.html`. Fix what you see: misalignment, overflow, weak contrast, two things competing for first place, anything that reads as a template. One pass, then stop.
 
 ## What gets a sample rejected
 

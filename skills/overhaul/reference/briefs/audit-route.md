@@ -9,7 +9,7 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 - `auditor`, `round`, `output`: your id, the audit round, and the file to write.
 - `route`: the inventory entry: `id`, `path`, `surface` (`app` or `landing`), `files`, `components`, `states`.
 - `rules`: rule files to apply, relative to `.overhaul/kit/reference/`.
-- `shots`: folder with the screenshots; `index.json` inside lists them.
+- `shots`: folder with the screenshots.
 - `baseUrl`, `auth`: the running app and the stored session, for interacting.
 - `mutations`: `allowed` or `forbidden`; see "Changing data".
 - `context`: what the product is and who uses it.
@@ -25,7 +25,7 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 
 ## How to work
 
-1. **Look before you read code.** Open every screenshot of this route listed in `<shots>/index.json`: each state, desktop and mobile. From the screenshots alone, write down what the screen is for, what the eye lands on first, and whether that is what the user came for. If you cannot tell what the screen is for, that is your first finding.
+1. **Look before you read code.** List the screenshots of this route with `node .overhaul/kit/scripts/pick.mjs shots --dir <shots> --route <route.id>` and open all of them in one message: each state, desktop and mobile. From the screenshots alone, write down what the screen is for, what the eye lands on first, and whether that is what the user came for. If you cannot tell what the screen is for, that is your first finding.
 2. **Judge the composition.** Hierarchy: is there one most important thing, and does it look like it? Alignment: do edges line up, or does each block start somewhere different? Rhythm: is space inside groups smaller than space between them, and consistent? Density: does it suit the work done here? Type: how many sizes and weights, and does each one mean something? Color: is the accent reserved for what can be acted on?
 3. **Apply the rule files** one rule at a time. For a rule about text, read every string on the screen.
 4. **Use the screen.** With `probe.mjs`, do the main task of this route and exercise each state in `route.states`: open and close what opens, tab through the controls, submit with errors, reach the empty state. Do it at the mobile viewport too. Note where it resists you. Then do the main task again as two or three specific people, chosen for this kind of screen, and report what failed for each (the finding describes the failure, not the person):
@@ -73,4 +73,4 @@ When `design` and `prior` are present, the screen has been redesigned and you ar
 
 - Read `design` (the project's `DESIGN.md`) first. It is the standard now: judge the screen against it and against the rules. A rule listed under its "Departures" is not a finding.
 - Report only new findings of high or medium severity.
-- `prior` is the path of a JSON file listing the earlier findings in your scope, each with its id, rule, title, status and place. For each entry, check whether it still holds and add `{ "id", "status": "resolved" | "open", "note" }` to `updates`. Read the full finding in `.overhaul/findings.json` when the title is not enough.
+- `prior` is the path of a JSON file listing the earlier findings in your scope, each with its id, rule, title, status and place. For each entry, check whether it still holds and add `{ "id", "status": "resolved" | "open", "note" }` to `updates`. When the title is not enough, `node .overhaul/kit/scripts/pick.mjs findings --ids <id>` prints the whole finding.

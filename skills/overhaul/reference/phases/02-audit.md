@@ -57,7 +57,7 @@ Three kinds of auditor look at the project from different sides. Route auditors 
    When the digest is too long to hold in view at once (several hundred lines), do it one route at a time.
 
 5. **Review the result yourself.** Verification by agents is not the last check.
-   - Open `findings.json`. Check every high-severity finding against its screenshot or its source line; check a sample of the rest. Delete what is wrong.
+   - Check every high-severity finding against its screenshot or its source line; `node .overhaul/kit/scripts/pick.mjs findings --severity high` prints them. Check a sample of the rest, taking ids from the digest. Delete what is wrong. Do not load `findings.json` whole: what you read stays in your context for the rest of the run.
    - Check coverage: every route has findings or you can say why it is clean; every family that was launched reported something or you can say why not. An auditor that returned nothing on a visibly flawed screen did not do its job; run it again.
    - Look for what no auditor is positioned to see: inconsistency between routes (the same component looking different on two screens), and problems of the product as a whole (navigation that does not match the tasks, a screen with no clear purpose). Add those findings yourself with `rule` set to the closest rule or `null`.
    - Collect the `keep` lists from the route auditors' verified files into `inventory.json`, under each route as `keep`. They go to the designers and to every task that touches that route.

@@ -10,7 +10,7 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 - `family`: `id`, `sections` (rule files relative to `.overhaul/kit/reference/rules/`), `primary_evidence`.
 - `routes`: the routes where this family applies, with `id` and `path`.
 - `files`: the source files and folders to read.
-- `shots`: folder with the screenshots; `index.json` inside lists them.
+- `shots`: folder with the screenshots.
 - `baseUrl`, `auth`: the running app and the stored session.
 - `mutations`: `allowed` or `forbidden`; see "Changing data".
 - `context`: what the product is and who uses it.
@@ -31,7 +31,7 @@ Go through the rules in order. For each rule:
 1. **Decide whether it applies.** If the project has no such component, record the rule id under `coverage.notApplicable` and move on.
 2. **Check it the way its check type says.**
    - `code`: search the files for the property, attribute or pattern, and read the matches in context. Also search for where it should be and is not.
-   - `visual`: look at the screenshots of the routes where the component appears, desktop and mobile.
+   - `visual`: look at the screenshots of the routes where the component appears, desktop and mobile. `node .overhaul/kit/scripts/pick.mjs shots --dir <shots> --route <route ids, separated by commas>` lists them; open the ones you need in one message, once, and judge every visual rule of the family from them.
    - `runtime`: reproduce it with `probe.mjs` (open, type, press keys, resize, navigate) and compare the state snapshots. Use `measure` for sizes, paddings and computed styles.
 3. **Record each violation** as a finding. One finding per cause: if a shared component breaks the rule, that is one finding on the component's file, with the affected routes named in `detail`; if four screens each break it in their own code, that is four findings.
 4. **If you could not check a rule**, say so under `coverage.couldNotCheck` with the reason. Do not guess.
@@ -78,4 +78,4 @@ When `design` and `prior` are present, the project has been redesigned.
 
 - Read `design` (the project's `DESIGN.md`) first. A rule listed under its "Departures" is not a finding.
 - Go through every rule again, but report only new findings of high or medium severity.
-- `prior` is the path of a JSON file listing the earlier findings in your scope, each with its id, rule, title, status and place. For each entry, check whether it still holds and add `{ "id", "status": "resolved" | "open", "note" }` to `updates`. Read the full finding in `.overhaul/findings.json` when the title is not enough.
+- `prior` is the path of a JSON file listing the earlier findings in your scope, each with its id, rule, title, status and place. For each entry, check whether it still holds and add `{ "id", "status": "resolved" | "open", "note" }` to `updates`. When the title is not enough, `node .overhaul/kit/scripts/pick.mjs findings --ids <id>` prints the whole finding.

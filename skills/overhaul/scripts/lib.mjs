@@ -269,9 +269,11 @@ export function snapshotInPage() {
  * A failing step stops the run unless the step has "optional": true.
  * See reference/probe.md for the step vocabulary.
  */
-export async function runSteps(page, steps = [], { baseUrl = '', shotDir = '.' } = {}) {
+export async function runSteps(page, steps = [], { baseUrl = '', shotDir = '.', shotTag = '' } = {}) {
   const log = [];
   const records = [];
+  // With a tag, "screen.png" is written as "screen.<tag>.png": probe.mjs passes the viewport id when it runs several.
+  const tagged = (name) => (shotTag ? name.replace(/(\.[a-z0-9]+)?$/i, (ext) => `.${shotTag}${ext || '.png'}`) : name);
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
     const entry = { index: i, step, ok: true };
@@ -306,7 +308,7 @@ export async function runSteps(page, steps = [], { baseUrl = '', shotDir = '.' }
         const every = step.every || 80;
         const name = step.as || 'frame';
         for (let n = 1; n <= step.frames; n++) {
-          const file = path.resolve(shotDir, `${name}-${String(n).padStart(2, '0')}.png`);
+          const file = path.resolve(shotDir, tagged(`${name}-${String(n).padStart(2, '0')}.png`));
           fs.mkdirSync(path.dirname(file), { recursive: true });
           await page.screenshot({ path: file });
           records.push({ index: i, kind: 'shot', file });
@@ -317,7 +319,7 @@ export async function runSteps(page, steps = [], { baseUrl = '', shotDir = '.' }
         records.push({ index: i, kind: 'contrast', name: step.as || step.contrast, value });
       }
       else if ('shot' in step) {
-        const file = path.resolve(shotDir, step.shot);
+        const file = path.resolve(shotDir, tagged(step.shot));
         fs.mkdirSync(path.dirname(file), { recursive: true });
         await page.screenshot({ path: file, fullPage: Boolean(step.fullPage) });
         records.push({ index: i, kind: 'shot', file });

@@ -1,4 +1,4 @@
-// Tests for the kit scripts that need no browser: merge-findings, consolidate, build-report, platform and decide.
+// Tests for the kit scripts that need no browser: merge-findings, consolidate, pick, build-report, platform and decide.
 // The platform tests replace the guidance package with a local stand-in, so they use no network.
 //
 //   node --test tests/scripts.test.mjs
@@ -123,6 +123,50 @@ test('consolidate: merges members into the primary and validates the clusters', 
   assert.equal(refused.status, 2);
   assert.match(refused.stderr, /F-404 is not a finding id/);
   assert.match(refused.stderr, /already in cluster/);
+});
+
+test('pick: prints the findings and the shots asked for, and says what it did not find', () => {
+  const state = newState();
+  writeJson(path.join(state, 'findings.json'), {
+    findings: [
+      { id: 'F-001', rule: 'BTN-02', alsoRules: ['MODAL-07'], severity: 'high', kind: 'visual', route: 'projects', family: 'buttons-controls', file: 'src/Modal.tsx', line: 24, title: 'Dialog buttons say Yes and No', detail: 'They do not\nname the action.', fix: 'Name the action.', evidence: { shot: 'shots/a.png', note: 'seen' }, status: 'open', effort: 'simple' },
+      { id: 'F-002', rule: null, severity: 'low', kind: 'visual', route: 'projects', title: 'Resolved one', detail: 'd', status: 'resolved' },
+      { id: 'F-003', rule: 'NAV-01', severity: 'medium', kind: 'visual', route: 'settings', title: 'No active item', detail: 'd', status: 'open' },
+    ],
+  });
+  const byRoute = run('pick.mjs', ['findings', '--state', state, '--route', 'projects']);
+  assert.equal(byRoute.status, 0, byRoute.stderr);
+  assert.ok(byRoute.stdout.includes('F-001 high visual BTN-02+MODAL-07 [open] route=projects family=buttons-controls effort=simple\n'));
+  assert.ok(byRoute.stdout.includes('where: src/Modal.tsx:24'));
+  assert.ok(byRoute.stdout.includes('detail: They do not name the action.'), 'line breaks inside a field are folded');
+  assert.ok(byRoute.stdout.includes('evidence: shots/a.png | seen'));
+  assert.doesNotMatch(byRoute.stdout, /F-002|F-003/, 'a route lists its open findings only');
+
+  const byId = run('pick.mjs', ['findings', '--state', state, '--ids', 'F-002,F-999']);
+  assert.equal(byId.status, 1);
+  assert.ok(byId.stdout.includes('F-002 low visual no rule [resolved]'), 'an id prints whatever its status');
+  assert.ok(byId.stdout.includes('not found: F-999'));
+
+  assert.equal(run('pick.mjs', ['findings', '--state', state]).status, 2);
+  assert.equal(run('pick.mjs', ['nothing']).status, 2);
+
+  const shots = path.join(state, 'shots', 'baseline');
+  writeJson(path.join(shots, 'index.json'), {
+    shots: [
+      { route: 'projects', file: 'projects/default.desktop.light.png', fullPage: true, pageHeight: 1200, ok: true, consoleErrors: ['x'], pageErrors: [], failedRequests: [], horizontalOverflow: true },
+      { route: 'projects', file: 'projects/menu.desktop.light.png', fullPage: false, ok: false, error: 'no element' },
+      { route: 'settings', file: 'settings/default.desktop.light.png', fullPage: true, pageHeight: 900, ok: true },
+    ],
+  });
+  const listed = run('pick.mjs', ['shots', '--dir', shots, '--route', 'projects']);
+  assert.equal(listed.status, 0, listed.stderr);
+  const lines = listed.stdout.trim().split('\n');
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].endsWith('projects/default.desktop.light.png  (full page, 1200 px tall)  horizontal overflow; 1 console errors'));
+  assert.ok(lines[1].endsWith('(viewport only)  FAILED no element'));
+  const none = run('pick.mjs', ['shots', '--dir', shots, '--route', 'nope']);
+  assert.equal(none.status, 1);
+  assert.ok(none.stdout.includes('routes captured: projects, settings'));
 });
 
 test('build-report: writes the findings report without merged findings', () => {

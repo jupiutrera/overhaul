@@ -12,6 +12,7 @@ Run every script with Node from the directory that holds the app's `package.json
 - [merge-findings.mjs](#merge-findingsmjs): merge auditor output into `findings.json`
 - [consolidate.mjs](#consolidatemjs): group findings that share one cause
 - [prior.mjs](#priormjs): earlier findings for each auditor of a re-audit
+- [pick.mjs](#pickmjs): a few findings or screenshots as short text
 - [build-report.mjs](#build-reportmjs): HTML reports
 - [decide.mjs](#decidemjs): the direction gate on the report page
 - [platform.mjs](#platformmjs): what the web platform offers today
@@ -121,6 +122,22 @@ node .overhaul/kit/scripts/prior.mjs --state .overhaul --round 1
 ```
 
 Writes `.overhaul/audit/round-<n>/<auditor id>.prior.json` for every route, every rule family and the code auditor: the open and resolved findings each one has to re-check. Pass the path as `prior` in the auditor's parameters.
+
+## pick.mjs
+
+```
+node .overhaul/kit/scripts/pick.mjs findings --state .overhaul --ids F-021,F-022
+node .overhaul/kit/scripts/pick.mjs findings --state .overhaul --route projects
+node .overhaul/kit/scripts/pick.mjs findings --state .overhaul --severity high
+node .overhaul/kit/scripts/pick.mjs shots --dir .overhaul/shots/baseline --route projects
+```
+
+Prints what an agent needs from the two files that are too large to load whole. It needs no browser.
+
+- `findings` prints each finding as a few lines: id, severity, kind, rules, status, route, family and effort, then title, place, detail, fix and evidence. `--ids` prints those ids whatever their status. `--route` and `--severity` print open findings; add `--status all` or a status name for the others. Exit code 1 means an id was not found or nothing matched.
+- `shots` prints one line per screenshot of the route, from the capture index: its path, whether it is a full page or the viewport, and what went wrong in it (a failed shot, horizontal overflow, console errors, uncaught exceptions, failed requests). Several routes can be given, separated by commas; without `--route` it lists every shot.
+
+Use it yourself when you check a handful of findings; `findings.json` on a real project runs to hundreds of kilobytes, and what you load stays in your context for the rest of the run.
 
 ## build-report.mjs
 

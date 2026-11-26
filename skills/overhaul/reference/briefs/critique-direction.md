@@ -23,9 +23,10 @@ You do not edit the design files. Write only inside `dir`. Do not run git comman
 
 1. **Capture and look first.** Take `screen.html` and `system.html` at desktop and at mobile width into `<dir>/critique/`:
    ```
-   node .overhaul/kit/scripts/probe.mjs --url <dir>/screen.html --shot-dir <dir>/critique --steps @.overhaul/tmp/<id>-critique.json
+   node .overhaul/kit/scripts/probe.mjs --url <dir>/screen.html --shot-dir <dir>/critique --viewport desktop,mobile --steps @.overhaul/tmp/<id>-screen.json
+   node .overhaul/kit/scripts/probe.mjs --url <dir>/system.html --shot-dir <dir>/critique --viewport desktop,mobile --steps @.overhaul/tmp/<id>-system.json
    ```
-   with a steps file such as `[{ "shot": "screen-desktop.png", "fullPage": true }]`; use `--viewport mobile` for the mobile ones. Open the images before reading any code, and note your first impression in one sentence.
+   with steps files `[{ "shot": "screen.png", "fullPage": true }]` and `[{ "shot": "system.png", "fullPage": true }]`; each run writes a `.desktop.png` and a `.mobile.png`. Open the four images in one message before reading any code, and note your first impression in one sentence.
 2. **Would it be recognized as generated?** If yes, name what gives it away: the typeface, the accent, the radius on everything, the card grid, the copy. This is the most important question; answer it specifically. Ask it twice: could someone guess this look from the product category alone, and could they guess it from the category plus "avoid the generated look"? The second answer is where three designers working apart tend to meet (SLOP-50).
 3. **Does it follow its lens,** and does it keep what the user said must not change? Compare the built screen with the lens axis by axis: composition, representation, type, color and its dosage, surface, density, shape, motion.
 4. **Does it use its level and stay inside it?** Compare the sample with the current screenshots of the product (`.overhaul/shots/baseline/`). A sample below its level or above it, as the imagination reference defines both, is a high-severity issue with `rule` `null`; in `fix`, say what the composition or the representation should become. At `bold`, write in one sentence what a viewer would still describe an hour later. If that sentence names an effect, or you cannot write it, that is the issue.

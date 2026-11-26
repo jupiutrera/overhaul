@@ -15,7 +15,7 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
 ## Read first
 
 1. `design`, in full, and the reference samples its last section names: they show what each component must look like.
-2. The findings listed in `task.findings`, from `.overhaul/findings.json`.
+2. The findings of the task. `node .overhaul/kit/scripts/pick.mjs findings --ids <task.findings, separated by commas>` prints each one's `detail`, `fix` and evidence; `.overhaul/findings.json` itself is too large to read whole.
 3. `.overhaul/tasks/<task id>.result.json`: what the implementer says it did.
 4. `.overhaul/kit/reference/probe.md`: `probe.mjs` and its step vocabulary.
 5. `.overhaul/kit/reference/code/modern-web.md`, the section "The browser target", and `platform.browsers` in `.overhaul/state.json`.
@@ -26,7 +26,12 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
    ```
    node .overhaul/kit/scripts/capture.mjs --manifest <manifest> --out .overhaul/shots/tasks/<task id> --only <route ids, comma-separated>
    ```
-   Read `index.json` there: each entry carries `key`, `ok`, `error`, `consoleErrors`, `pageErrors`, `failedRequests`, `horizontalOverflow` and `perf` (`cls`, `lcpMs`, `bytes`, `fonts`). A failed shot, a console error, an uncaught exception or horizontal overflow on mobile that the baseline (`.overhaul/shots/baseline/index.json`) did not have is a defect.
+   Then list what came out, next to the baseline of the same routes:
+   ```
+   node .overhaul/kit/scripts/pick.mjs shots --dir .overhaul/shots/tasks/<task id>
+   node .overhaul/kit/scripts/pick.mjs shots --dir .overhaul/shots/baseline --route <route ids, comma-separated>
+   ```
+   Each line is one screenshot with what went wrong in it. A failed shot, a console error, an uncaught exception or horizontal overflow on mobile that the baseline did not have is a defect; the messages themselves are in `index.json` of that folder.
    Before judging anything, confirm each screenshot shows what its name claims: a skeleton, a login wall or a half-loaded page is not the screen, and is captured again.
    Then run the width sweep on the same routes (`node .overhaul/kit/scripts/sweep.mjs --manifest <manifest> --out .overhaul/sweep/<task id> --only <route ids>`): an overflow at any width that the baseline did not have is a defect.
 2. **For a `refactor` task, compare with the baseline** and stop there if it differs:

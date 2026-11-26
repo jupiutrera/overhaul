@@ -17,7 +17,9 @@ node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/a/screen.html --
 
 `--url` takes the whole address, or the path of a local HTML file such as a direction sample. Always pass the full URL: Git Bash on Windows rewrites an argument that starts with a slash, so a bare `/projects` never reaches the script. Inside a steps file, `goto` can use a path (`{ "goto": "/settings" }`).
 
-Options: `--viewport desktop|mobile|WIDTHxHEIGHT`, `--scheme light|dark`, `--auth .overhaul/auth.json`, `--shot-dir <folder>` for `shot` steps, `--out <file>` to write the JSON instead of printing it, `--freeze` to stop animations, `--no-js` to load the page with JavaScript off and see what the HTML alone delivers, `--slowmo 0.2` to play animations five times slower so a `frames` step can catch them. Write the steps to a file and pass `@file`: inline JSON is fragile across shells.
+Options: `--viewport desktop|mobile|WIDTHxHEIGHT` (or several separated by commas, see below), `--scheme light|dark`, `--auth .overhaul/auth.json`, `--shot-dir <folder>` for `shot` steps, `--out <file>` to write the JSON instead of printing it, `--freeze` to stop animations, `--no-js` to load the page with JavaScript off and see what the HTML alone delivers, `--slowmo 0.2` to play animations five times slower so a `frames` step can catch them. Write the steps to a file and pass `@file`: inline JSON is fragile across shells.
+
+To check the same thing at two widths, pass both in one run: `--viewport desktop,mobile`. The steps run once per viewport, the output becomes `{ "ok", "viewports": [{ "viewport": "desktop", … }, { "viewport": "mobile", … }] }` with one report each, and a `shot` step named `screen.png` writes `screen.desktop.png` and `screen.mobile.png`. One command and one answer cost less than two.
 
 The output lists each step with `ok` or `error`, the `records` produced by `state`, `measure`, `eval` and `shot` steps, a `final` state snapshot, and any console errors, uncaught exceptions and failed requests.
 

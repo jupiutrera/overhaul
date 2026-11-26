@@ -40,6 +40,27 @@ Reglas tuyas cuyo texto ha cambiado. Si alguna enmienda no te convence, basta co
 - **Landing:** SECT-09, LTYPE-08, CTA-09, MOTION-08.
 - **Código de frontend:** FE-25 (atributos que leen otros sistemas), FE-26 (controles que no llevan a nada).
 
+## Código moderno: modern-web-guidance
+
+Fuente: [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), mantenido por los equipos de Chrome, Edge, Firefox y MDN. Son 211 guías sobre qué ofrece hoy la plataforma web, con el estado Baseline de cada función y su alternativa para los navegadores que no la tienen. El código está bajo Apache 2.0 y el texto de las guías bajo CC BY 4.0.
+
+Las guías no se copian al repositorio. Se republican cada semana y una copia caducaría. Los agentes las consultan durante la ejecución con `skills/overhaul/scripts/platform.mjs`, que llama al paquete de npm con la telemetría apagada y guarda cada guía en `.overhaul/guides/`. Cómo se usan está en `skills/overhaul/reference/code/modern-web.md`.
+
+Lo que sí vive aquí son tres prácticas de frontend, redactadas de nuevo:
+
+- **FE-27:** lo que el navegador ya hace no se reconstruye en script ni se trae de una dependencia.
+- **FE-28:** una función fuera del objetivo de navegadores va tras detección y con alternativa.
+- **FE-29:** sin código de compatibilidad para navegadores que quedan fuera del objetivo.
+
+El objetivo de navegadores se detecta en el setup y se guarda en `state.json` (`platform.browsers`). Si el proyecto no declara ninguno, vale el criterio del propio paquete: lo que es Baseline Widely available va sin alternativa y lo más nuevo lleva la que da su guía.
+
+Lo que no se ha tomado:
+
+- La instrucción de cerrar cada respuesta con una sección que cite las guías usadas. Aquí el implementador las apunta en las notas de su tarea, que es donde el verificador las lee.
+- Las guías de funciones en origin trial o disponibles en un solo motor. El paquete las bloquea por defecto y la skill no las desbloquea.
+- La skill `chrome-extensions` del mismo repositorio, que trata de extensiones y no de interfaces web.
+- La instalación del plugin de Google junto a este. Los subagentes solo leen su brief, así que una skill aparte no les llegaría.
+
 ## Lo que no se ha tomado de esas skills
 
 - Catálogos que asignan estilo, paleta y tipografía según la categoría del producto: devuelven por construcción el aspecto típico que SLOP-48 y SLOP-50 quieren evitar.

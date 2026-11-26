@@ -23,6 +23,8 @@ Everything a run knows lives in `.overhaul/` at the root of the app (the directo
   auth.json                 browser session (never commit)
   findings.json             merged findings
   audit/round-<n>/          <auditor>.raw.json, <auditor>.verified.json
+  audit/legacy-scan.json    outdated patterns found by platform.mjs scan
+  guides/<id>.md            platform guides retrieved during the run
   directions/<a|b|c>/       direction.json, tokens.css, screen.html, system.html, screen.png
   shots/baseline|refactor|pilot|after|round-<n>|tasks/<task>/   capture folders
   diff/<name>/              diff.json and diff images
@@ -51,6 +53,11 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
   "orchestration": "workflow",
   "agentTypes": { "auditor": "overhaul:auditor", "designer": "overhaul:designer", "implementer": "overhaul:implementer", "verifier": "overhaul:verifier" },
   "models": { "simple": "sonnet", "hard": "opus" },
+  "platform": {
+    "browsers": "Baseline Widely available features need no fallback. Anything newer ships with the fallback its guide gives.",
+    "source": "default",
+    "guidance": { "available": true, "version": "1.0.2" }
+  },
   "app": {
     "dir": ".",
     "baseUrl": "http://localhost:5173",
@@ -76,6 +83,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
 - `phase` is one of `setup`, `audit`, `direction`, `foundations`, `implement`, `reaudit`, `report`, `finished`. Update it and append to `done` as each phase completes.
 - `mode` is `redesign`, `review` or `audit`.
 - `orchestration` is `workflow` or `manual`. `agentTypes` is `null` when the plugin's agents are not installed.
+- `platform.browsers` is the browser target as one sentence, and `platform.source` says where it came from: the file that states it, or `default`. Agents that write or judge code read it from here. `platform.guidance` is the answer of `platform.mjs check`: `{ "available": true, "version" }` or `{ "available": false, "reason" }`.
 - `app.dir` is the app directory as agents should reach it: `.` when it is the session's working directory, otherwise an absolute path. Workflows receive it as `appDir`.
 - `app.mutations` is `allowed` when the running app writes only to disposable data (mocks, a local development database), otherwise `forbidden`. Agents that drive the app receive it and stop before any write when it is `forbidden`.
 - A command that does not exist in the project is `null`; its check is recorded as not run.

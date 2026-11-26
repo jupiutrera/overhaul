@@ -35,6 +35,14 @@ Report a practice only where it costs something: a bug waiting to happen, a chan
 - **FE-18** Custom widgets follow the ARIA pattern for their role, or use the native element that already does.
 - **FE-19** Form fields declare `type`, `name` and `autocomplete`.
 
+## Platform
+
+The browser target is `platform.browsers` in `.overhaul/state.json`; `.overhaul/kit/reference/code/modern-web.md` explains how to read it and how to look a feature up.
+
+- **FE-27** What the browser already does is not rebuilt in script or pulled in as a dependency. When a native element, attribute, CSS feature or API inside the browser target covers a behavior, the code uses it: a modal is a `dialog` opened with `showModal()`, not a `div` with a hand-written focus trap.
+- **FE-28** A feature outside the browser target sits behind detection (`@supports`, an `in` check) and has a fallback, so the screen still works where the feature is missing. An enhancement that only adds polish needs no fallback.
+- **FE-29** No compatibility code for browsers outside the target: vendor prefixes, polyfills and workarounds that every targeted browser has outgrown are removed.
+
 ## Types and safety
 
 - **FE-20** In a typed project, no `any` or unchecked casts at the boundaries where data enters: API responses, form values, route params.

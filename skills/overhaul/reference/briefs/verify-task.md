@@ -14,6 +14,8 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
 
 ## Read first
 
+Open everything in this list in one message. An item that depends on another one goes in a second message, together with the others like it. Here those are the reference samples the contract names.
+
 1. `design`, in full, and the reference samples its last section names: they show what each component must look like.
 2. The findings of the task. `node .overhaul/kit/scripts/pick.mjs findings --ids <task.findings, separated by commas>` prints each one's `detail`, `fix` and evidence; `.overhaul/findings.json` itself is too large to read whole.
 3. `.overhaul/tasks/<task id>.result.json`: what the implementer says it did.

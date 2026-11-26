@@ -13,6 +13,8 @@ You are carrying out one task of a UI/UX overhaul of a web project. Other agents
 
 ## Read first
 
+Open everything in this list in one message. An item that depends on another one goes in a second message, together with the others like it. Here those are the rules behind your findings and the reference samples the contract names.
+
 1. `design`, in full. It is the contract: every color, size, spacing value and component state you use comes from it. Its last section names the reference samples; read the CSS of the components you will build there and copy the values instead of approximating them.
 2. The findings of your task. `node .overhaul/kit/scripts/pick.mjs findings --ids <task.findings, separated by commas>` prints each one's `detail`, `fix` and evidence; `.overhaul/findings.json` itself is too large to read whole.
 3. The files in `task.owns`, and the shared components they use (read those; do not edit them).

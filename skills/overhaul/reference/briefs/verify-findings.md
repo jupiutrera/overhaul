@@ -15,6 +15,8 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 
 ## Read first
 
+Open everything in this list in one message.
+
 1. `.overhaul/kit/reference/rules/README.md`: especially "Evidence" and "Judgment".
 2. `input`.
 3. `.overhaul/kit/reference/probe.md`: `probe.mjs`, for findings about behavior.

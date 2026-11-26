@@ -23,6 +23,8 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 
 ## Read first
 
+Open everything in this list in one message. An item that depends on another one goes in a second message, together with the others like it. Here that is item 3: you know which components the screen has once you have seen it.
+
 1. The screenshots in `keyScreen.shots`, then the source in `keyScreen.route.files`. You need every piece of content and every function the screen has.
 2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
 3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md`, `23-page-layout.md` and `26-first-screen-scroll.md`. For a landing, every file in `.overhaul/kit/reference/rules/landing/`.

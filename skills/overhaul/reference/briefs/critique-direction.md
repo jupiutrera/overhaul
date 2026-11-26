@@ -14,10 +14,13 @@ You do not edit the design files. Write only inside `dir`. Do not run git comman
 
 ## Read first
 
+Open everything in this list in one message. An item that depends on another one goes in a second message, together with the others like it. Here that is item 3: you know which components the sample draws once you have captured it.
+
 1. `<dir>/direction.json`.
 2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
 3. In `.overhaul/kit/reference/rules/app/`, the sections for the components the sample draws, plus `21-text.md`, `23-page-layout.md` and `26-first-screen-scroll.md`. For a landing, the files in `.overhaul/kit/reference/rules/landing/`.
 4. `.overhaul/kit/reference/imagination.md`: what the level allows, what holds at every level, and the section "Using the level and staying inside it".
+5. `.overhaul/kit/reference/probe.md`: `probe.mjs`, for the captures and the `measure` and `contrast` steps.
 
 ## How to work
 

@@ -79,6 +79,8 @@ Work in the directory "<state.app.dir>": every path in the brief and in the para
 
 Read .overhaul/kit/reference/briefs/<brief>.md and carry it out exactly. It tells you what to read, how to work and what to write.
 
+Make tool calls together whenever one does not depend on the result of another: every file the brief lists under "Read first" in one message, the screenshots of a screen in one message, the edits of one pass in one message. Each message you send reads the whole conversation again, so the number of messages is most of what this job costs.
+
 Parameters:
 <JSON: the auditor's params plus "auditor", "round", "language", "baseUrl", "auth", "mutations", "context", "shots", "design", and "output": ".overhaul/audit/round-0/<id>.raw.json">
 ```

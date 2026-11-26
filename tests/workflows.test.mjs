@@ -65,6 +65,7 @@ test('audit: verifies auditors with findings and skips clean ones', async () => 
   assert.equal(first.agentType, 'overhaul:auditor');
   assert.match(first.prompt, /Work in the directory "\/app"/);
   assert.match(first.prompt, /briefs\/audit-route\.md/);
+  assert.match(first.prompt, /Make tool calls together/, 'every agent is told to group its calls');
   assert.match(first.prompt, /"output": "\.overhaul\/audit\/round-0\/route-a\.raw\.json"/);
   assert.match(first.prompt, /"mutations": "allowed"/);
   assert.match(first.prompt, /"language": "es"/);

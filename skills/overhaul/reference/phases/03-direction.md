@@ -100,7 +100,9 @@ Launch three designers in one message with the Agent tool (`model: "opus"`, desi
 ```
 Work in the directory "<state.app.dir>": every path in the brief and in the parameters is relative to it, and commands run from there.
 
-Read .overhaul/kit/reference/briefs/design-direction.md and carry it out exactly.
+Read .overhaul/kit/reference/briefs/design-direction.md and carry it out exactly. It tells you what to read, how to work and what to write.
+
+Make tool calls together whenever one does not depend on the result of another: every file the brief lists under "Read first" in one message, the screenshots of a screen in one message, the edits of one pass in one message. Each message you send reads the whole conversation again, so the number of messages is most of what this job costs.
 
 Parameters:
 <JSON: "id", "lens", "imagination", "siblings" (the other two directions, each as { "id", "lens" }), "context", "keyScreen", "findingsSummary", "keep", "darkTheme", "language", "output": ".overhaul/directions/<id>">

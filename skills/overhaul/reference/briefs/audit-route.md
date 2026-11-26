@@ -18,6 +18,8 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 
 ## Read first
 
+Open everything in this list in one message.
+
 1. `.overhaul/kit/reference/rules/README.md`: rule format, severity, evidence.
 2. Every file in `rules`.
 3. `.overhaul/kit/reference/probe.md`: `probe.mjs`, its step vocabulary and the recipes for runtime rules.

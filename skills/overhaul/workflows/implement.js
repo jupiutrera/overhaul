@@ -30,8 +30,11 @@ for (const task of A.tasks) {
 const reliable = async (prompt, opts) =>
   (await agent(prompt, opts)) || (await agent(prompt, { ...opts, label: `${opts.label} (retry)` }))
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
+// Said in the prompt, not only in the agent definitions, so agents of any type get it.
+const GROUP =
+  'Make tool calls together whenever one does not depend on the result of another: every file the brief lists under "Read first" in one message, the screenshots of a screen in one message, the edits of one pass in one message. Each message you send reads the whole conversation again, so the number of messages is most of what this job costs.'
 const briefPrompt = (brief, params) =>
-  `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\nParameters:\n${JSON.stringify(params, null, 2)}`
+  `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\n${GROUP}\n\nParameters:\n${JSON.stringify(params, null, 2)}`
 
 const paramsFor = (task) => ({
   task: { id: task.id, title: task.title, kind: task.kind, routes: task.routes, owns: task.owns, findings: task.findings, notes: task.notes || '' },

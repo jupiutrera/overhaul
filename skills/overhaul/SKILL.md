@@ -1,7 +1,7 @@
 ---
 name: overhaul
 description: Audits and redesigns the whole UI/UX of a web app or landing page with coordinated groups of agents. Captures every route in a real browser, checks it against a UI/UX rulebook, proposes three art directions as working samples, then refactors the frontend, restyles every route, adds the missing UX behavior, re-audits, and delivers a before/after report. Use when the user asks for a full redesign, a UI/UX overhaul, or a complete UI audit or review of a project, or says the product looks generic, templated or AI-generated. Not for a single component or a small visual tweak.
-argument-hint: "[redesign | review | audit] [route or folder to limit the scope]"
+argument-hint: "[redesign | review | audit] [conservative | balanced | bold] [route or folder to limit the scope]"
 ---
 
 # Overhaul
@@ -28,13 +28,23 @@ These hold in every phase.
 
 ## Modes
 
-Read the mode from the first argument (`$ARGUMENTS`); default to `redesign`. A second argument limits the scope to a route or folder.
+Read the arguments (`$ARGUMENTS`): `redesign`, `review` or `audit` is the mode, and the default is `redesign`. `conservative`, `balanced` or `bold` is the imagination level. Anything else limits the scope to a route or folder.
 
 | Mode | What it does | Stops after |
 |---|---|---|
 | `redesign` | Audit, three directions, new design applied to every route | Final report |
 | `review` | Audit and fix against the rulebook while keeping the current identity; no direction samples | Final report |
 | `audit` | Audit only; no project file is modified | Findings report |
+
+### Imagination level
+
+In `redesign` mode the user decides how far the three directions may move from the product as it is. [reference/imagination.md](reference/imagination.md) defines the levels. When the arguments name one, use it. Otherwise ask before setup begins, and describe each option by what it may change:
+
+- `conservative`: a new identity on the structure the product has today.
+- `balanced`: the screens may also be recomposed around what their users come to do.
+- `bold`: each direction starts from its own idea of the screen and may show the same content in another form, a table as a board or a timeline.
+
+Say that every level keeps the product's functions, data and accessibility, and that a higher level means more screens restructured during implementation. Say in one line what comes next: setup and an audit, before any design. Setup records the answer in `state.json` as `imagination`. When nobody is there to answer, use `balanced` and say so in the report. `review` and `audit` have no level.
 
 ## Start or resume
 
@@ -106,6 +116,7 @@ Show an estimate as a small table with stage, number of agents and model, plus o
 - [reference/state.md](reference/state.md): the files in `.overhaul/` and their shapes.
 - [reference/tools.md](reference/tools.md): the kit scripts for capture, probe, diff, merge, consolidation, reports and platform lookups.
 - [reference/design-contract.md](reference/design-contract.md): what `DESIGN.md` contains.
+- [reference/imagination.md](reference/imagination.md): the three imagination levels, what each may change and how far apart the directions must be.
 - [reference/code/frontend-practices.md](reference/code/frontend-practices.md): frontend practices the code auditor checks.
 - [reference/code/modern-web.md](reference/code/modern-web.md): how agents look up current web platform features and read the browser target.
 - [reference/rules/README.md](reference/rules/README.md): the rulebook: format, severity, evidence. Rule files are in `reference/rules/app/`, `reference/rules/landing/` and `reference/rules/writing.md`; `reference/rules/families.json` groups them into audit families.

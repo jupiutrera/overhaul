@@ -25,6 +25,7 @@ Everything a run knows lives in `.overhaul/` at the root of the app (the directo
   audit/round-<n>/          <auditor>.raw.json, <auditor>.verified.json
   audit/legacy-scan.json    outdated patterns found by platform.mjs scan
   guides/<id>.md            platform guides retrieved during the run
+  directions/axes.md        the three lenses compared axis by axis, written before the designers start
   directions/<a|b|c>/       direction.json, tokens.css, screen.html, system.html, screen.png
   shots/baseline|refactor|pilot|after|round-<n>|tasks/<task>/   capture folders
   diff/<name>/              diff.json and diff images
@@ -44,6 +45,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
   "version": 1,
   "project": "Acme Console",
   "mode": "redesign",
+  "imagination": "balanced",
   "language": "es",
   "startedAt": "2025-01-15",
   "reportDate": "2025-01-15",
@@ -82,6 +84,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
 
 - `phase` is one of `setup`, `audit`, `direction`, `foundations`, `implement`, `reaudit`, `report`, `finished`. Update it and append to `done` as each phase completes.
 - `mode` is `redesign`, `review` or `audit`.
+- `imagination` is `conservative`, `balanced` or `bold` in `redesign` mode and `null` in the others. `.overhaul/kit/reference/imagination.md` says what each level may change.
 - `orchestration` is `workflow` or `manual`. `agentTypes` is `null` when the plugin's agents are not installed.
 - `platform.browsers` is the browser target as one sentence, and `platform.source` says where it came from: the file that states it, or `default`. Agents that write or judge code read it from here. `platform.guidance` is the answer of `platform.mjs check`: `{ "available": true, "version" }` or `{ "available": false, "reason" }`.
 - `app.dir` is the app directory as agents should reach it: `.` when it is the session's working directory, otherwise an absolute path. Workflows receive it as `appDir`.
@@ -178,6 +181,7 @@ An auditor writes `.overhaul/audit/round-<n>/<auditor>.raw.json`; the verifier w
   "name": "Ledger",
   "thesis": "Two or three sentences: the idea, what it makes the product feel like, and why it fits this product and audience.",
   "notes": [
+    { "label": "Structure", "text": "Where navigation sits, what leads the screen and how its main content is shown; what changed from today." },
     { "label": "Type", "text": "…" },
     { "label": "Color", "text": "…" },
     { "label": "Density", "text": "…" },

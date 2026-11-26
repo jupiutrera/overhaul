@@ -17,6 +17,7 @@ You are carrying out one task of a UI/UX overhaul of a web project. Other agents
 2. The findings listed in `task.findings`, from `.overhaul/findings.json`. Read each one's `detail`, `fix` and evidence.
 3. The files in `task.owns`, and the shared components they use (read those; do not edit them).
 4. The rules behind your findings: each finding has a `family`; `.overhaul/kit/reference/rules/families.json` lists that family's rule files under `.overhaul/kit/reference/rules/`. Also read `.overhaul/kit/reference/rules/writing.md` if you will touch any text.
+5. `.overhaul/kit/reference/code/modern-web.md`, when the task builds or changes how a component works. It says when to look a platform feature up and how to read the project's browser target.
 
 ## What each kind of task means
 
@@ -31,6 +32,7 @@ You are carrying out one task of a UI/UX overhaul of a web project. Other agents
 - **Keep what the screen does.** Every action, field, column and piece of data stays unless one of your findings says to remove it. A restyle that drops a feature is a regression. The same goes for what other systems read: `id`, `name`, `autocomplete`, analytics and test `data-*` attributes, anchor ids, page titles and meta tags keep their values unless a finding changes them. And for whatever the task notes list under "keep".
 - **Interface text stays in the product's language,** whatever language the findings are written in.
 - **Text you change follows the writing rules** and the "Voice" section of `DESIGN.md`. List every label you changed in `notes`: the smoke tests find elements by their text.
+- **Build on what the browser provides.** Before you build an overlay, a disclosure, form validation or another pattern listed in the platform file, look it up. Use the native feature when it is inside the browser target, and add the guide's fallback when it is outside. A pattern written from memory is often one the platform has since replaced.
 - **No new dependencies.** If you believe one is needed, say so in `notes` and solve the task without it.
 - **Leave the shared machinery alone.** Do not run the build, the tests or git commands, and do not start or stop the dev server; it is already running at `baseUrl` and reloads as you save.
 - **Handle the states:** hover, active, focus-visible, disabled, loading, empty and error, as specified for each component in `DESIGN.md`. Check the layout at 390 px wide as well as on desktop.
@@ -52,7 +54,7 @@ Write `.overhaul/tasks/<task id>.result.json` in the shape under "tasks.json and
 - `changed`: the files you edited.
 - `findings`: one entry per id in `task.findings`, with `status` `resolved` or `open`. A finding you could not resolve inside your files is `open`, with a `note` saying what blocks it.
 - `sharedRequests`: changes you need in files you do not own, each with the reason.
-- `notes`: changed labels, anything the integrator should know.
+- `notes`: changed labels, the id of each platform guide you applied and each fallback you added, anything the integrator should know.
 
 Return: the task id, the number of files changed, the number of findings resolved, and the number of shared requests.
 

@@ -18,6 +18,7 @@ It stops for your decision three times: when you choose the direction, when you 
 - Claude Code, with the project in a git repository and a clean working tree.
 - Node 18 or later, and an app that can be started locally. A real browser is mandatory: if the app cannot run, the skill stops and asks for what is missing.
 - Playwright. If the project does not have it, the skill installs `@playwright/test` as a dev dependency after telling you.
+- Optional: Node 22 or later and network access, for the platform guides described below. Without them the run continues on its built-in practices.
 
 A run launches dozens of agents and is expensive. On the five-route fixture in this repository, the audit used about 4.8 million subagent tokens, the three art directions with their critiques and the design contract about 3.4 million, and the refactor, foundations, four route conversions and integration about 3.7 million: close to 12 million before the re-audit, enough to exhaust a subscription's weekly allowance in one night. The audit alone is the cheap way to see what it finds, and every fan-out waits for your approval of its estimate.
 
@@ -65,6 +66,14 @@ The rules are plain Markdown in `skills/overhaul/reference/rules/`, each with a 
 
 Edit them to match your own standards; agents read the files, not a copy baked into a prompt. The Spanish originals are in `docs/`.
 
+## Current web platform
+
+Agents write the web they learned in training, and browsers have moved since. Before building a dialog, a menu, a form or another interface pattern, the agents of a run look it up in [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), the guides the Chrome team publishes with the Edge, Firefox and MDN teams. Each guide names the native feature to use, how far browsers support it, and the fallback for those that lack it.
+
+- The guides are read at run time through `npx`, so they are as recent as the package's weekly release. Nothing from them is copied into this repository, and the package's telemetry is switched off on every call.
+- Setup reads the project's browser target from its browserslist, its build target or its documentation. With none stated, features that are Baseline Widely available are used as they are, and newer ones ship with a fallback.
+- The code auditor also runs the package's scan for outdated patterns and reports what costs something under practices FE-27 to FE-29 in `skills/overhaul/reference/code/frontend-practices.md`.
+
 ## Repository layout
 
 ```
@@ -75,8 +84,9 @@ skills/overhaul/
   reference/phases/    one file per phase
   reference/briefs/    the instruction each kind of subagent receives
   reference/rules/     the rulebook
+  reference/code/      frontend practices and the platform lookup guide
   workflows/           Workflow scripts for the three fan-outs
-  scripts/             capture, probe, diff, merge-findings, build-report
+  scripts/             capture, probe, diff, merge-findings, build-report, platform
   templates/           HTML report and its labels (English, Spanish)
 fixtures/              two deliberately flawed projects with their planted flaws listed, for testing
 docs/                  the rule sources in Spanish

@@ -25,6 +25,7 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
 3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md` and `23-page-layout.md`. For a landing, every file in `.overhaul/kit/reference/rules/landing/`.
 4. `.overhaul/kit/reference/state.md`, the section "directions".
+5. `.overhaul/kit/reference/code/modern-web.md`: how to look up what the browser provides today, and the project's browser target.
 
 ## How to work
 
@@ -38,8 +39,9 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
    - You may restructure the layout, since this is a redesign, but every function and every piece of data the screen has today stays, unless a finding identifies it as filler.
    - Every interactive element has its hover, active, focus-visible and disabled styles. Show at least one non-default state that this screen can be in (an open menu, an error, an empty list) in a way that can be seen.
    - It works at 1440 px and at 390 px wide.
+   - It is built on the current platform. Look up each interactive component you draw (a dialog, a menu, a tooltip, the colors of a theme) and use the native feature inside the browser target. Implementers copy this markup and CSS into every route, so an outdated pattern here becomes an outdated pattern everywhere.
    - It passes the rules you read. A sample that breaks them will be sent back.
-6. **Build `system.html`:** a specimen sheet using the same tokens. First the palette with token names, the type scale, spacing, radii and elevation. Then each component the product uses, in all its variants and states: buttons, inputs with label, help and error, select or menu, checkbox and switch, table rows, a card, badges, a dialog, a toast, an empty state, a loading state.
+6. **Build `system.html`:** a specimen sheet using the same tokens. First the palette with token names, the type scale, spacing, radii and elevation. Then each component the product uses, in all its variants and states: buttons, inputs with label, help and error, select or menu, checkbox and switch, table rows, a card, badges, a dialog, a toast, an empty state, a loading state. The same holds here: each component uses the mechanism you looked up.
 7. **Write `direction.json`** in the shape given in the state reference. Write it in `language`. `name` is the idea in one or two words. The `notes` say what was decided for type, color, density, shape and motion, and one note names the trade-off.
 8. **Look at your work once.** Capture it and open the images:
    ```

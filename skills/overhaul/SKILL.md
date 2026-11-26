@@ -24,6 +24,7 @@ These hold in every phase.
 8. **A fix that needs backend or data-model work is deferred, not improvised.** Record why and what it would take.
 9. **Add nothing nobody asked for:** no new features, sections, settings, or a dark theme the project does not have.
 10. **Everything written follows [reference/rules/writing.md](reference/rules/writing.md):** interface copy, findings, direction theses, `DESIGN.md`, reports and your own messages.
+11. **Code written during the run uses the current web platform.** Whoever builds an interface pattern looks it up first, as [reference/code/modern-web.md](reference/code/modern-web.md) describes, and keeps to the project's browser target. That includes you, when you edit shared files or finish a task yourself.
 
 ## Modes
 
@@ -103,8 +104,9 @@ Show an estimate as a small table with stage, number of agents and model, plus o
 
 - Phases: the six files in the table above.
 - [reference/state.md](reference/state.md): the files in `.overhaul/` and their shapes.
-- [reference/tools.md](reference/tools.md): the kit scripts for capture, probe, diff, merge, consolidation and reports.
+- [reference/tools.md](reference/tools.md): the kit scripts for capture, probe, diff, merge, consolidation, reports and platform lookups.
 - [reference/design-contract.md](reference/design-contract.md): what `DESIGN.md` contains.
 - [reference/code/frontend-practices.md](reference/code/frontend-practices.md): frontend practices the code auditor checks.
+- [reference/code/modern-web.md](reference/code/modern-web.md): how agents look up current web platform features and read the browser target.
 - [reference/rules/README.md](reference/rules/README.md): the rulebook: format, severity, evidence. Rule files are in `reference/rules/app/`, `reference/rules/landing/` and `reference/rules/writing.md`; `reference/rules/families.json` groups them into audit families.
 - Briefs for subagents, in `reference/briefs/`: `audit-route.md`, `audit-family.md`, `audit-code.md`, `verify-findings.md`, `design-direction.md`, `critique-direction.md`, `implement-task.md`, `verify-task.md`.

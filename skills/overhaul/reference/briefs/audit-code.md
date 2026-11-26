@@ -19,14 +19,21 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 1. `practices`: the list of practices with their ids.
 2. `.overhaul/kit/reference/state.md`, the section "findings.json and auditor output".
 3. `package.json`, to know the exact versions in use.
+4. `.overhaul/kit/reference/code/modern-web.md`, and `platform` in `.overhaul/state.json`: the project's browser target and whether the platform guides can be reached.
 
 ## How to work
 
 1. **Map the UI layer.** List the components and where each is used. Note every case of the same control implemented more than once; the redesign will have to restyle each copy unless they are merged first.
 2. **Read the code**, the largest and most-used files first. Apply each practice.
 3. **Check framework-specific points against the documentation** of the version in `package.json` before reporting them. Recommended patterns change between major versions, and a finding based on an outdated pattern wastes the implementer's time.
-4. **Report where it costs something:** a bug that will happen, a change that must be repeated in several places, work the browser does for nothing, a failure the user is not told about. Do not report formatting, naming taste, or a pattern that is merely different from the one you would choose.
-5. **Stay in the frontend.** Backend, build pipeline and deployment are out of scope.
+4. **Scan for outdated platform patterns.** For each folder in `files`:
+   ```
+   node .overhaul/kit/scripts/platform.mjs scan --path <folder>
+   ```
+   From the second folder on, add `--out .overhaul/audit/legacy-scan-<n>.json` so the results do not overwrite each other. Read the result file. For each item, open the line it names and test it against the item's `keepWhen` and `dropWhen` lists; drop a fallback that is still needed, vendor code, and code that only looks like the pattern. Report what is left under FE-27 or FE-29, and name the guide id in `fix`.
+   The scan knows about a fifth of the guides. While you read the code, apply FE-27 to FE-29 yourself as well: overlays, tabs and tooltips built from plain `div`s, script that does what CSS does, a library kept for one thing the browser now does. When the scan answers `"available": false`, the reading is all there is; say so in your return line.
+5. **Report where it costs something:** a bug that will happen, a change that must be repeated in several places, work the browser does for nothing, a failure the user is not told about. For the platform practices, the cost is script or a dependency shipped to every user for something the browser does, or a screen that breaks where a feature is missing. Code that is old, works and costs nothing is not a finding. Do not report formatting, naming taste, or a pattern that is merely different from the one you would choose.
+6. **Stay in the frontend.** Backend, build pipeline and deployment are out of scope.
 
 ## What a finding contains
 

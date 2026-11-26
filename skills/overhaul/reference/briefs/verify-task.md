@@ -18,6 +18,7 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
 2. The findings listed in `task.findings`, from `.overhaul/findings.json`.
 3. `.overhaul/tasks/<task id>.result.json`: what the implementer says it did.
 4. `.overhaul/kit/reference/tools.md`.
+5. `.overhaul/kit/reference/code/modern-web.md`, the section "The browser target", and `platform.browsers` in `.overhaul/state.json`.
 
 ## How to work
 
@@ -40,7 +41,7 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
    - Against the sample, when the task includes the key screen: before reading `DESIGN.md`, list in your own words what makes the chosen sample distinctive, then find each item in the built screen. It is either there, adapted for a reason you can cite (a finding, the real data, accessibility), missing, or contradicted; an adaptation with no reason is a defect. Check that every font family of the contract has a loaded face (`perf.fonts` in the capture index): a fallback font looks almost right in a screenshot.
    - Against the task notes: each item listed under "keep" is still there.
 4. **Check each finding in `task.findings`.** Look at the screenshot for a visual one, read the source for a code one, reproduce the interaction with `probe.mjs` for a behavior one. Mark it `resolved` only when you saw it resolved.
-5. **Read the diff** of the owned files (`git diff -- <files>`). Literal colors or sizes instead of tokens, a second implementation of a shared component, a new dependency, or removed functionality are defects. A removed or renamed `id`, `name`, `autocomplete` or `data-*` attribute is a defect unless a finding asked for it.
+5. **Read the diff** of the owned files (`git diff -- <files>`). Literal colors or sizes instead of tokens, a second implementation of a shared component, a new dependency, or removed functionality are defects. A removed or renamed `id`, `name`, `autocomplete` or `data-*` attribute is a defect unless a finding asked for it. So is script or a dependency added for something a native feature inside the browser target does (FE-27), and a feature outside the target with no detection or no fallback (FE-28). When the result's `notes` name a platform guide, open it in `.overhaul/guides/` and check the diff against its constraints and its fallback section.
 6. **Check the states** the implementer may have skipped: focus-visible on every control, disabled, loading, empty, error.
 
 ## Verdict

@@ -2,7 +2,7 @@
 
 Goal: a running app, a complete map of it, screenshots of every route as it is today, and tests that will tell you when you break something.
 
-In `audit` mode skip steps 2, 12 and 13: nothing in the project is modified, so no branch, no baseline checks and no smoke tests are needed.
+In `audit` mode skip steps 2, 13 and 14: nothing in the project is modified, so no branch, no baseline checks and no smoke tests are needed.
 
 ## Steps
 
@@ -16,29 +16,32 @@ In `audit` mode skip steps 2, 12 and 13: nothing in the project is modified, so 
 5. **Ask what data the app writes to.** Auditors and verifiers submit forms and confirm dialogs to test behavior. If the running app uses mock data or a local development database that can be changed freely, record `"mutations": "allowed"` under `app` in `state.json`. In any other case, or when the user is unsure, record `"forbidden"`: agents then stop before every write and judge those behaviors from the source.
 6. **Handle sign-in.** If routes sit behind a login, ask the user for a test account or the project's own bypass. Put the sign-in steps in the capture manifest under `auth`. Credentials stay in `.overhaul/`; never print them or write them anywhere else.
 7. **Check Playwright.** If the project does not have it, tell the user you are adding `@playwright/test` as a dev dependency, install it, and run `npx playwright install chromium`.
-8. **Decide the orchestration.** Record whether the Workflow tool is available (`orchestration`) and whether the plugin's agent types are (`agentTypes`).
-9. **Build the inventory** and write `inventory.json`:
-   - Every route, from the router configuration or the file-based routing folder. For dynamic routes pick a real id from the data.
-   - Per route: the files only it uses, the shared components it renders, its `surface` (`app` or `landing`), its `template`, and the states worth capturing: default, each overlay it can open (menu, dialog, popover), and the empty, error and loading states that can be reached.
-   - Shared files and which routes use them.
-   - What other systems read: the analytics or tag libraries present and the attributes they select on, `data-testid` and similar hooks, anchor ids, form field names. Record them under `external`; a restyle can rename them while every screenshot stays the same.
-   - The screens no router lists: the not-found page, the app's error page, a read-only or permission-limited view when roles exist, and the main list when its request fails. Add them as routes or states so they are captured and converted with the rest (`failRequests` and `offline` steps make a request fail).
-   - The stack, whether a dark theme exists, and the main flows: the three to eight tasks a user comes to do.
-   - The rule families present, using `present_when` in `.overhaul/kit/reference/rules/families.json`.
-   - `keyScreen`: the route that best represents the product. Prefer the screen where users spend their time over the home page.
-   - On a large UI layer (more than about 60 source files), map it with parallel Explore agents, one per area, and assemble their results.
-10. **Write the capture manifest** `.overhaul/capture.json` from the inventory. Set `fixedTime` if the UI shows relative dates, and `mask` for anything that changes on every load. Write the steps of each state with role and text selectors (`role=button[name="Delete"]`, `text=Tasks`) wherever the markup allows: class names are the first thing a redesign changes, and a state whose selector no longer matches cannot be compared before and after.
-11. **Capture the baseline:**
+8. **Check the platform guides and the browser target.**
+   - Run `node .overhaul/kit/scripts/platform.mjs check` and record its answer in `state.json` under `platform.guidance`. Through this script, agents look up current web platform practice in the `modern-web-guidance` package; it is downloaded from npm on first use and runs with its telemetry off. When the answer is `"available": false`, tell the user the reason in one line and continue: the run then relies on the frontend practices alone.
+   - Find the browser target: a `browserslist` field in `package.json` or a `.browserslistrc` file, a build `target` in the bundler configuration, or a browser support statement in the project's `README`, `CLAUDE.md` or `AGENTS.md`. Record it as one sentence under `platform.browsers` and the file it came from under `platform.source`. When the project states none, record the default sentence from `.overhaul/kit/reference/code/modern-web.md` with `"source": "default"`.
+9. **Decide the orchestration.** Record whether the Workflow tool is available (`orchestration`) and whether the plugin's agent types are (`agentTypes`).
+10. **Build the inventory** and write `inventory.json`:
+    - Every route, from the router configuration or the file-based routing folder. For dynamic routes pick a real id from the data.
+    - Per route: the files only it uses, the shared components it renders, its `surface` (`app` or `landing`), its `template`, and the states worth capturing: default, each overlay it can open (menu, dialog, popover), and the empty, error and loading states that can be reached.
+    - Shared files and which routes use them.
+    - What other systems read: the analytics or tag libraries present and the attributes they select on, `data-testid` and similar hooks, anchor ids, form field names. Record them under `external`; a restyle can rename them while every screenshot stays the same.
+    - The screens no router lists: the not-found page, the app's error page, a read-only or permission-limited view when roles exist, and the main list when its request fails. Add them as routes or states so they are captured and converted with the rest (`failRequests` and `offline` steps make a request fail).
+    - The stack, whether a dark theme exists, and the main flows: the three to eight tasks a user comes to do.
+    - The rule families present, using `present_when` in `.overhaul/kit/reference/rules/families.json`.
+    - `keyScreen`: the route that best represents the product. Prefer the screen where users spend their time over the home page.
+    - On a large UI layer (more than about 60 source files), map it with parallel Explore agents, one per area, and assemble their results.
+11. **Write the capture manifest** `.overhaul/capture.json` from the inventory. Set `fixedTime` if the UI shows relative dates, and `mask` for anything that changes on every load. Write the steps of each state with role and text selectors (`role=button[name="Delete"]`, `text=Tasks`) wherever the markup allows: class names are the first thing a redesign changes, and a state whose selector no longer matches cannot be compared before and after.
+12. **Capture the baseline:**
     ```
     node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/baseline
     ```
     Fix the manifest until every shot is `ok`. Then look at the screenshots yourself, at least the key screen on desktop and mobile and one overlay state. They must show the real product with real data: not a login wall, an error page or an empty shell. If the app has no data, ask the user for seed data or create some through the app's own flows.
-12. **Record the baseline checks.** Run build, typecheck, lint and tests, and write each result to `state.json` under `checks[].before`. A check that already fails is noted as failing before the overhaul, so it is not blamed on it later.
-13. **Write the smoke tests.** If the project already has end-to-end tests covering the flows in the inventory, use them. Otherwise write one Playwright test per flow, following the project's test conventions, or in `e2e/smoke.spec.ts` with a minimal config when it has none.
+13. **Record the baseline checks.** Run build, typecheck, lint and tests, and write each result to `state.json` under `checks[].before`. A check that already fails is noted as failing before the overhaul, so it is not blamed on it later.
+14. **Write the smoke tests.** If the project already has end-to-end tests covering the flows in the inventory, use them. Otherwise write one Playwright test per flow, following the project's test conventions, or in `e2e/smoke.spec.ts` with a minimal config when it has none.
     - Select elements by role, label and visible text, never by CSS class or DOM structure: the redesign will change those.
     - Run them until they pass on the untouched app. A flow that fails on the untouched app is an existing bug: mark that test `test.fixme` and record a high-severity behavior finding for the audit to carry.
     - Commit the tests and the Playwright setup, and record the command under `app.smoke`.
-14. **Estimate A.** Count the auditors the audit will launch (see below), plus, in `redesign` mode, the direction stage: three designers, three critics, up to three revisions, all on the hard tier. Show the estimate and wait for approval.
+15. **Estimate A.** Count the auditors the audit will launch (see below), plus, in `redesign` mode, the direction stage: three designers, three critics, up to three revisions, all on the hard tier. Show the estimate and, in one line with it, the browser target and where it came from, so the user can correct it before any code is written. Wait for approval.
 
 ## Counting the audit
 

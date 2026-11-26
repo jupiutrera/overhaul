@@ -37,6 +37,8 @@ As a personal skill, without the plugin's agent types and named workflows:
 cp -r skills/overhaul ~/.claude/skills/overhaul
 ```
 
+The plugin is the cheaper way to run it. Its agent types list the tools each kind of agent needs, and an agent re-reads its tool definitions on every call it makes. Measured on one machine, an auditor of the plugin started with 7,000 tokens of context and a general-purpose agent with 35,000; the audit of the five-route fixture made 475 such calls.
+
 ## Use
 
 ```
@@ -112,6 +114,14 @@ node fixtures/score.mjs fixtures/flawed-app
 ```
 
 It reports how many planted flaws were caught, which were missed, and which findings match no planted flaw.
+
+To see what the agents of that run used, pass the session's transcript folder to the usage script:
+
+```
+node fixtures/usage.mjs ~/.claude/projects/<project>/<session id>
+```
+
+It prints, per role, the calls made, the context at the start and at its largest, cache reads and writes, and output. Run it before and after a change to a brief or a script to know what the change cost or saved.
 
 The control flow of the three Workflow scripts and the kit scripts that need no browser have their own tests, which launch no agents:
 

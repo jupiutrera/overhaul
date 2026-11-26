@@ -92,7 +92,7 @@ Every fan-out has a script in `.overhaul/kit/workflows/` and a manual equivalent
 
 Every subagent gets the same short prompt: work in the app directory, read its brief in `.overhaul/kit/reference/briefs/`, and carry it out with the given parameters. When the app is not at the root of the session's working directory, record its path in `state.json` under `app.dir` and pass it as `appDir`; agents resolve every other path from there. The brief is the only instruction it has, so pass every parameter the brief lists.
 
-If the plugin's agent types (`overhaul:auditor`, `overhaul:designer`, `overhaul:implementer`, `overhaul:verifier`) appear in your list of available agents, record them in `state.json` under `agentTypes` and use them; they stop auditors and verifiers from editing files. If they are not installed, set `agentTypes` to `null` and use general-purpose agents.
+If the plugin's agent types (`overhaul:auditor`, `overhaul:designer`, `overhaul:implementer`, `overhaul:verifier`) appear in your list of available agents, record them in `state.json` under `agentTypes` and use them. Each one carries only the tools its briefs need: auditors and verifiers cannot edit files, and every call an agent makes re-reads a fraction of the tool definitions a general-purpose agent carries. If they are not installed, set `agentTypes` to `null`, use general-purpose agents, and say in the first estimate that the run will use more for that reason and that installing the plugin avoids it.
 
 When an agent fails or returns nothing, retry it once. If it fails again, do its work yourself or record the gap in the report; never report work as done that no one did.
 

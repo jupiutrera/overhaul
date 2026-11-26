@@ -1,11 +1,12 @@
-// Tests for the kit scripts that need no browser: merge-findings, consolidate, build-report and platform.
+// Tests for the kit scripts that need no browser: merge-findings, consolidate, build-report, platform and decide.
 // The platform tests replace the guidance package with a local stand-in, so they use no network.
 //
 //   node --test tests/scripts.test.mjs
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -235,4 +236,77 @@ test('platform: scan writes the full result and refuses unsafe arguments', () =>
   assert.equal(unsafe.status, 2);
   assert.match(unsafe.stderr, /--query takes/);
   assert.equal(call(['list']).status, 2);
+});
+
+// A plain HTTP call, so a test can send the headers a browser would not let a page set.
+function request(method, url, { headers = {}, body } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(url, { method, headers }, (res) => {
+      let text = '';
+      res.on('data', (chunk) => (text += chunk));
+      res.on('end', () => resolve({ status: res.statusCode, text }));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+test('decide: serves the report, keeps the rest of the state private, and ends on a decision', async () => {
+  const state = newState();
+  writeJson(path.join(state, 'directions', 'a', 'direction.json'), { id: 'a', name: 'Ledger' });
+  writeJson(path.join(state, 'directions', 'decision.json'), { action: 'choose', id: 'a', at: 'an earlier round' });
+  writeJson(path.join(state, 'auth.json'), { cookies: ['session'] });
+  fs.mkdirSync(path.join(state, 'report'), { recursive: true });
+  fs.writeFileSync(path.join(state, 'report', 'findings.html'), '<p>report</p>');
+
+  const waiter = spawn(process.execPath, [path.join(scripts, 'decide.mjs'), '--state', state, '--timeout', '1', '--linger', '0.1'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let printed = '';
+  waiter.stdout.on('data', (chunk) => (printed += chunk));
+  const exited = new Promise((resolve) => waiter.on('exit', resolve));
+  let serverPid = null;
+  try {
+    let url = null;
+    for (let i = 0; i < 100 && !url; i++) {
+      url = (/^http:\S+/m.exec(printed) || [])[0] || null;
+      if (!url) await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert.ok(url, 'the address is printed');
+    serverPid = JSON.parse(fs.readFileSync(path.join(state, 'report', 'decide.json'), 'utf8')).pid;
+    assert.ok(!fs.existsSync(path.join(state, 'directions', 'decision.json')), 'a decision from an earlier round is removed');
+
+    const base = url.slice(0, url.indexOf('report/findings.html'));
+    const post = (body, headers = {}) => request('POST', `${base}decision`, { headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    assert.equal((await request('GET', url)).text, '<p>report</p>');
+    assert.equal((await request('GET', `${base}directions/a/direction.json`)).status, 200);
+    assert.equal((await request('GET', `${base}auth.json`)).status, 404, 'the browser session of the audited app is not served');
+    assert.equal((await request('GET', `${base}report/decide.json`)).status, 404);
+    assert.equal((await request('GET', `${base}report/%2e%2e/auth.json`)).status, 404);
+    assert.equal((await request('GET', new URL(url).origin + '/report/findings.html')).status, 404, 'the address needs its token');
+    assert.equal((await request('GET', url, { headers: { Host: 'evil.example' } })).status, 403);
+
+    assert.equal((await post({ action: 'choose', id: 'z' })).status, 400);
+    assert.equal((await post({ action: 'retry', steer: '  ' })).status, 400);
+    assert.equal((await post({ action: 'choose', id: 'a' }, { Origin: 'http://evil.example' })).status, 403);
+    assert.equal((await request('POST', `${base}decision`, { body: 'action=choose&id=a' })).status, 415);
+    assert.ok(!fs.existsSync(path.join(state, 'directions', 'decision.json')), 'refused answers write nothing');
+
+    assert.equal((await post({ action: 'retry', steer: ' closer to a magazine ', imagination: 'bold', extra: true })).status, 200);
+    assert.equal(await exited, 0, 'the waiting process ends when the decision arrives');
+    const decision = JSON.parse(fs.readFileSync(path.join(state, 'directions', 'decision.json'), 'utf8'));
+    assert.deepEqual({ ...decision, at: null }, { action: 'retry', steer: 'closer to a magazine', imagination: 'bold', at: null });
+    assert.equal((await request('GET', url)).status, 200, 'the page stays up for a while after the decision');
+    assert.equal((await post({ action: 'choose', id: 'a' })).status, 409, 'one decision per page');
+  } finally {
+    waiter.kill();
+    if (serverPid) try { process.kill(serverPid); } catch { /* it had already ended */ }
+  }
+});
+
+test('decide: refuses to start with nothing to choose', () => {
+  const state = newState();
+  fs.mkdirSync(path.join(state, 'report'), { recursive: true });
+  fs.writeFileSync(path.join(state, 'report', 'findings.html'), '<p>report</p>');
+  const result = run('decide.mjs', ['--state', state]);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /nothing to choose/);
 });

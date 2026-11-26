@@ -91,6 +91,8 @@ const data = {
     date: state.reportDate || state.startedAt || null,
     mode: state.mode || 'redesign',
   },
+  // The level the retry form starts from.
+  imagination: state.imagination || null,
   routes: (inventory.routes || []).map((r) => ({ id: r.id, path: r.path, title: r.title || r.id, surface: r.surface || 'app' })),
   findings: findings.filter((f) => f.status !== 'merged').map((f) => ({
     ...f,

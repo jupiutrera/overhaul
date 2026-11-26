@@ -121,6 +121,10 @@
   @media (hover: hover) { .btn:not(:disabled):hover { background: var(--hover); transition-duration: 0s; } }
   .btn:not(:disabled):active { background: var(--press); }
   .btn:disabled { border-color: var(--line-2); border-style: dashed; color: var(--ink-3); }
+  .btn-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  @media (hover: hover) { .btn-primary:not(:disabled):hover { border-color: var(--accent-ink); background: var(--accent-ink); } }
+  .btn-primary:not(:disabled):active { border-color: var(--accent-ink); background: var(--accent-ink); }
+  .btn-primary:disabled { background: transparent; }
   .icon-btn { width: var(--control); padding: 0; }
   .icon-btn::after { content: ""; position: absolute; inset: -4px; }
   .linkish { height: var(--control); padding: 0 var(--s-1); border: 1px solid transparent; background: none; color: var(--accent);
@@ -145,6 +149,11 @@
   .search { width: 18rem; max-width: 100%; height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-1);
     background: var(--bg); color: var(--ink); font: inherit; font-size: var(--t-m); }
   .search::placeholder { color: var(--ink-3); }
+  .textarea { display: block; width: 100%; min-height: 5.5rem; padding: var(--s-2) var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-1);
+    background: var(--bg); color: var(--ink); font: inherit; font-size: var(--t-m); line-height: 1.45; resize: vertical; }
+  .textarea[aria-invalid="true"] { border-color: var(--sev-high); }
+  .field-error { color: var(--sev-high); font-weight: 600; }
+  .field-error[hidden] { display: none; }
   .search::-webkit-search-cancel-button { cursor: pointer; }
 
   /* ---- Top bar ----------------------------------------------------------------------------- */
@@ -262,6 +271,25 @@
   .slide-letter { color: var(--ink-3); font-weight: 500; }
   .chosen { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s-3); color: var(--ok); font-size: var(--t-s); font-weight: 600; }
   .thesis { max-width: 62ch; font-size: var(--t-l); line-height: 1.5; }
+  .slide-actions { margin-top: var(--s-4); }
+
+  /* The answer to the direction gate: one button per direction, and a form to ask for three new ones. */
+  .retry { display: grid; gap: var(--s-4) var(--s-7); margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--line-2); }
+  @media (min-width: 64rem) { .retry { grid-template-columns: minmax(15rem, 4fr) minmax(0, 7fr); } }
+  .retry[hidden] { display: none; }
+  .retry h3 { font-size: var(--t-l); font-weight: var(--w-head); line-height: 1.2; }
+  .retry-text p { margin-top: var(--s-2); max-width: 44ch; color: var(--ink-2); }
+  .retry-fields { display: grid; gap: var(--s-4); max-width: 44rem; }
+  .decision-status { display: grid; gap: var(--s-3); max-width: 44rem; margin-top: var(--s-6); padding: var(--s-4); border: 1px solid var(--line-2);
+    border-radius: var(--r-2); background: var(--surface); }
+  .decision-status[hidden] { display: none; }
+  .decision-status .sent { display: flex; align-items: baseline; gap: var(--s-2); color: var(--ok); font-weight: 600; }
+  .decision-status .sent .icon { align-self: center; }
+  .decision-status .textarea { min-height: 4.5rem; background: var(--raised); }
+  .decide-dialog .dialog-bar { padding: var(--s-3) var(--s-4); }
+  .decide-dialog .dialog-bar p { font-size: var(--t-m); }
+  .decide-form { display: grid; gap: var(--s-4); width: min(36rem, 90vw); padding: var(--s-4); }
+  .decide-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
 
   .sample { overflow: hidden; border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--surface); }
   .sample-bar { display: flex; align-items: center; gap: var(--s-3); height: 48px; padding: 0 var(--s-2); border-bottom: 1px solid var(--line-2); }
@@ -602,10 +630,129 @@
     })();
   }
 
+  // ---- Decision -----------------------------------------------------------------------------------
+  // The buttons that answer the direction gate. Served by decide.mjs, the page posts the answer to the
+  // waiting session. Opened as a file it has nobody to post to, so it hands over a message to paste.
+  const liveToken = location.protocol === 'http:' ? (/^\/([a-f0-9]{32})\//.exec(location.pathname) || [])[1] : null;
+  const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (whole, key) => (key in values ? values[key] : whole));
+  const LEVELS = [['conservative', L.levelConservative], ['balanced', L.levelBalanced], ['bold', L.levelBold]];
+
+  function decision(list) {
+    const controls = [];
+    const status = h('div', { class: 'decision-status', role: 'status', tabindex: '-1', hidden: true });
+    let sent = false;
+
+    function show(...content) {
+      status.replaceChildren(...content);
+      status.hidden = false;
+      status.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+      status.focus({ preventScroll: true });
+    }
+    // No session is listening: the same answer as a message for the conversation.
+    function handOver(message, intro) {
+      const box = h('textarea', { class: 'textarea', readonly: true, rows: '3', 'aria-label': L.pasteLabel }, message);
+      const copy = h('button', { class: 'btn', type: 'button' }, L.copy);
+      const put = () => navigator.clipboard.writeText(message).then(() => { copy.textContent = L.copied; }, () => { box.focus(); box.select(); });
+      copy.addEventListener('click', put);
+      show(h('p', {}, intro), box, h('div', {}, copy));
+      if (navigator.clipboard) put();
+    }
+    async function submit(payload, message, done, button) {
+      if (sent) return;
+      if (!liveToken) { handOver(message, L.pasteIntro); return; }
+      const text = button.textContent;
+      button.disabled = true;
+      button.textContent = L.sending;
+      try {
+        const response = await fetch(`/${liveToken}/decision`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!response.ok) throw new Error(String(response.status));
+      } catch {
+        button.disabled = false;
+        button.textContent = text;
+        handOver(message, L.pasteLost);
+        return;
+      }
+      sent = true;
+      button.textContent = text;
+      controls.forEach((control) => { control.disabled = true; });
+      retry.hidden = true;
+      show(h('p', { class: 'sent' }, icon('check', 14), h('span', {}, done)));
+    }
+
+    // Choosing asks once more, with room to say what to change: the next step writes the design contract.
+    const dialog = h('dialog', { class: 'decide-dialog', 'aria-labelledby': 'choose-title' });
+    const dialogTitle = h('p', { id: 'choose-title' });
+    const note = h('textarea', { class: 'textarea', id: 'choose-note', rows: '3', maxlength: '2000', 'aria-describedby': 'choose-note-hint' });
+    const confirm = h('button', { class: 'btn btn-primary', type: 'submit' }, L.chooseConfirm);
+    let choosing = null;
+    let chooseTrigger = null;
+    dialog.append(
+      h('div', { class: 'dialog-bar' }, dialogTitle),
+      h('form', { class: 'decide-form', onsubmit: (event) => {
+        event.preventDefault();
+        const { d, letter } = choosing;
+        const changes = note.value.trim();
+        dialog.close();
+        submit({ action: 'choose', id: d.id, note: changes },
+          fill(L.msgChoose, { letter, name: d.name }) + (changes ? `\n${fill(L.msgChooseNote, { note: changes })}` : ''),
+          fill(L.sentChoose, { letter, name: d.name }), chooseTrigger);
+      } },
+        h('div', { class: 'field' }, h('label', { for: 'choose-note' }, L.chooseNote), note, h('p', { id: 'choose-note-hint' }, L.chooseNoteHint)),
+        h('div', { class: 'decide-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => dialog.close() }, L.cancel), confirm)));
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => { if (chooseTrigger && chooseTrigger.isConnected && !chooseTrigger.disabled) chooseTrigger.focus(); });
+    document.body.append(dialog);
+
+    function chooseButton(d, i) {
+      const letter = letterOf(d, i);
+      const button = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
+        choosing = { d, letter };
+        chooseTrigger = button;
+        dialogTitle.replaceChildren(h('strong', {}, fill(L.chooseTitle, { letter, name: d.name })));
+        dialog.showModal();
+      } }, L.chooseDirection);
+      controls.push(button);
+      return h('p', { class: 'slide-actions' }, button);
+    }
+
+    // None of them: a line on where to go, and three new directions are designed.
+    let level = D.imagination || 'balanced';
+    const steer = h('textarea', { class: 'textarea', id: 'retry-steer', rows: '3', maxlength: '2000', 'aria-describedby': 'retry-steer-hint retry-steer-error' });
+    const steerError = h('p', { class: 'field-error', id: 'retry-steer-error', hidden: true }, L.retrySteerMissing);
+    steer.addEventListener('input', () => { if (steer.value.trim()) { steer.removeAttribute('aria-invalid'); steerError.hidden = true; } });
+    const levelButtons = LEVELS.map(([value, text]) => h('button', { type: 'button', 'data-level': value, 'aria-pressed': String(value === level),
+      onclick: () => { level = value; levelButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level))); } }, text));
+    const again = h('button', { class: 'btn btn-primary', type: 'submit' }, L.retryButton);
+    const retry = h('form', { class: 'retry', 'aria-labelledby': 'retry-h', novalidate: true, onsubmit: (event) => {
+      event.preventDefault();
+      const where = steer.value.trim();
+      if (!where) {
+        steer.setAttribute('aria-invalid', 'true');
+        steerError.hidden = false;
+        steer.focus();
+        return;
+      }
+      const moved = level !== (D.imagination || 'balanced');
+      submit({ action: 'retry', steer: where, imagination: level },
+        fill(L.msgRetry, { steer: where }) + (moved ? `\n${fill(L.msgRetryLevel, { level: LEVELS.find(([value]) => value === level)[1] })}` : ''),
+        L.sentRetry, again);
+    } },
+      h('div', { class: 'retry-text' }, h('h3', { id: 'retry-h' }, L.retryTitle), h('p', {}, L.retryIntro)),
+      h('div', { class: 'retry-fields' },
+        h('div', { class: 'field' }, h('label', { for: 'retry-steer' }, L.retrySteer), steer, h('p', { id: 'retry-steer-hint' }, L.retrySteerHint), steerError),
+        h('div', { class: 'field' }, h('span', { id: 'retry-level' }, L.retryLevel),
+          h('div', {}, h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'retry-level' }, levelButtons))),
+        h('div', {}, again)));
+
+    return { chooseButton, status, retry };
+  }
+
   function directions() {
     const list = D.directions;
     if (!list.length) return;
     const n = list.length;
+    // The gate is open until a direction is recorded as chosen.
+    const gate = D.chosenDirection ? null : decision(list);
     const fromParams = () => Math.max(0, list.findIndex((d) => String(d.id) === view.params.get('direction')));
     let index = fromParams();
     let pending = null;
@@ -657,7 +804,8 @@
         h('header', { class: 'slide-head' },
           h('div', {},
             h('h3', { class: 'slide-title' }, h('span', { class: 'slide-letter' }, letterOf(d, i)), h('span', {}, d.name)),
-            D.chosenDirection && D.chosenDirection === d.id && h('p', { class: 'chosen' }, icon('check', 14), L.chosenDirection)),
+            D.chosenDirection && D.chosenDirection === d.id && h('p', { class: 'chosen' }, icon('check', 14), L.chosenDirection),
+            gate && gate.chooseButton(d, i)),
           d.thesis && h('p', { class: 'thesis' }, d.thesis)),
         h('div', { class: 'sample' },
           (d.screen || d.system) && h('div', { class: 'sample-bar' },
@@ -757,7 +905,7 @@
     }, { rootMargin: '600px 0px' }).observe(carousel);
 
     appliers.push(() => go(fromParams(), { instant: true }));
-    section('directions', L.navDirections, L.directionsIntro, null, carousel);
+    section('directions', L.navDirections, gate ? L.directionsIntro : L.directionsChosen, null, carousel, gate && [gate.status, gate.retry]);
     reflect();
     slides.forEach((s, j) => { s.slide.inert = j !== index; });
     requestAnimationFrame(place);

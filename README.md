@@ -128,3 +128,9 @@ The control flow of the three Workflow scripts and the kit scripts that need no 
 ```
 node --test tests/workflows.test.mjs tests/scripts.test.mjs
 ```
+
+The report template has smoke tests that drive its flows in a browser: choosing a direction, asking for new ones, filtering findings, comparing before and after, ticking the verification list. They need Playwright where Node can resolve it from the repository root, and are skipped without it:
+
+```
+node --test tests/report.smoke.test.mjs
+```

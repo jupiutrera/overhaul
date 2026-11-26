@@ -47,7 +47,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    }
    ```
 
-   Each designer writes `direction.json`, `tokens.css`, `screen.html` and `system.html` in `.overhaul/directions/<id>/`. Each designer also receives the other two lenses, so it knows what its sample must not be taken for. A critic then checks the sample against the rulebook, its lens and its level, and the designer revises once if the critic found problems.
+   Each designer writes `direction.json`, `tokens.css`, `screen.html` and `system.html` in `.overhaul/directions/<id>/`. At this stage `system.html` is a short sheet: the foundations and the components of the key screen. A full sheet runs past 100 KB, and every critic, reviser, implementer and verifier that opens it reads all of it. Each designer also receives the other two lenses, so it knows what its sample must not be taken for. A critic then checks the sample against the rulebook, its lens and its level, and the designer revises once if the critic found problems.
 
 4. **Capture and judge the samples yourself.**
    ```
@@ -83,7 +83,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    - `"inventory": ".overhaul/inventory.json"`
    - `"mix"`: what the user asked to combine or change, or an empty string.
 
-   It completes the system sheet for every component the product uses, on every route, and writes `DESIGN.md` at the app root. If a `DESIGN.md` already exists it is replaced; the old one remains in git history.
+   It extends the system sheet from the components of the key screen to every component the product uses, on every route, and writes `DESIGN.md` at the app root. If a `DESIGN.md` already exists it is replaced; the old one remains in git history.
 
 8. **Review the contract yourself.** Read `DESIGN.md` against `.overhaul/kit/reference/design-contract.md`: every section present, values instead of adjectives, every component of the inventory specified, the departures listed. Fix what is missing. Do not apply the tokens to the project yet: that is the next phase.
 

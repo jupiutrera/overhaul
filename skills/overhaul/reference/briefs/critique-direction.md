@@ -1,6 +1,6 @@
 # Brief: critique one art direction
 
-A designer has produced an art direction sample for a web product: a key screen and a system sheet. Before the user sees it, you check it the way a demanding design director would, and you list every defect precisely enough for the designer to fix in one pass.
+A designer has produced an art direction sample for a web product: a key screen and a short system sheet. Before the user sees it, you check it the way a demanding design director would, and you list every defect precisely enough for the designer to fix in one pass.
 
 You do not edit the design files. Write only inside `dir`. Do not run git commands: the integrator handles the repository, and a commit, stash or checkout from you would move files under other agents.
 
@@ -36,7 +36,7 @@ Open everything in this list in one message. An item that depends on another one
 5. **Apply the rules** you read, one by one, to what is on the screen: anti-slop, text, layout, and the component rules. At `balanced` and `bold`, a rule that fixes a convention of form may be departed from on purpose; report it only when the departure is not held across the sample or `direction.json` gives no reason for it. Measure where a rule has a number: use a `measure` step for sizes, paddings and touch targets, and compute contrast for text and its background.
 6. **Read every string** against the writing rules. Check that the content is the product's own and that nothing is invented.
 7. **Check the depth.** Hover, active, focus-visible and disabled styles exist. A long name, a large figure and an empty list do not break the layout. At 390 px nothing overflows and the main action is reachable.
-8. **Check the tokens.** Values in `screen.html` and `system.html` come from `tokens.css`; a literal color or size in the page is a defect. The system sheet covers every component the direction will need.
+8. **Check the tokens.** Values in `screen.html` and `system.html` come from `tokens.css`; a literal color or size in the page is a defect. The system sheet covers the palette, the type scale, spacing, radii and elevation, and every component the key screen draws. Components that only other routes use are added after the user chooses a direction, so their absence is not an issue.
 
 ## Output
 

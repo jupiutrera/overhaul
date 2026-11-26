@@ -162,7 +162,7 @@ Each designer writes `.overhaul/directions/<id>/direction.json`: `id`, `name`, `
 
 `note` may be empty. `imagination` is the level the user set for the new round.
 
-Next to `direction.json`: `tokens.css` (custom properties for color, type, space, radius, elevation, motion; light and, if the project has one, dark), `screen.html` (the key screen, standalone, real content), `system.html` (palette, type scale, buttons, inputs, card, table row, menu, dialog, badge, states), and `screen.png` (captured by the integrator).
+Next to `direction.json`: `tokens.css` (custom properties for color, type, space, radius, elevation, motion; light and, if the project has one, dark), `screen.html` (the key screen, standalone, real content), `system.html` (palette, type scale and the components of the key screen with their states; the chosen direction's sheet is extended to every component of the product when its contract is written), and `screen.png` (captured by the integrator).
 
 ## tasks.json and task results
 

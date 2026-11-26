@@ -46,7 +46,7 @@ Open everything in this list in one message. An item that depends on another one
    - It works at 1440 px and at 390 px wide.
    - It is built on the current platform. Look up each interactive component you draw (a dialog, a menu, a tooltip, the colors of a theme) and use the native feature inside the browser target. Implementers copy this markup and CSS into every route, so an outdated pattern here becomes an outdated pattern everywhere.
    - It passes the rules you read. A sample that breaks them will be sent back.
-6. **Build `system.html`:** a specimen sheet using the same tokens. First the palette with token names, the type scale, spacing, radii and elevation. Then each component the product uses, in all its variants and states: buttons, inputs with label, help and error, select or menu, checkbox and switch, table rows, a card, badges, a dialog, a toast, an empty state, a loading state. The same holds here: each component uses the mechanism you looked up.
+6. **Build `system.html`:** a short specimen sheet using the same tokens. First the palette with token names, the type scale, spacing, radii and elevation. Then the components the key screen draws, and only those, each in its variants and states. Each one uses the mechanism you looked up. Stop there: the sheet for every component of the product is written once, for the direction the user chooses, and two of the three full sheets would be thrown away.
 7. **Write `direction.json`** in `language`, in this shape:
    ```json
    {
@@ -100,7 +100,7 @@ When `contract` is present, the user chose your direction and it becomes the des
 
 1. Read `.overhaul/kit/reference/design-contract.md` and `inventory` (every route and the components each one uses).
 2. Apply `mix`: what the user asked to change or to take from another direction. Update `tokens.css` and the samples to match, keeping the idea of the direction.
-3. Complete `system.html` so it draws every component the inventory lists, on every route, in all its variants and states. The key screen was one route; the others have forms, tabs, task rows, settings rows, toasts and whatever else the inventory names. Capture it and look at it once.
+3. Complete `system.html` so it draws every component the inventory lists, on every route, in all its variants and states. The sample sheet covered the key screen only; the other routes have forms, tabs, task rows, settings rows, toasts, a dialog, an empty state, a loading state and whatever else the inventory names. Each uses the mechanism you looked up. Capture it and look at it once.
 4. Write the file named in `contract` at the app root, following the design contract reference section by section. Give values, not adjectives. When the direction changes the composition or the representation of a screen, state it for every route template of the inventory, not only for the key screen: implementers who are not told will each decide it their own way. Under "Departures", list every rulebook rule the direction overrides on purpose, with the reason.
 5. End the contract with a section "Reference" that names `tokens.css`, `screen.html` and `system.html` by their paths, and says that their CSS is the exact specification of each component.
 

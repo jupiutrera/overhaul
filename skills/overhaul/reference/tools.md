@@ -12,6 +12,7 @@ Run every script with Node from the directory that holds the app's `package.json
 - [consolidate.mjs](#consolidatemjs): group findings that share one cause
 - [prior.mjs](#priormjs): earlier findings for each auditor of a re-audit
 - [build-report.mjs](#build-reportmjs): HTML reports
+- [decide.mjs](#decidemjs): the direction gate on the report page
 - [platform.mjs](#platformmjs): what the web platform offers today
 - [Recipes for runtime rules](#recipes-for-runtime-rules)
 - [Step vocabulary](#step-vocabulary)
@@ -161,6 +162,18 @@ node .overhaul/kit/scripts/build-report.mjs --kind final --state .overhaul --out
 ```
 
 `--labels` replaces the English interface text. `.overhaul/kit/templates/labels.es.json` is ready for Spanish; for another language, translate `labels.en.json` into `.overhaul/report/labels.json`. Keep the report inside `.overhaul/`: it links screenshots and direction samples by relative path.
+
+## decide.mjs
+
+```
+node .overhaul/kit/scripts/decide.mjs --state .overhaul --open
+```
+
+Serves the findings report at a local address and waits for the user to press one of its buttons: choose a direction, or ask for three new ones. Run it as a background command. It prints the address, opens it in the browser with `--open`, and ends with exit code 0 when `.overhaul/directions/decision.json` is written. Exit code 3 means nobody decided within `--timeout` minutes (default 240).
+
+- The pages are served by a second process, which stays up for `--linger` minutes (default 30) after the decision so the report the user is reading keeps loading. Its address and process id are in `.overhaul/report/decide.json`; stop it by that id when the user answers in the conversation instead.
+- Only this machine can reach the address, and it carries a random token. The server hands out the `report`, `shots`, `directions`, `diff` and `sweep` folders and nothing else in `.overhaul/`: `auth.json` and `state.json` are never served.
+- A report opened as a file works too. With no session behind it, its buttons show a message for the user to paste into the conversation.
 
 ## platform.mjs
 

@@ -26,6 +26,8 @@ Everything a run knows lives in `.overhaul/` at the root of the app (the directo
   audit/legacy-scan.json    outdated patterns found by platform.mjs scan
   guides/<id>.md            platform guides retrieved during the run
   directions/axes.md        the three lenses compared axis by axis, written before the designers start
+  directions/decision.json  the user's answer at the direction gate, sent from the report page
+  directions/rejected/round-<n>/   directions the user turned down, kept for reference
   directions/<a|b|c>/       direction.json, tokens.css, screen.html, system.html, screen.png
   shots/baseline|refactor|pilot|after|round-<n>|tasks/<task>/   capture folders
   diff/<name>/              diff.json and diff images
@@ -33,6 +35,7 @@ Everything a run knows lives in `.overhaul/` at the root of the app (the directo
   tasks/<task>.result.json, <task>.verdict.json
   final.json                text for the final report
   report/findings.html, final.html, labels.json
+  report/decide.json        address and process id of the page server while the direction gate is open
   tmp/                      scratch for probe steps and ad hoc shots
 ```
 
@@ -78,6 +81,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
   "interview": { "audience": "", "tone": "", "references": [], "untouchable": [], "density": "" },
   "direction": { "id": "b", "name": "", "mixNotes": "" },
   "estimates": [{ "phase": "audit", "agents": { "opus": 7, "sonnet": 17 }, "approved": true }],
+  "directionRounds": 0,
   "reauditRounds": 0
 }
 ```
@@ -90,6 +94,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
 - `app.dir` is the app directory as agents should reach it: `.` when it is the session's working directory, otherwise an absolute path. Workflows receive it as `appDir`.
 - `app.mutations` is `allowed` when the running app writes only to disposable data (mocks, a local development database), otherwise `forbidden`. Agents that drive the app receive it and stop before any write when it is `forbidden`.
 - A command that does not exist in the project is `null`; its check is recorded as not run.
+- `directionRounds` counts the times the user turned down all three directions and asked for new ones.
 - `checks[].before` and `after` are `"pass"`, `"fail"` or `null` (not run). A check that already failed before the run stays attributed to the baseline in `note`.
 
 ## inventory.json
@@ -193,7 +198,16 @@ An auditor writes `.overhaul/audit/round-<n>/<auditor>.raw.json`; the verifier w
 }
 ```
 
-Next to it: `tokens.css` (custom properties for color, type, space, radius, elevation, motion; light and, if the project has one, dark), `screen.html` (the key screen, standalone, real content), `system.html` (palette, type scale, buttons, inputs, card, table row, menu, dialog, badge, states), and `screen.png` (captured by the integrator).
+`.overhaul/directions/decision.json`, written by `decide.mjs` when the user presses a button on the report page, is one of:
+
+```json
+{ "action": "choose", "id": "b", "note": "with the typeface of A", "at": "2025-01-15T10:00:00.000Z" }
+{ "action": "retry", "steer": "less like a spreadsheet, closer to a magazine", "imagination": "bold", "at": "2025-01-15T10:00:00.000Z" }
+```
+
+`note` may be empty. `imagination` is the level the user set for the new round.
+
+Next to `direction.json`: `tokens.css` (custom properties for color, type, space, radius, elevation, motion; light and, if the project has one, dark), `screen.html` (the key screen, standalone, real content), `system.html` (palette, type scale, buttons, inputs, card, table row, menu, dialog, badge, states), and `screen.png` (captured by the integrator).
 
 ## tasks.json and task results
 

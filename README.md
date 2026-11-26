@@ -6,7 +6,7 @@ A Claude Code plugin that audits and redesigns the whole UI/UX of a web app or l
 
 1. **Setup.** Starts your app, maps its routes and components, screenshots every route on desktop and mobile, and writes smoke tests for the main flows before touching anything.
 2. **Audit.** One agent per screen judges it as a designer would; one agent per rule family checks every rule across the project; one reads the frontend code. A second agent tries to refute each finding before it counts.
-3. **Direction.** Asks you a few questions, then three designers each redesign your most representative screen from a different idea. You get an HTML page with the findings and the three samples, each with a system sheet.
+3. **Direction.** Asks you a few questions, then three designers each redesign your most representative screen from a different idea. You get an HTML page with the findings and the three samples, each with a system sheet. A button under each sample chooses it. If none convinces you, a form on the same page takes a line on where to go and three new ones are designed.
 4. **Foundations.** Refactors the frontend with a pixel comparison proving nothing changed visually, then builds the tokens and shared components and converts one screen as a pilot.
 5. **Implementation.** One task per route, each verified against screenshots by an agent that did not write it. The main session integrates and runs the build and tests.
 6. **Re-audit and report.** The auditors run again on the result, at most twice, and you receive a report with a before/after comparison of every route and a list of what to verify by hand.
@@ -95,7 +95,7 @@ skills/overhaul/
   reference/rules/     the rulebook
   reference/code/      frontend practices and the platform lookup guide
   workflows/           Workflow scripts for the three fan-outs
-  scripts/             capture, probe, diff, merge-findings, build-report, platform
+  scripts/             capture, probe, diff, merge-findings, build-report, decide, platform
   templates/           HTML report and its labels (English, Spanish)
 fixtures/              two deliberately flawed projects with their planted flaws listed, for testing
 docs/                  the rule sources in Spanish

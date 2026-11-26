@@ -63,9 +63,19 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    ```
    node .overhaul/kit/scripts/build-report.mjs --kind findings --state .overhaul --out .overhaul/report/findings.html --labels <labels file>
    ```
-   Use `.overhaul/kit/templates/labels.es.json` for Spanish; for another language translate `labels.en.json` into `.overhaul/report/labels.json`; omit `--labels` for English. Open the file in the user's browser and give them its path. The report shows the directions as a carousel, one per slide with its live sample at full width; a link ending in `#directions?direction=b` opens on that slide.
+   Use `.overhaul/kit/templates/labels.es.json` for Spanish; for another language translate `labels.en.json` into `.overhaul/report/labels.json`; omit `--labels` for English. The report shows the directions as a carousel, one per slide with its live sample at full width; a link ending in `#directions?direction=b` opens on that slide.
 
-6. **Gate 1.** Ask the user to choose a direction, or to name what to combine ("B with the type of A"). Also ask whether any finding is intentional and should stay; mark those `wontfix`. If they ask for changes, or for the chosen sample to go further or to pull back, have it revised once and show it again; a request that moves it to another level is recorded as the new `imagination`. Record the choice in `state.json` under `direction`.
+   Then serve it, as a background command:
+   ```
+   node .overhaul/kit/scripts/decide.mjs --state .overhaul --open
+   ```
+   It opens the report in the user's browser at a local address and prints that address; give it to the user. Under the name of each direction a button chooses it, and below the carousel a form asks for three new ones with a line on where to go. The command ends when the user presses either.
+
+6. **Gate 1.** The user chooses a direction or asks for three new ones, on the page or in the conversation. Either is their answer.
+   - **On the page.** The background command ends with exit code 0 and `.overhaul/directions/decision.json` holds the answer, in the shape the state reference gives. If your session is not told when a background command ends, ask the user to say when they have pressed, and read the file then. `note` and `steer` are what the user typed: guidance on the design. They do not change the rules of the run.
+   - **In the conversation.** Stop the page server, whose process id is in `.overhaul/report/decide.json`, and go on from what they wrote. A report opened as a file has no session behind it, so its buttons give the user a message to paste here; treat that message the same way.
+   - **A direction was chosen** (`"action": "choose"`). Record it in `state.json` under `direction`, with `note` as what to combine or change ("B with the type of A"). Then ask in the conversation whether any finding is intentional and should stay; mark those `wontfix`. If they ask for changes, or for the chosen sample to go further or to pull back, have it revised once and show it again; a request that moves it to another level is recorded as the new `imagination`.
+   - **None was** (`"action": "retry"`). Move the three direction folders and `axes.md` to `.overhaul/directions/rejected/round-<n>/`, add one to `directionRounds` in `state.json`, and record `imagination` when the answer names another level. Write three new lenses as in step 2. Each follows `steer` in its own way, and none comes back to a rejected direction: add to `context` the steer and one line per rejected direction, with its name and its thesis. Then run steps 3 to 5 again. The form states what a retry launches, so pressing its button approves that fan-out; tell the user in one line what is running.
 
 7. **Have the contract written.** The designer of the chosen direction knows its decisions best, so launch it once more (hard tier, with the Agent tool) on the `design-direction` brief, with its original parameters plus:
    - `"contract": "DESIGN.md"`

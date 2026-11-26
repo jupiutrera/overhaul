@@ -119,5 +119,5 @@ Show an estimate as a small table with stage, number of agents and model, plus o
 - [reference/imagination.md](reference/imagination.md): the three imagination levels, what each may change and how far apart the directions must be.
 - [reference/code/frontend-practices.md](reference/code/frontend-practices.md): frontend practices the code auditor checks.
 - [reference/code/modern-web.md](reference/code/modern-web.md): how agents look up current web platform features and read the browser target.
-- [reference/rules/README.md](reference/rules/README.md): the rulebook: format, severity, evidence. Rule files are in `reference/rules/app/`, `reference/rules/landing/` and `reference/rules/writing.md`; `reference/rules/families.json` groups them into audit families.
+- [reference/rules/README.md](reference/rules/README.md): the rulebook: format, severity, evidence. Rule files are in `reference/rules/app/`, `reference/rules/landing/` and `reference/rules/writing.md`; `reference/rules/families.json` groups them into audit families, and `reference/rules/sources.md` gives the study or standard behind the rules that have one.
 - Briefs for subagents, in `reference/briefs/`: `audit-route.md`, `audit-family.md`, `audit-code.md`, `verify-findings.md`, `design-direction.md`, `critique-direction.md`, `implement-task.md`, `verify-task.md`.

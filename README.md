@@ -69,11 +69,13 @@ When the Workflow tool is available the fan-outs run as scripts; otherwise the m
 
 The rules are plain Markdown in `skills/overhaul/reference/rules/`, each with a stable id:
 
-- `app/`: 25 sections for product UI, from anti-slop and buttons to tables, charts, settings and dark mode.
+- `app/`: 26 sections for product UI, from anti-slop and buttons to tables, charts, settings and dark mode.
 - `landing/`: 9 sections for marketing pages.
 - `writing.md`: rules for text, applied to the product's copy and to everything the skill writes.
 
-Edit them to match your own standards; agents read the files, not a copy baked into a prompt. The Spanish originals are in `docs/`.
+`sources.md` in the same folder gives the study or standard behind the rules that have one, with what kind of support it is: a WCAG criterion, a study with its sample, or guidance with nothing measured.
+
+Edit the rules to match your own standards; agents read the files, not a copy baked into a prompt. The Spanish originals are in `docs/`.
 
 ## Current web platform
 

@@ -25,7 +25,7 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 
 1. The screenshots in `keyScreen.shots`, then the source in `keyScreen.route.files`. You need every piece of content and every function the screen has.
 2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
-3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md` and `23-page-layout.md`. For a landing, every file in `.overhaul/kit/reference/rules/landing/`.
+3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md`, `23-page-layout.md` and `26-first-screen-scroll.md`. For a landing, every file in `.overhaul/kit/reference/rules/landing/`.
 4. `.overhaul/kit/reference/state.md`, the section "directions".
 5. `.overhaul/kit/reference/code/modern-web.md`: how to look up what the browser provides today, and the project's browser target.
 6. `.overhaul/kit/reference/imagination.md`: what your level lets you change, what holds at every level, and what counts as falling short of the level or going past it.

@@ -14,7 +14,7 @@ Three kinds of auditor look at the project from different sides. Route auditors 
    | `family-<family id>` | `audit-family` | simple | `family` (the entry from `families.json`), `routes` (ids and paths where it applies), `files` (source files to read) |
    | `code` | `audit-code` | hard | `stack`, `files` (the UI layer), `practices` (`.overhaul/kit/reference/code/frontend-practices.md`) |
 
-   Rule files for a route: for `app`, `rules/app/01-anti-slop.md` and `rules/writing.md`; for `landing`, those two plus every file in `rules/landing/`. Family auditors receive the files listed in their family. All paths are relative to `.overhaul/kit/reference/`.
+   Rule files for a route: for `app`, `rules/app/01-anti-slop.md`, `rules/app/26-first-screen-scroll.md` and `rules/writing.md`; for `landing`, those three plus every file in `rules/landing/`. The first-screen section belongs to no family: it asks what a screen shows before scrolling, and only an auditor looking at the whole screen can answer that. Family auditors receive the files listed in their family. All paths are relative to `.overhaul/kit/reference/`.
 
 2. **Run the fan-out.** With the Workflow tool:
 

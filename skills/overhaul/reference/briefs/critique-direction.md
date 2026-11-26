@@ -16,7 +16,7 @@ You do not edit the design files. Write only inside `dir`. Do not run git comman
 
 1. `<dir>/direction.json`.
 2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
-3. In `.overhaul/kit/reference/rules/app/`, the sections for the components the sample draws, plus `21-text.md` and `23-page-layout.md`. For a landing, the files in `.overhaul/kit/reference/rules/landing/`.
+3. In `.overhaul/kit/reference/rules/app/`, the sections for the components the sample draws, plus `21-text.md`, `23-page-layout.md` and `26-first-screen-scroll.md`. For a landing, the files in `.overhaul/kit/reference/rules/landing/`.
 4. `.overhaul/kit/reference/imagination.md`: what the level allows, what holds at every level, and the section "Using the level and staying inside it".
 
 ## How to work

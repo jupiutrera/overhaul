@@ -40,6 +40,39 @@ Reglas tuyas cuyo texto ha cambiado. Si alguna enmienda no te convence, basta co
 - **Landing:** SECT-09, LTYPE-08, CTA-09, MOTION-08.
 - **Código de frontend:** FE-25 (atributos que leen otros sistemas), FE-26 (controles que no llevan a nada).
 
+## Reglas con respaldo comprobado
+
+En noviembre de 2026 se buscó en fuentes con investigación propia o con rango de estándar (Nielsen Norman Group, Baymard, W3C, GOV.UK, web.dev, las guías de Apple, Google y Microsoft) qué consejos de UI y UX se sostienen al leer la fuente. Cada cifra se leyó en su página. El resultado está en `skills/overhaul/reference/rules/sources.md`, que dice para cada regla qué tipo de respaldo tiene: criterio de WCAG con su nivel, estudio con su muestra, o guía sin medición.
+
+Solo han entrado reglas con fuente. Las que propuse antes sin respaldo no están.
+
+### Enmendadas
+
+| Regla | Antes | Ahora | Motivo |
+|---|---|---|---|
+| TEXT-01 | Ancho de lectura de 45 a 75 caracteres | 80 caracteres como máximo, con 65 de referencia | El rango venía de la tipografía impresa; los estudios en pantalla no dan un óptimo y el único tope de un estándar es 80 |
+| INP-09 | Validar al salir del campo | Ningún error antes de que el usuario termine de escribir; se comprueba al salir o al enviar | GOV.UK desaconseja validar al salir; lo que todas las fuentes aceptan es no adelantarse |
+| BTN-14 | Objetivo táctil de 44×44 px | Igual, y añade que por debajo de 24×24 sin espacio alrededor incumple WCAG 2.5.8 | 44 es comodidad y nivel AAA; el mínimo exigible es 24 |
+| MODAL-09 | En borrados graves, escribir el nombre del recurso | Solo en borrados raros e imposibles de deshacer | Las fuentes discrepan sobre su utilidad |
+| IMG-07 | Texto alternativo | Qué texto según el caso: vacío si es decoración, la acción si está en un botón o enlace, el propio texto si la imagen lo muestra | La regla no decía qué comprobar |
+| LOAD-03 | Barra de progreso si la espera es larga | A partir de unos 10 s, barra con estimación y forma de cancelar | Faltaba el umbral |
+
+### Nuevas
+
+- **Primera pantalla y scroll:** sección nueva, FOLD-01 a FOLD-07. Qué se ve antes de hacer scroll, que la página no parezca terminada, cuándo vale el scroll infinito, no secuestrar el scroll, nada imprescindible escondido en carruseles o acordeones, y que el contenido no parezca publicidad.
+- **Navegación y búsqueda:** NAV-14 (navegación visible en escritorio), NAV-15 (migas de pan), NAV-16 (ayuda siempre en el mismo sitio), SEARCH-07 (buscador abierto y ancho).
+- **Formularios:** FORM-14 (una columna), FORM-15 (etiquetas encima), FORM-16 (solo los campos necesarios), FORM-17 (enviar a la izquierda bajo los campos), FORM-18 (revisar o deshacer en envíos de dinero, legales o de borrado), INP-20, INP-21, CHK-09 (opciones a la vista si son menos de cinco).
+- **Botones, diálogos y avisos:** BTN-24 (8 px entre objetivos táctiles), MODAL-17 (un solo orden de botones), MODAL-18 (ningún diálogo que se abra solo), TIP-09.
+- **Accesibilidad:** PAGE-23 (alternativa al arrastre), PAGE-24 (límites de tiempo), PAGE-25 (parpadeo), IMG-08 (subtítulos).
+- **Texto:** WRITE-29 (empezar por las palabras que cuentan), WRITE-30 (partir las frases de más de 25 palabras).
+
+### Lo que se buscó y no se ha convertido en regla
+
+- Colocar las acciones en una "zona del pulgar". El autor de los dibujos de los que sale pide que se ignoren.
+- La acción principal arriba a la derecha. Ninguna fuente lo mide; lo único medido es la alineación a la izquierda en formularios.
+- Topes de scroll por tipo de pantalla, de pasos en un asistente o de clics hasta una tarea. Ninguna fuente da una cifra.
+- Un máximo de siete elementos en un menú, un mínimo de 16 px de letra y que el modo oscuro se lee mejor. Las tres afirmaciones caen al leer la fuente.
+
 ## Código moderno: modern-web-guidance
 
 Fuente: [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), mantenido por los equipos de Chrome, Edge, Firefox y MDN. Son 211 guías sobre qué ofrece hoy la plataforma web, con el estado Baseline de cada función y su alternativa para los navegadores que no la tienen. El código está bajo Apache 2.0 y el texto de las guías bajo CC BY 4.0.

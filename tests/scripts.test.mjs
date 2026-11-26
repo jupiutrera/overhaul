@@ -125,6 +125,25 @@ test('consolidate: merges members into the primary and validates the clusters', 
   assert.match(refused.stderr, /already in cluster/);
 });
 
+test('prior: writes one file per auditor and names those that still have an open finding', () => {
+  const state = newState();
+  writeJson(path.join(state, 'inventory.json'), { routes: [{ id: 'projects' }, { id: 'settings' }], families: ['forms', 'text'] });
+  writeJson(path.join(state, 'findings.json'), {
+    findings: [
+      { id: 'F-001', rule: 'FORM-02', family: 'forms', route: 'projects', title: 'a', status: 'open' },
+      { id: 'F-002', rule: 'TEXT-01', family: 'text', route: 'settings', title: 'b', status: 'resolved' },
+      { id: 'F-003', rule: 'FE-03', family: 'code', route: null, title: 'c', status: 'resolved' },
+      { id: 'F-004', rule: 'FORM-09', family: 'forms', route: 'settings', title: 'd', status: 'merged' },
+    ],
+  });
+  const result = run('prior.mjs', ['--state', state, '--round', '2']);
+  assert.equal(result.status, 0, result.stderr);
+  const prior = (name) => JSON.parse(fs.readFileSync(path.join(state, 'audit', 'round-2', `${name}.prior.json`), 'utf8'));
+  assert.deepEqual(prior('route-settings').map((f) => f.id), ['F-002'], 'a merged finding is not re-checked');
+  assert.deepEqual(prior('code').map((f) => f.id), ['F-003']);
+  assert.ok(result.stdout.trim().endsWith('with open findings: route-projects, family-forms'));
+});
+
 test('pick: prints the findings and the shots asked for, and says what it did not find', () => {
   const state = newState();
   writeJson(path.join(state, 'findings.json'), {

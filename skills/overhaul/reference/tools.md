@@ -121,7 +121,7 @@ The primary stays open, takes the highest severity of the group and lists the me
 node .overhaul/kit/scripts/prior.mjs --state .overhaul --round 1
 ```
 
-Writes `.overhaul/audit/round-<n>/<auditor id>.prior.json` for every route, every rule family and the code auditor: the open and resolved findings each one has to re-check. Pass the path as `prior` in the auditor's parameters.
+Writes `.overhaul/audit/round-<n>/<auditor id>.prior.json` for every route, every rule family and the code auditor: the open and resolved findings each one has to re-check. Pass the path as `prior` in the auditor's parameters. Its last line, `with open findings: …`, names the auditors that still have an open finding in their scope; the second re-audit round launches only those.
 
 ## pick.mjs
 

@@ -9,6 +9,8 @@
 //   code.prior.json                frontend-practice findings
 // Each file is a JSON array of { id, rule, title, status, file, line }. Only open and resolved findings
 // are listed: merged ones are carried by their primary, and deferred or kept ones are not re-judged.
+// The last line printed names the auditors that still have an open finding: a second re-audit round
+// launches those and no others.
 // Exit codes: 0 written, 2 an input is missing or invalid.
 
 import path from 'node:path';
@@ -28,9 +30,11 @@ const entry = (f) => ({ id: f.id, rule: f.rule || null, title: f.title, status: 
 const isCode = (f) => f.family === 'code' || /^FE-/.test(f.rule || '');
 
 const written = [];
+const stillOpen = [];
 const write = (name, list) => {
   writeJson(path.join(outDir, `${name}.prior.json`), list.map(entry));
   written.push(`${name} ${list.length}`);
+  if (list.some((f) => (f.status || 'open') === 'open')) stillOpen.push(name);
 };
 
 for (const route of inventory.routes || []) write(`route-${route.id}`, findings.filter((f) => f.route === route.id));
@@ -40,3 +44,4 @@ write('code', findings.filter(isCode));
 
 console.log(`prior findings for round ${args.round} written to ${outDir}`);
 console.log(written.join(', '));
+console.log(`with open findings: ${stillOpen.join(', ') || 'none'}`);

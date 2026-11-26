@@ -13,3 +13,6 @@
 - **NAV-11** `code` `z-index` from the token scale.
 - **NAV-12** `runtime` After a client-side route change, focus moves to the new view's heading or main region.
 - **NAV-13** `runtime` An unknown URL shows a not-found page inside the app's shell, with a way back.
+- **NAV-14** `visual` On desktop the main navigation is visible, not folded behind a menu icon. On a phone, four or fewer main destinations stay visible when they fit.
+- **NAV-15** `code` `visual` Breadcrumbs show where the page sits in the hierarchy, not the path the user took. The last item is the current page and is not a link.
+- **NAV-16** `visual` Help and contact appear in the same place and the same order on every page that has them.

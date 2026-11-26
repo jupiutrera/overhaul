@@ -241,7 +241,7 @@
   },
   {
     "rule_id": "IMG-07",
-    "rule_text_es": "Texto alternativo.",
+    "rule_text_es": "Toda imagen tiene un texto alternativo acorde a su función: vacío si es decoración, la acción o el destino si está en un enlace o botón, y el propio texto si la imagen lo muestra.",
     "kind": "code",
     "route": "/",
     "file": "index.html",

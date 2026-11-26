@@ -6,4 +6,5 @@
 - **IMG-04** `visual` Overlapping avatars carry a ring in the background color.
 - **IMG-05** `visual` Text over an image has a gradient or scrim behind it.
 - **IMG-06** `code` Radius is consistent with its container (inner = outer − padding).
-- **IMG-07** `code` Alternative text.
+- **IMG-07** `code` Every image has a text alternative for its purpose: empty `alt` when it is decoration, the action or destination when it sits in a link or button, the words themselves when it shows text.
+- **IMG-08** `code` Recorded video with speech has captions.

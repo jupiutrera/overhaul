@@ -8,7 +8,7 @@
 - **INP-06** `code` Correct input type and `autocomplete` (numeric keypad, email, password managers).
 - **INP-07** `code` Always allow paste, including passwords and codes.
 - **INP-08** `runtime` Accept flexible formats (spaces in phone numbers, IBAN) and normalize behind the scenes.
-- **INP-09** `runtime` Validate on blur, not while typing and not only on submit.
+- **INP-09** `runtime` No error shows before the user has finished typing in a field. The field is checked when they leave it or on submit, and the error goes as soon as the input is valid.
 - **INP-10** `runtime` The error sits next to the field and says what is wrong and how to fix it.
 - **INP-11** `runtime` Reserve the space for the error or help message so it does not shift the layout.
 - **INP-12** `visual` Errors are not communicated by color alone: add an icon or text.
@@ -19,3 +19,5 @@
 - **INP-17** `code` Inner radius = outer radius − padding when it holds nested elements (a button inside the input, chips).
 - **INP-18** `visual` Placeholder, help and error text reach 4.5:1 against the field background in every theme.
 - **INP-19** `visual` Format rules (length, accepted files, date format) are shown before the user types, not only in the error.
+- **INP-20** `code` Codes, phone numbers and card numbers go in a text field with `inputmode="numeric"`, not in `type="number"`.
+- **INP-21** `runtime` A password field has a control that shows what was typed, and a form that has it does not ask for the password twice.

@@ -22,11 +22,13 @@ Write each text in the language it will be read in, with that language's own con
 - **WRITE-11** `visual` No closing aphorism at the end of a paragraph restating what was just said.
 - **WRITE-12** `visual` No colon or dash staged as a "reveal" where a plain sentence would do.
 - **WRITE-13** `visual` Sentence length varies because the content asks for it, not by system.
+- **WRITE-30** `visual` In interface and help text, a sentence of more than 25 words is split.
 - **WRITE-14** `visual` Few dashes and few parenthetical asides: no dash in headings, buttons, labels or captions, and at most one per paragraph of body text.
 
 ## Openings, endings and transitions
 
 - **WRITE-15** `visual` Start with the answer. No "In today's world…", no "Great question", no restating the request.
+- **WRITE-29** `visual` A heading, a link and the first sentence of a paragraph begin with the words that carry the meaning.
 - **WRITE-16** `visual` No bridges ("now that we have seen X, let us move on to Y").
 - **WRITE-17** `visual` Do not announce what you are about to say: say it.
 - **WRITE-18** `visual` Stop when the content ends: no "in short", no summary, no offer of further help.

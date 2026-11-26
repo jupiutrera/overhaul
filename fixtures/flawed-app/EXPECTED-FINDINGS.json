@@ -145,7 +145,7 @@
   },
   {
     "rule_id": "INP-09",
-    "rule_text_es": "Validar al salir del campo, no mientras se escribe ni solo al enviar.",
+    "rule_text_es": "Ningún error aparece antes de que el usuario termine de escribir en el campo. Se comprueba al salir de él o al enviar, y el error desaparece en cuanto el valor es válido.",
     "kind": "behavior",
     "route": "/projects/new",
     "file": "src/pages/NewProject.tsx",
@@ -377,7 +377,7 @@
   },
   {
     "rule_id": "IMG-07",
-    "rule_text_es": "Texto alternativo.",
+    "rule_text_es": "Toda imagen tiene un texto alternativo acorde a su función: vacío si es decoración, la acción o el destino si está en un enlace o botón, y el propio texto si la imagen lo muestra.",
     "kind": "code",
     "route": "/",
     "file": "src/pages/Dashboard.tsx",

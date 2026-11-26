@@ -22,3 +22,6 @@
 - **PAGE-20** `code` The viewport meta never sets `maximum-scale=1` or `user-scalable=no`, and every route stays usable at 200 % zoom.
 - **PAGE-21** `visual` A decision point shows at most about four options of equal weight; more are grouped, ranked or placed behind a "More" control.
 - **PAGE-22** `code` What the browser draws follows the palette: `::selection`, `caret-color`, `accent-color`, `scrollbar-color` and `text-underline-offset`; the page has a favicon and a `theme-color`.
+- **PAGE-23** `runtime` Anything done by dragging can also be done with clicks or taps: reordering a list, moving a card between columns, setting a slider.
+- **PAGE-24** `runtime` A time limit can be switched off or extended: the user is warned before it ends and has at least 20 seconds to ask for more time with one action.
+- **PAGE-25** `visual` `runtime` Nothing flashes more than three times in one second.

@@ -8,3 +8,4 @@
 - **CHK-06** `code` The default value is the safest one.
 - **CHK-07** `code` Animation of 150–250 ms, using only `transform` and `opacity`.
 - **CHK-08** `runtime` A switch applies its change instantly; if it needs "Save", use a checkbox.
+- **CHK-09** `visual` A choice among fewer than five options shows them all as radio buttons. A select is for longer lists.

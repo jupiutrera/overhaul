@@ -13,7 +13,8 @@
 - **BTN-11** `code` Hover and active derive from the base color (±4–8 % lightness with `oklch` or `color-mix`).
 - **BTN-12** `code` Hover styles live inside `@media (hover: hover) and (pointer: fine)`, with instant entry and a transition on exit.
 - **BTN-13** `code` Use `:focus-visible`; the focus ring follows the button radius plus its `outline-offset`.
-- **BTN-14** `code` Minimum touch target of 44×44 px, extended with a pseudo-element when the button is small.
+- **BTN-14** `code` Touch targets measure 44×44 px, extended with a pseudo-element when the control looks smaller. One under 24×24 px with no clear space around it also fails WCAG 2.5.8.
+- **BTN-24** `code` `visual` Adjacent touch targets sit at least 8 px apart, and a target whose mistake is costly gets more room than that.
 - **BTN-15** `code` `cursor: pointer` and `user-select: none`.
 - **BTN-16** `visual` `runtime` Disabled is not just opacity, and the reason must be explainable; for "Submit", prefer letting the user press and showing what is missing.
 - **BTN-17** `code` Icon-only buttons carry `aria-label` and a tooltip.

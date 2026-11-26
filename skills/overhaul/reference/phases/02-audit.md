@@ -30,11 +30,14 @@ Three kinds of auditor look at the project from different sides. Route auditors 
      "context": "<three or four sentences: what the product is, who uses it, the stack>",
      "shots": ".overhaul/shots/baseline",
      "design": null,
-     "auditors": [{ "id": "route-projects", "brief": "audit-route", "model": "opus", "params": { … } }, …],
+     "auditors": [{ "id": "route-projects", "brief": "audit-route", "model": "opus", "params": { … } }, { "id": "family-forms", "brief": "audit-family", "model": "sonnet", "effort": "<state.effort.auditFamily>", "params": { … } }, …],
      "verifyModel": "sonnet",
+     "verifyEffort": "<state.effort.verifyFindings>",
      "agentTypes": <state.agentTypes>
    }
    ```
+
+   An auditor carries `effort` only when `state.json` names a level for its role; leave the key out otherwise.
 
    Each auditor writes `.overhaul/audit/round-0/<id>.raw.json`; a verifier then tries to refute every finding and writes the survivors to `<id>.verified.json`.
 
@@ -72,7 +75,7 @@ Three kinds of auditor look at the project from different sides. Route auditors 
 
 ## Manual orchestration
 
-Without the Workflow tool, launch the auditors with the Agent tool, all in one message, each with its `model` and, when available, `subagent_type` set to the auditor agent type. The prompt for each is:
+Without the Workflow tool, launch the auditors with the Agent tool, all in one message, each with its `model`, its `effort` when `state.json` names one for its role, and, when available, `subagent_type` set to the auditor agent type. The prompt for each is:
 
 ```
 Work in the directory "<state.app.dir>": every path in the brief and in the parameters is relative to it, and commands run from there.
@@ -85,7 +88,7 @@ Parameters:
 <JSON: the auditor's params plus "auditor", "round", "language", "baseUrl", "auth", "mutations", "context", "shots", "design", and "output": ".overhaul/audit/round-0/<id>.raw.json">
 ```
 
-When all have finished, launch one verifier per auditor that wrote findings, again in a single message, with brief `verify-findings` and parameters `auditor`, `input` (the raw file), `output` (the same path ending in `.verified.json`), `baseUrl`, `auth`, `mutations`, `shots`, `design`. Then continue from step 3.
+When all have finished, launch one verifier per auditor that wrote findings, again in a single message, at the effort in `state.effort.verifyFindings`, with brief `verify-findings` and parameters `auditor`, `input` (the raw file), `output` (the same path ending in `.verified.json`), `baseUrl`, `auth`, `mutations`, `shots`, `design`. Then continue from step 3.
 
 ## Done when
 

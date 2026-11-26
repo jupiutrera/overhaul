@@ -42,6 +42,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
      "imagination": "<state.imagination>",
      "directions": [{ "id": "a", "lens": "…" }, { "id": "b", "lens": "…" }, { "id": "c", "lens": "…" }],
      "models": { "design": "opus", "critique": "opus" },
+     "effort": { "design": <state.effort.design or omit>, "critique": <state.effort.critique or omit> },
      "agentTypes": <state.agentTypes>
    }
    ```

@@ -58,6 +58,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
   "orchestration": "workflow",
   "agentTypes": { "auditor": "overhaul:auditor", "designer": "overhaul:designer", "implementer": "overhaul:implementer", "verifier": "overhaul:verifier" },
   "models": { "simple": "sonnet", "hard": "opus" },
+  "effort": { "auditFamily": "medium", "verifyFindings": "low" },
   "platform": {
     "browsers": "Baseline Widely available features need no fallback. Anything newer ships with the fallback its guide gives.",
     "source": "default",
@@ -89,6 +90,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
 - `phase` is one of `setup`, `audit`, `direction`, `foundations`, `implement`, `reaudit`, `report`, `finished`. Update it and append to `done` as each phase completes.
 - `mode` is `redesign`, `review` or `audit`.
 - `imagination` is `conservative`, `balanced` or `bold` in `redesign` mode and `null` in the others. `.overhaul/kit/reference/imagination.md` says what each level may change.
+- `effort` gives the reasoning effort of the roles that do not need the session's level: `auditFamily` for rule-family auditors and `verifyFindings` for the verifiers of audit findings. A role that is not listed is launched with no level set. Values are `low`, `medium`, `high`, `xhigh` and `max`; add a key (`auditRoute`, `auditCode`, `design`, `critique`, or `effort` on a task) when the user asks for another level somewhere.
 - `orchestration` is `workflow` or `manual`. `agentTypes` is `null` when the plugin's agents are not installed.
 - `platform.browsers` is the browser target as one sentence, and `platform.source` says where it came from: the file that states it, or `default`. Agents that write or judge code read it from here. `platform.guidance` is the answer of `platform.mjs check`: `{ "available": true, "version" }` or `{ "available": false, "reason" }`.
 - `app.dir` is the app directory as agents should reach it: `.` when it is the session's working directory, otherwise an absolute path. Workflows receive it as `appDir`.

@@ -21,6 +21,10 @@ const models = A.models || {}
 // costs little and saves a second run of the whole workflow.
 const reliable = async (prompt, opts) =>
   (await agent(prompt, opts)) || (await agent(prompt, { ...opts, label: `${opts.label} (retry)` }))
+// Reasoning effort is set only where the args name one. An agent without it is launched with no level,
+// which leaves it at the session's level on the session's model and at its model's default on another.
+const effort = (level) => (level ? { effort: level } : {})
+const efforts = A.effort || {}
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 // Said in the prompt, not only in the agent definitions, so agents of any type get it.
 const GROUP =
@@ -68,13 +72,13 @@ const results = await pipeline(
   A.directions,
   (direction) =>
     reliable(briefPrompt('design-direction', designParams(direction)), {
-      label: `design:${direction.id}`, phase: 'Design', model: models.design, schema: DESIGN_RESULT, ...agentType('designer'),
+      label: `design:${direction.id}`, phase: 'Design', model: models.design, schema: DESIGN_RESULT, ...effort(efforts.design), ...agentType('designer'),
     }),
   async (design, direction) => {
     if (!design) return { id: direction.id, status: 'design-failed' }
     const critique = await reliable(
       briefPrompt('critique-direction', { id: direction.id, lens: direction.lens, imagination, context: A.context, language: A.language || 'en', dir: dirOf(direction) }),
-      { label: `critique:${direction.id}`, phase: 'Critique', model: models.critique, schema: CRITIQUE_RESULT, ...agentType('verifier') },
+      { label: `critique:${direction.id}`, phase: 'Critique', model: models.critique, schema: CRITIQUE_RESULT, ...effort(efforts.critique), ...agentType('verifier') },
     )
     return { id: direction.id, name: design.name, thesis: design.thesis || '', critique }
   },
@@ -86,7 +90,7 @@ const results = await pipeline(
     if (critique.pass) return { ...summary, status: 'ready', firstImpression: critique.firstImpression || '' }
     const revised = await reliable(
       briefPrompt('design-direction', { ...designParams(direction), revise: `${dirOf(direction)}/critique.json` }),
-      { label: `revise:${direction.id}`, phase: 'Revise', model: models.design, schema: DESIGN_RESULT, ...agentType('designer') },
+      { label: `revise:${direction.id}`, phase: 'Revise', model: models.design, schema: DESIGN_RESULT, ...effort(efforts.design), ...agentType('designer') },
     )
     return {
       ...summary,

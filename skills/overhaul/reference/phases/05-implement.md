@@ -34,6 +34,8 @@ args: {
 }
 ```
 
+A task may carry `"effort"` when the user asked for a level on it; without it its agents are launched with no level set.
+
 Each task is implemented, then verified by a second agent on the same tier. A failed verification goes back to an implementer once; a second failure comes to you as `needs-integrator`. Keep the dev server running throughout: implementers and verifiers take screenshots from it.
 
 ## Integrate

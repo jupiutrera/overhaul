@@ -29,6 +29,9 @@ for (const task of A.tasks) {
 // costs little and saves a second run of the whole workflow.
 const reliable = async (prompt, opts) =>
   (await agent(prompt, opts)) || (await agent(prompt, { ...opts, label: `${opts.label} (retry)` }))
+// Reasoning effort is set only where the args name one. An agent without it is launched with no level,
+// which leaves it at the session's level on the session's model and at its model's default on another.
+const effort = (level) => (level ? { effort: level } : {})
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 // Said in the prompt, not only in the agent definitions, so agents of any type get it.
 const GROUP =
@@ -70,13 +73,13 @@ const VERDICT = {
 
 const implement = (task, phase, extra) =>
   reliable(briefPrompt('implement-task', { ...paramsFor(task), ...extra }), {
-    label: `${phase.toLowerCase()}:${task.id}`, phase, model: task.model, schema: IMPLEMENT_RESULT, ...agentType('implementer'),
+    label: `${phase.toLowerCase()}:${task.id}`, phase, model: task.model, schema: IMPLEMENT_RESULT, ...effort(task.effort), ...agentType('implementer'),
   })
 
 // The verifier runs on the same tier as the task: judging a hard task takes the same judgment as doing it.
 const verify = (task, attempt) =>
   reliable(briefPrompt('verify-task', paramsFor(task)), {
-    label: `verify:${task.id}${attempt > 1 ? ' (retry)' : ''}`, phase: 'Verify', model: task.model, schema: VERDICT, ...agentType('verifier'),
+    label: `verify:${task.id}${attempt > 1 ? ' (retry)' : ''}`, phase: 'Verify', model: task.model, schema: VERDICT, ...effort(task.effort), ...agentType('verifier'),
   })
 
 const results = await pipeline(

@@ -10,7 +10,7 @@ In `audit` mode skip steps 2, 13 and 14: nothing in the project is modified, so 
    - Find the app directory: the one whose `package.json` holds the frontend. In a monorepo with several candidates, ask the user which one. Run everything from there.
    - Outside `audit` mode, the directory must be inside a git repository with a clean working tree. If there are uncommitted changes, stop and ask the user to commit or stash them. If it is not a repository, ask before running `git init` and making a first commit. `audit` mode changes no project file, so it runs on any working tree.
 2. **Create the branch** `overhaul/<yyyy-mm-dd>`; add `-2`, `-3` if it exists.
-3. **Create the state folder.** Add `.overhaul/` to `.gitignore`, copy the kit with the command in `SKILL.md`, and write `state.json` with `mode`, `imagination` (in `redesign` mode; `null` otherwise), `language`, `startedAt`, `branch` and `phase: "setup"`.
+3. **Create the state folder.** Add `.overhaul/` to `.gitignore`, copy the kit with the command in `SKILL.md`, and write `state.json` with `mode`, `imagination` (in `redesign` mode; `null` otherwise), `language`, `startedAt`, `branch`, `phase: "setup"`, and `models` and `effort` as the "Roles and models" table of `SKILL.md` gives them.
 4. **Start the app.** Read `package.json` scripts and the framework config to find the dev command and its URL. Start it in the background and wait until the URL answers. Record `dev`, `baseUrl`, `build`, `typecheck`, `lint` and `test` in `state.json`; a command the project does not have is `null`.
    - If it does not start (missing environment variables, a database, a backend), stop and tell the user exactly what failed and what you need. Do not mock a backend on your own initiative.
 5. **Ask what data the app writes to.** Auditors and verifiers submit forms and confirm dialogs to test behavior. If the running app uses mock data or a local development database that can be changed freely, record `"mutations": "allowed"` under `app` in `state.json`. In any other case, or when the user is unsure, record `"forbidden"`: agents then stop before every write and judge those behaviors from the source.
@@ -46,7 +46,7 @@ In `audit` mode skip steps 2, 13 and 14: nothing in the project is modified, so 
 ## Counting the audit
 
 - One route auditor per template, hard tier.
-- One family auditor per family in `inventory.families`, simple tier. On a large UI layer, one per rule section instead.
+- One family auditor per family in `inventory.families`, simple tier, at the effort in `state.effort.auditFamily`. On a large UI layer, one per rule section instead.
 - One code auditor, hard tier; on a large UI layer, one per area.
 - One verifier per auditor, simple tier.
 

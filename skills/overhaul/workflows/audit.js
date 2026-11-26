@@ -22,6 +22,9 @@ const roundDir = `.overhaul/audit/round-${A.round}`
 // costs little and saves a second run of the whole workflow.
 const reliable = async (prompt, opts) =>
   (await agent(prompt, opts)) || (await agent(prompt, { ...opts, label: `${opts.label} (retry)` }))
+// Reasoning effort is set only where the args name one. An agent without it is launched with no level,
+// which leaves it at the session's level on the session's model and at its model's default on another.
+const effort = (level) => (level ? { effort: level } : {})
 const agentType = (role) => (A.agentTypes && A.agentTypes[role] ? { agentType: A.agentTypes[role] } : {})
 // Said in the prompt, not only in the agent definitions, so agents of any type get it.
 const GROUP =
@@ -58,7 +61,7 @@ const results = await pipeline(
   (auditor) =>
     reliable(
       briefPrompt(auditor.brief, { ...auditor.params, ...shared, auditor: auditor.id, output: `${roundDir}/${auditor.id}.raw.json` }),
-      { label: `audit:${auditor.id}`, phase: 'Audit', model: auditor.model, schema: AUDIT_RESULT, ...agentType('auditor') },
+      { label: `audit:${auditor.id}`, phase: 'Audit', model: auditor.model, schema: AUDIT_RESULT, ...effort(auditor.effort), ...agentType('auditor') },
     ),
   async (audit, auditor) => {
     if (!audit) return { id: auditor.id, status: 'audit-failed' }
@@ -74,7 +77,7 @@ const results = await pipeline(
         design: A.design || null,
         mutations: A.mutations || 'forbidden',
       }),
-      { label: `verify:${auditor.id}`, phase: 'Verify', model: A.verifyModel, schema: VERIFY_RESULT, ...agentType('verifier') },
+      { label: `verify:${auditor.id}`, phase: 'Verify', model: A.verifyModel, schema: VERIFY_RESULT, ...effort(A.verifyEffort), ...agentType('verifier') },
     )
     if (!verdict) return { id: auditor.id, status: 'verify-failed', raw: audit.findings }
     return { id: auditor.id, status: 'verified', raw: audit.findings, kept: verdict.kept, dropped: verdict.dropped, notes: audit.notes || '' }

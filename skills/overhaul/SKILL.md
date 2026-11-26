@@ -73,13 +73,13 @@ Read the phase file when you reach the phase, not before. Each one ends with the
 
 ## Roles and models
 
-| Role | Who | Model |
-|---|---|---|
-| Integrator | You, the main session | The session model. If it is not the strongest model available to the user, say so once at the start and continue. |
-| Hard tier | Route auditors, code auditor, direction designers and critics, shared components, layout restructuring, anything touching state, data or logic | `opus` |
-| Simple tier | Rule-family auditors, finding verifiers, token replacement and restyling of one route or leaf component | `sonnet` |
+| Role | Who | Model | Reasoning effort |
+|---|---|---|---|
+| Integrator | You, the main session | The session model. If it is not the strongest model available to the user, say so once at the start and continue. | The session's |
+| Hard tier | Route auditors, code auditor, direction designers and critics, shared components, layout restructuring, anything touching state, data or logic | `opus` | Not set |
+| Simple tier | Rule-family auditors, finding verifiers, token replacement and restyling of one route or leaf component | `sonnet` | `medium` for rule-family auditors, `low` for finding verifiers, not set for tasks |
 
-The tier-to-model mapping is stored in `state.json` under `models`; change it there if the user asks for different models.
+The tier-to-model mapping is stored in `state.json` under `models`, and the effort levels under `effort`; change them there if the user asks. Reasoning was between 40 % and 74 % of what agents wrote in a measured run, so the two roles that check a claim against a line or a screenshot run lower. Say so in the first estimate, and raise them if verified findings turn out wrong when you review them.
 
 Whoever implements a task never approves it. A different agent verifies it against screenshots, and you verify the whole.
 

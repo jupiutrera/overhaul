@@ -35,7 +35,7 @@ async function run(name, args, respond) {
   const calls = [];
   const logs = [];
   const agent = async (prompt, opts) => {
-    calls.push({ label: opts.label, model: opts.model, agentType: opts.agentType, prompt });
+    calls.push({ label: opts.label, model: opts.model, agentType: opts.agentType, effort: opts.effort, hasEffort: 'effort' in opts, prompt });
     return respond(opts.label, prompt, calls);
   };
   const out = await body(agent, pipeline, null, (message) => logs.push(message), () => {}, args, { total: null }, null);
@@ -69,6 +69,19 @@ test('audit: verifies auditors with findings and skips clean ones', async () => 
   assert.match(first.prompt, /"output": "\.overhaul\/audit\/round-0\/route-a\.raw\.json"/);
   assert.match(first.prompt, /"mutations": "allowed"/);
   assert.match(first.prompt, /"language": "es"/);
+});
+
+test('audit: an effort level reaches the agents it was set for and no others', async () => {
+  const args = { ...auditArgs([auditor('route-a', 'audit-route', 'opus'), { ...auditor('family-b', 'audit-family', 'sonnet'), effort: 'medium' }]), verifyEffort: 'low' };
+  const r = await run('audit.js', args, (label) => (label.startsWith('audit:') ? { file: 'f', findings: 1 } : { file: 'v', kept: 1, dropped: 0 }));
+  const call = (label) => r.calls.find((c) => c.label === label);
+  assert.equal(call('audit:family-b').effort, 'medium');
+  assert.equal(call('verify:family-b').effort, 'low');
+  assert.equal(call('verify:route-a').effort, 'low');
+  assert.equal(call('audit:route-a').hasEffort, false, 'an auditor with no level set is launched without one');
+
+  const plain = await run('audit.js', auditArgs([auditor('route-a', 'audit-route', 'opus')]), (label) => (label.startsWith('audit:') ? { file: 'f', findings: 1 } : { file: 'v', kept: 1, dropped: 0 }));
+  assert.ok(plain.calls.every((c) => !c.hasEffort), 'without levels in the args nobody gets one');
 });
 
 test('audit: retries a dead agent once, then reports it as failed', async () => {

@@ -1,4 +1,5 @@
-// Tests for the kit scripts that need no browser: merge-findings, consolidate and build-report.
+// Tests for the kit scripts that need no browser: merge-findings, consolidate, build-report and platform.
+// The platform tests replace the guidance package with a local stand-in, so they use no network.
 //
 //   node --test tests/scripts.test.mjs
 
@@ -145,4 +146,93 @@ test('build-report: writes the findings report without merged findings', () => {
 
   const final = run('build-report.mjs', ['--kind', 'final', '--state', state, '--out', path.join(state, 'report', 'final.html')]);
   assert.equal(final.status, 2, 'the final report needs the after screenshots');
+});
+
+// A stand-in for the guidance package: it answers the four commands platform.mjs sends.
+const STAND_IN = `
+const [command, arg] = process.argv.slice(2);
+const mode = process.env.STAND_IN_MODE;
+if (mode === 'down') { console.error('npm error code ENOTFOUND'); process.exit(1); }
+if (mode === 'hang') setTimeout(() => {}, 60000);
+else if (command === '--version') console.log('9.9.9');
+else if (command === 'search') console.log(JSON.stringify([{ id: 'dialog', description: arg + ' / telemetry off: ' + process.env.DISABLE_TELEMETRY }]));
+else if (command === 'retrieve') {
+  if (arg === 'gone') { console.error('Retrieve failed for gone: Error: No guide found for use case: gone'); process.exit(1); }
+  console.log('# Guide ' + arg);
+} else if (command === 'legacy-scan') {
+  console.log(JSON.stringify({ targetDir: '.', totalFindings: 1, guides: [{ guideId: 'dark-mode', count: 1, rules: [] }], note: 'one rule' }));
+}
+`;
+
+function newPlatform() {
+  const state = newState();
+  const standIn = path.join(path.dirname(state), 'stand-in.mjs');
+  fs.writeFileSync(standIn, STAND_IN);
+  const call = (args, env = {}) => {
+    const result = spawnSync(process.execPath, [path.join(scripts, 'platform.mjs'), ...args, '--state', state], {
+      encoding: 'utf8',
+      env: { ...process.env, OVERHAUL_PLATFORM_CMD: `"${process.execPath}" "${standIn}"`, DISABLE_TELEMETRY: '', ...env },
+    });
+    return { ...result, json: result.status === 0 ? JSON.parse(result.stdout) : null };
+  };
+  return { state, call };
+}
+
+test('platform: check and search answer through the package with telemetry off', () => {
+  const { call } = newPlatform();
+  assert.deepEqual(call(['check']).json, { available: true, version: '9.9.9' });
+  const search = call(['search', '--query', 'light dismiss dialog']);
+  assert.equal(search.status, 0, search.stderr);
+  assert.deepEqual(search.json.results, [{ id: 'dialog', description: 'light dismiss dialog / telemetry off: 1' }]);
+});
+
+test('platform: retrieve saves each guide once and names the ids it could not find', () => {
+  const { state, call } = newPlatform();
+  const first = call(['retrieve', '--ids', 'dialog,gone']);
+  assert.equal(first.status, 0, first.stderr);
+  assert.deepEqual(first.json.guides.map((guide) => guide.id), ['dialog']);
+  assert.match(first.json.failed[0].reason, /no guide has this id/);
+  const file = path.join(state, 'guides', 'dialog.md');
+  assert.equal(fs.readFileSync(file, 'utf8').trim(), '# Guide dialog');
+  assert.deepEqual(fs.readdirSync(path.join(state, 'guides')), ['dialog.md'], 'a failed guide leaves no file behind');
+
+  const cached = call(['retrieve', '--ids', 'dialog'], { STAND_IN_MODE: 'down' });
+  assert.equal(cached.json.available, true, 'a saved guide is read without calling the package again');
+  assert.equal(cached.json.guides[0].bytes, fs.statSync(file).size);
+});
+
+test('platform: an unreachable package is reported, not thrown', () => {
+  const { state, call } = newPlatform();
+  const down = call(['check'], { STAND_IN_MODE: 'down' });
+  assert.equal(down.status, 0);
+  assert.equal(down.json.available, false);
+  assert.match(down.json.reason, /ENOTFOUND/);
+
+  const started = Date.now();
+  const hung = call(['search', '--query', 'data table', '--timeout', '1'], { STAND_IN_MODE: 'hang' });
+  assert.equal(hung.status, 0);
+  assert.equal(hung.json.available, false);
+  assert.match(hung.json.reason, /no answer/);
+  assert.ok(Date.now() - started < 20000, 'the timeout stops the call');
+
+  writeJson(path.join(state, 'state.json'), { platform: { guidance: { available: false, reason: 'no network at setup' } } });
+  const recorded = call(['search', '--query', 'data table']);
+  assert.deepEqual(recorded.json, { available: false, reason: 'no network at setup' }, 'a run recorded as unavailable does not call the package');
+  assert.equal(call(['check']).json.available, true, 'check always tries again');
+});
+
+test('platform: scan writes the full result and refuses unsafe arguments', () => {
+  const { state, call } = newPlatform();
+  const scan = call(['scan', '--path', scripts]);
+  assert.equal(scan.status, 0, scan.stderr);
+  assert.equal(scan.json.totalFindings, 1);
+  assert.deepEqual(scan.json.guides, [{ guideId: 'dark-mode', count: 1 }]);
+  const written = JSON.parse(fs.readFileSync(path.join(state, 'audit', 'legacy-scan.json'), 'utf8'));
+  assert.notEqual(written.targetDir, '.', 'the scanned folder is named in the file');
+
+  assert.equal(call(['scan', '--path', path.join(state, 'missing')]).status, 2);
+  const unsafe = call(['search', '--query', 'dialog" & echo hi']);
+  assert.equal(unsafe.status, 2);
+  assert.match(unsafe.stderr, /--query takes/);
+  assert.equal(call(['list']).status, 2);
 });

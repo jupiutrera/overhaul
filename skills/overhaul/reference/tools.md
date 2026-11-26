@@ -12,6 +12,7 @@ Run every script with Node from the directory that holds the app's `package.json
 - [consolidate.mjs](#consolidatemjs): group findings that share one cause
 - [prior.mjs](#priormjs): earlier findings for each auditor of a re-audit
 - [build-report.mjs](#build-reportmjs): HTML reports
+- [platform.mjs](#platformmjs): what the web platform offers today
 - [Recipes for runtime rules](#recipes-for-runtime-rules)
 - [Step vocabulary](#step-vocabulary)
 
@@ -160,6 +161,26 @@ node .overhaul/kit/scripts/build-report.mjs --kind final --state .overhaul --out
 ```
 
 `--labels` replaces the English interface text. `.overhaul/kit/templates/labels.es.json` is ready for Spanish; for another language, translate `labels.en.json` into `.overhaul/report/labels.json`. Keep the report inside `.overhaul/`: it links screenshots and direction samples by relative path.
+
+## platform.mjs
+
+```
+node .overhaul/kit/scripts/platform.mjs check
+node .overhaul/kit/scripts/platform.mjs search --query "light dismiss dialog"
+node .overhaul/kit/scripts/platform.mjs retrieve --ids light-dismiss-a-dialog,html
+node .overhaul/kit/scripts/platform.mjs scan --path src
+```
+
+Looks up current web platform practice in the `modern-web-guidance` package, published by the Chrome team with the Edge, Firefox and MDN teams. This script needs no browser and no dev server. When and how to use what it returns is in `.overhaul/kit/reference/code/modern-web.md`.
+
+Every command prints one JSON object and exits 0. `"available": false` with a `reason` means the package could not be reached (Node below 22, no network, no answer within `--timeout` seconds, default 120): carry on without it.
+
+- `check` reports the package version. Setup records the answer in `state.json` under `platform.guidance`; the other commands use that version, and answer `"available": false` at once when setup recorded it so.
+- `search` returns `results`, each with an `id` and a `description`. The query is two to five English words; letters, digits, spaces, commas, dots and hyphens only.
+- `retrieve` saves each guide to `.overhaul/guides/<id>.md` and returns `guides` (`id`, `file`, `bytes`) and `failed` (`id`, `reason`). Read the file with the file-reading tool; some guides are over 30 KB. A guide already saved is not fetched again.
+- `scan` looks for outdated patterns in a folder. It writes the full result to `.overhaul/audit/legacy-scan.json` (change it with `--out` when scanning a second folder) and returns the totals. In that file each rule carries its findings (`file` relative to the scanned folder, `line`, `message`) and a `verifierRubric` with `keepWhen` and `dropWhen`.
+
+The package runs through `npx` with its telemetry switched off.
 
 ## Recipes for runtime rules
 

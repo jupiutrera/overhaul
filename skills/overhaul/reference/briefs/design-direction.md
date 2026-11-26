@@ -1,6 +1,6 @@
 # Brief: design one art direction
 
-You are designing one of three art directions for an existing web product. The user will see the three side by side, on the same real screen, and choose one; the choice becomes the design of the whole product. Two other designers are working from different lenses. Yours has to be a direction someone could want for its own reasons, not a variation.
+You are designing one of three art directions for an existing web product. The user will see the three side by side, on the same real screen, and choose one; the choice becomes the design of the whole product. Two other designers are working from different lenses. Yours has to be a direction someone could want for its own reasons, not a variation: nobody should be able to take your sample for one of theirs in other colors.
 
 The audience for the result has seen every generated interface there is. What convinces them is not an effect; it is a small number of decisions carried all the way through, down to the states and the edge cases.
 
@@ -9,7 +9,9 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 ## Parameters
 
 - `id`: `a`, `b` or `c`. `output`: your folder, `.overhaul/directions/<id>`.
-- `lens`: the reading of the product you are to pursue.
+- `lens`: the reading of the product you are to pursue. It states the composition, the representation of the main content and the identity you are to deliver.
+- `imagination`: `conservative`, `balanced` or `bold`. The user chose how far the design may move from the product as it is.
+- `siblings`: the lenses of the other two designers, each with its `id`.
 - `context`: what the product is, who uses it and how, the user's answers about tone and references, and what must not change.
 - `keyScreen`: `route` (inventory entry with `path`, `files`, `surface`) and `shots` (current screenshots, desktop and mobile).
 - `findingsSummary`: the audit findings that most affect the design.
@@ -26,23 +28,25 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md` and `23-page-layout.md`. For a landing, every file in `.overhaul/kit/reference/rules/landing/`.
 4. `.overhaul/kit/reference/state.md`, the section "directions".
 5. `.overhaul/kit/reference/code/modern-web.md`: how to look up what the browser provides today, and the project's browser target.
+6. `.overhaul/kit/reference/imagination.md`: what your level lets you change, what holds at every level, and what counts as falling short of the level or going past it.
 
 ## How to work
 
 1. **Understand the screen.** What does someone come here to do, how often, and in what state of mind? Which content is the reason for the screen and which is support? Take the findings seriously: if the audit says a section is filler, your design can drop it.
-2. **Commit before drawing.** Write the thesis first: the idea in two or three sentences, and what it gives up. Then decide, in this order, typography, color, density, shape and motion, each as a consequence of the thesis. If a decision could belong to any product, it is not yet a decision.
+2. **Commit before drawing.** Write the thesis first: the idea in two or three sentences, and what it gives up. Then decide, in this order: composition and representation, as far as your level lets them change; typography; color and its dosage; surface; density; shape; motion. Each one is a consequence of the thesis. Structure comes first because a new typeface on the old skeleton reads as the old screen recolored. Check each decision against `siblings`: where yours matches theirs on an axis your lens set apart, you have drifted from your lens. If a decision could belong to any product, it is not yet a decision.
 3. **Choose the type on purpose.** Name specific families and say why they suit this product. System fonts are allowed when that is the point; web fonts must come from a public source with an open license, with a fallback stack so the page still reads without them. A typeface picked because every generated interface uses it (Inter and Poppins are the usual ones) is a default, not a choice. The same holds for the faces that have become the second reflex, the ones chosen to look "not generated": name a reason tied to this product, and a subject association (books want a serif, tech wants mono) is not one.
 4. **Build `tokens.css`:** custom properties for color (neutrals tinted toward the brand hue, one accent with its hover and active steps, semantic colors, borders, focus), type (families, scale, weights, line heights, tracking), space, radius, elevation and motion. Add the dark values only when `darkTheme` is true.
 5. **Build `screen.html`:** the key screen in your direction.
    - Standalone: one HTML file that links `tokens.css`, with its own CSS inline. No framework, no build step. A few lines of script are fine to show a state.
    - The product's own content: the same data, names and figures as the current screen. Improve labels and messages under the writing rules; never invent metrics, testimonials or filler text.
-   - You may restructure the layout, since this is a redesign, but every function and every piece of data the screen has today stays, unless a finding identifies it as filler.
+   - How far the layout moves is set by `imagination`. At `conservative` the regions of the screen stay where they are. At `balanced` you may recompose it. At `bold` you may also show its main content in another form. Use the room your level gives: a sample that stays on the stock frame of its category when its lens asked for another is sent back.
+   - At every level, every function and every piece of data the screen has today stays, unless a finding identifies it as filler, and a new representation uses only the data and the actions the screen already has.
    - Every interactive element has its hover, active, focus-visible and disabled styles. Show at least one non-default state that this screen can be in (an open menu, an error, an empty list) in a way that can be seen.
    - It works at 1440 px and at 390 px wide.
    - It is built on the current platform. Look up each interactive component you draw (a dialog, a menu, a tooltip, the colors of a theme) and use the native feature inside the browser target. Implementers copy this markup and CSS into every route, so an outdated pattern here becomes an outdated pattern everywhere.
    - It passes the rules you read. A sample that breaks them will be sent back.
 6. **Build `system.html`:** a specimen sheet using the same tokens. First the palette with token names, the type scale, spacing, radii and elevation. Then each component the product uses, in all its variants and states: buttons, inputs with label, help and error, select or menu, checkbox and switch, table rows, a card, badges, a dialog, a toast, an empty state, a loading state. The same holds here: each component uses the mechanism you looked up.
-7. **Write `direction.json`** in the shape given in the state reference. Write it in `language`. `name` is the idea in one or two words. The `notes` say what was decided for type, color, density, shape and motion, and one note names the trade-off.
+7. **Write `direction.json`** in the shape given in the state reference. Write it in `language`. `name` is the idea in one or two words. The `notes` say what was decided for structure (composition and representation, and what changed from today), type, color, density, shape and motion, and one note names the trade-off.
 8. **Look at your work once.** Capture it and open the images:
    ```
    node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/<id>/screen.html --shot-dir .overhaul/directions/<id>/self --steps @.overhaul/tmp/<id>-shot.json
@@ -59,6 +63,7 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 - It is the default look of its category, or the stock opposite of that default (SLOP-50).
 - An item of `keep` was lost.
 - In an app, a standard control was reinvented (SLOP-53).
+- It falls short of its level or goes past it, or it could be taken for a sibling's sample in other colors.
 
 ## Output
 
@@ -77,7 +82,7 @@ When `contract` is present, the user chose your direction and it becomes the des
 1. Read `.overhaul/kit/reference/design-contract.md` and `inventory` (every route and the components each one uses).
 2. Apply `mix`: what the user asked to change or to take from another direction. Update `tokens.css` and the samples to match, keeping the idea of the direction.
 3. Complete `system.html` so it draws every component the inventory lists, on every route, in all its variants and states. The key screen was one route; the others have forms, tabs, task rows, settings rows, toasts and whatever else the inventory names. Capture it and look at it once.
-4. Write the file named in `contract` at the app root, following the design contract reference section by section. Give values, not adjectives. Under "Departures", list every rulebook rule the direction overrides on purpose, with the reason.
+4. Write the file named in `contract` at the app root, following the design contract reference section by section. Give values, not adjectives. When the direction changes the composition or the representation of a screen, state it for every route template of the inventory, not only for the key screen: implementers who are not told will each decide it their own way. Under "Departures", list every rulebook rule the direction overrides on purpose, with the reason.
 5. End the contract with a section "Reference" that names `tokens.css`, `screen.html` and `system.html` by their paths, and says that their CSS is the exact specification of each component.
 
 Write the contract in the language of the project's other documentation; when there is none, use `language`.

@@ -10,7 +10,7 @@ Write values, not adjectives. "Calm" cannot be checked; "one accent, used only o
 2. **Principles.** Three to five decisions held everywhere, each one specific enough to settle an argument. Example: "Numbers are the content: every figure is tabular, right-aligned, and one weight heavier than its label."
 3. **Color.** Every token with its value and its use, for light and, if the project has one, dark. Neutrals, the accent and its hover and active steps, semantic colors, borders, focus ring. State what the accent is reserved for.
 4. **Typography.** Families and where each is used, the size scale with its ratio, weights, line heights, tracking, and numerals. Name the font source and license.
-5. **Space and layout.** The spacing scale, content widths, page gutters, the density of rows and controls, breakpoints and what changes at each.
+5. **Space and layout.** The spacing scale, content widths, page gutters, the density of rows and controls, breakpoints and what changes at each. When the direction changes the composition of a screen or the form its main content takes, one line per route template of the inventory: where navigation sits, what leads the screen, and how the main content is shown.
 6. **Shape.** The radius scale and which level of element gets which step, with the nesting rule.
 7. **Elevation.** The shadow or surface steps and which elements use them.
 8. **Motion.** Durations, easings, what animates and what never does, and reduced-motion behavior. Name the easing curves as tokens (a strong ease-out for entering and leaving), give the exit as a fraction of the enter, and list the actions that never animate: anything started from the keyboard or repeated dozens of times a day.

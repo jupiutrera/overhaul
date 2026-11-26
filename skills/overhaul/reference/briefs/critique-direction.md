@@ -7,7 +7,8 @@ You do not edit the design files. Write only inside `dir`. Do not run git comman
 ## Parameters
 
 - `id`: the direction. `dir`: its folder, `.overhaul/directions/<id>`.
-- `lens`: the reading of the product the designer was given.
+- `lens`: the reading of the product the designer was given, with the composition, representation and identity it asked for.
+- `imagination`: `conservative`, `balanced` or `bold`: how far the user allowed the design to move.
 - `context`: what the product is, who uses it, what the user asked for, what must not change.
 - `language`: the language to write the critique in.
 
@@ -16,6 +17,7 @@ You do not edit the design files. Write only inside `dir`. Do not run git comman
 1. `<dir>/direction.json`.
 2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
 3. In `.overhaul/kit/reference/rules/app/`, the sections for the components the sample draws, plus `21-text.md` and `23-page-layout.md`. For a landing, the files in `.overhaul/kit/reference/rules/landing/`.
+4. `.overhaul/kit/reference/imagination.md`: what the level allows, what holds at every level, and the section "Using the level and staying inside it".
 
 ## How to work
 
@@ -25,11 +27,12 @@ You do not edit the design files. Write only inside `dir`. Do not run git comman
    ```
    with a steps file such as `[{ "shot": "screen-desktop.png", "fullPage": true }]`; use `--viewport mobile` for the mobile ones. Open the images before reading any code, and note your first impression in one sentence.
 2. **Would it be recognized as generated?** If yes, name what gives it away: the typeface, the accent, the radius on everything, the card grid, the copy. This is the most important question; answer it specifically. Ask it twice: could someone guess this look from the product category alone, and could they guess it from the category plus "avoid the generated look"? The second answer is where three designers working apart tend to meet (SLOP-50).
-3. **Does it follow its lens,** and does it keep what the user said must not change?
-4. **Apply the rules** you read, one by one, to what is on the screen: anti-slop, text, layout, and the component rules. Measure where a rule has a number: use a `measure` step for sizes, paddings and touch targets, and compute contrast for text and its background.
-5. **Read every string** against the writing rules. Check that the content is the product's own and that nothing is invented.
-6. **Check the depth.** Hover, active, focus-visible and disabled styles exist. A long name, a large figure and an empty list do not break the layout. At 390 px nothing overflows and the main action is reachable.
-7. **Check the tokens.** Values in `screen.html` and `system.html` come from `tokens.css`; a literal color or size in the page is a defect. The system sheet covers every component the direction will need.
+3. **Does it follow its lens,** and does it keep what the user said must not change? Compare the built screen with the lens axis by axis: composition, representation, type, color and its dosage, surface, density, shape, motion.
+4. **Does it use its level and stay inside it?** Compare the sample with the current screenshots of the product (`.overhaul/shots/baseline/`). A sample below its level or above it, as the imagination reference defines both, is a high-severity issue with `rule` `null`; in `fix`, say what the composition or the representation should become. At `bold`, write in one sentence what a viewer would still describe an hour later. If that sentence names an effect, or you cannot write it, that is the issue.
+5. **Apply the rules** you read, one by one, to what is on the screen: anti-slop, text, layout, and the component rules. At `balanced` and `bold`, a rule that fixes a convention of form may be departed from on purpose; report it only when the departure is not held across the sample or `direction.json` gives no reason for it. Measure where a rule has a number: use a `measure` step for sizes, paddings and touch targets, and compute contrast for text and its background.
+6. **Read every string** against the writing rules. Check that the content is the product's own and that nothing is invented.
+7. **Check the depth.** Hover, active, focus-visible and disabled styles exist. A long name, a large figure and an empty list do not break the layout. At 390 px nothing overflows and the main action is reachable.
+8. **Check the tokens.** Values in `screen.html` and `system.html` come from `tokens.css`; a literal color or size in the page is a defect. The system sheet covers every component the direction will need.
 
 ## Output
 

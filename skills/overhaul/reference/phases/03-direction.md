@@ -15,14 +15,15 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
 
    Save the answers in `state.json` under `interview`.
 
-2. **Write three lenses.** A lens is one paragraph that tells a designer which reading of the product to pursue. The three must differ in at least three of: type personality, color temperature and accent, density, shape language, motion. Three colorways of one layout are one direction, not three. Color is one of those axes, and it differs by dosage as well as by hue: restrained, committed across a third or more of the surface, or a full palette.
-   - Lens A stays closest to what the user described.
-   - Lens B takes the same intent further than the user would have asked.
-   - Lens C reads the product differently, starting from what its content or its users are like.
+2. **Write three lenses.** A lens is one paragraph that tells a designer which reading of the product to pursue. Read `.overhaul/kit/reference/imagination.md` first: the level in `state.json` (`imagination`) decides what a lens may change, how the three spread from A to C, and how far apart they must be.
+
+   Each lens states, in this order: the reading of the product, the composition of the screen, how its main content is represented, type personality, color (temperature, accent and dosage), surface, density, shape, motion, and light or dark. At `conservative` the composition and the representation are the product's own, and the lens says so.
 
    Before writing them, write one line naming the look this category of product gets by default and one naming its stock opposite, the look a designer reaches for when told only to avoid the first (today, for many products, a warm off-white page with a serif display and a rust accent). No lens may be either. Decide light or dark for each lens from one sentence about where and when the product is used, not from taste.
 
-   On an app, "further" in lens B means further in identity: type, color, density and detail. It does not mean inventing controls or adding page-load choreography; someone fluent in this kind of product must trust every control at a glance.
+   Then compare them. Write a table with one row per axis and one column per lens, save it as `.overhaul/directions/axes.md`, and check it against the minimum difference the level asks for. Three colorways of one layout are one direction, not three: when a row the level lets you change reads the same in every column, rewrite a lens before any designer starts.
+
+   On an app, no level invents controls or adds page-load choreography; someone fluent in this kind of product must trust every control at a glance. What a higher level changes is how the screen is arranged and how its content is shown.
 
    Name each lens after its idea, not after adjectives. All three keep what the user said must not change, and none may be the stock look of the project's UI library.
 
@@ -38,20 +39,22 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
      "keep": "<what the route auditors said works today and must survive, one line each>",
      "darkTheme": <inventory.darkTheme>,
      "language": "<state.language>",
+     "imagination": "<state.imagination>",
      "directions": [{ "id": "a", "lens": "…" }, { "id": "b", "lens": "…" }, { "id": "c", "lens": "…" }],
      "models": { "design": "opus", "critique": "opus" },
      "agentTypes": <state.agentTypes>
    }
    ```
 
-   Each designer writes `direction.json`, `tokens.css`, `screen.html` and `system.html` in `.overhaul/directions/<id>/`. A critic then checks the sample against the rulebook and its lens, and the designer revises once if the critic found problems.
+   Each designer writes `direction.json`, `tokens.css`, `screen.html` and `system.html` in `.overhaul/directions/<id>/`. Each designer also receives the other two lenses, so it knows what its sample must not be taken for. A critic then checks the sample against the rulebook, its lens and its level, and the designer revises once if the critic found problems.
 
 4. **Capture and judge the samples yourself.**
    ```
    node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/a/screen.html --shot-dir .overhaul/directions/a --steps @.overhaul/tmp/shot.json
    ```
-   with `.overhaul/tmp/shot.json` containing `[{ "shot": "screen.png", "fullPage": true }]`; repeat for `b` and `c`. Look at the three images side by side. Send a sample back to its designer, with a sharper lens, if:
-   - two samples could be mistaken for each other;
+   with `.overhaul/tmp/shot.json` containing `[{ "shot": "screen.png", "fullPage": true }]`; repeat for `b` and `c`. Look at the three images side by side, with `axes.md` open. Send a sample back to its designer, with a sharper lens, if:
+   - two samples could be mistaken for each other. At `balanced` and `bold`, apply the swap test of the imagination reference: a sample that would pass for another once it wore that one's tokens is a colorway, not a direction;
+   - one is below its level or above it, as that reference defines both;
    - one breaks the anti-slop rules or would be recognized as a template;
    - one uses invented content instead of the product's own;
    - one ignores something the user said must not change.
@@ -62,7 +65,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    ```
    Use `.overhaul/kit/templates/labels.es.json` for Spanish; for another language translate `labels.en.json` into `.overhaul/report/labels.json`; omit `--labels` for English. Open the file in the user's browser and give them its path. The report shows the directions as a carousel, one per slide with its live sample at full width; a link ending in `#directions?direction=b` opens on that slide.
 
-6. **Gate 1.** Ask the user to choose a direction, or to name what to combine ("B with the type of A"). Also ask whether any finding is intentional and should stay; mark those `wontfix`. If they ask for changes, have the chosen sample revised once and show it again. Record the choice in `state.json` under `direction`.
+6. **Gate 1.** Ask the user to choose a direction, or to name what to combine ("B with the type of A"). Also ask whether any finding is intentional and should stay; mark those `wontfix`. If they ask for changes, or for the chosen sample to go further or to pull back, have it revised once and show it again; a request that moves it to another level is recorded as the new `imagination`. Record the choice in `state.json` under `direction`.
 
 7. **Have the contract written.** The designer of the chosen direction knows its decisions best, so launch it once more (hard tier, with the Agent tool) on the `design-direction` brief, with its original parameters plus:
    - `"contract": "DESIGN.md"`
@@ -90,10 +93,10 @@ Work in the directory "<state.app.dir>": every path in the brief and in the para
 Read .overhaul/kit/reference/briefs/design-direction.md and carry it out exactly.
 
 Parameters:
-<JSON: "id", "lens", "context", "keyScreen", "findingsSummary", "keep", "darkTheme", "language", "output": ".overhaul/directions/<id>">
+<JSON: "id", "lens", "imagination", "siblings" (the other two directions, each as { "id", "lens" }), "context", "keyScreen", "findingsSummary", "keep", "darkTheme", "language", "output": ".overhaul/directions/<id>">
 ```
 
-Then three critics in one message with brief `critique-direction` and parameters `id`, `lens`, `context`, `language`, `dir` (`.overhaul/directions/<id>`). For each critique that did not pass, launch the designer again with the same parameters plus `"revise": ".overhaul/directions/<id>/critique.json"`.
+Then three critics in one message with brief `critique-direction` and parameters `id`, `lens`, `imagination`, `context`, `language`, `dir` (`.overhaul/directions/<id>`). For each critique that did not pass, launch the designer again with the same parameters plus `"revise": ".overhaul/directions/<id>/critique.json"`.
 
 ## Done when
 

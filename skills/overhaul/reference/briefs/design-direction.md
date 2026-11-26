@@ -26,9 +26,8 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
 1. The screenshots in `keyScreen.shots`, then the source in `keyScreen.route.files`. You need every piece of content and every function the screen has.
 2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
 3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md`, `23-page-layout.md` and `26-first-screen-scroll.md`. For a landing, every file in `.overhaul/kit/reference/rules/landing/`.
-4. `.overhaul/kit/reference/state.md`, the section "directions".
-5. `.overhaul/kit/reference/code/modern-web.md`: how to look up what the browser provides today, and the project's browser target.
-6. `.overhaul/kit/reference/imagination.md`: what your level lets you change, what holds at every level, and what counts as falling short of the level or going past it.
+4. `.overhaul/kit/reference/code/modern-web.md`: how to look up what the browser provides today, and the project's browser target.
+5. `.overhaul/kit/reference/imagination.md`: what your level lets you change, what holds at every level, and what counts as falling short of the level or going past it.
 
 ## How to work
 
@@ -46,7 +45,25 @@ Write only inside `output`. Do not modify the project. Do not run git commands: 
    - It is built on the current platform. Look up each interactive component you draw (a dialog, a menu, a tooltip, the colors of a theme) and use the native feature inside the browser target. Implementers copy this markup and CSS into every route, so an outdated pattern here becomes an outdated pattern everywhere.
    - It passes the rules you read. A sample that breaks them will be sent back.
 6. **Build `system.html`:** a specimen sheet using the same tokens. First the palette with token names, the type scale, spacing, radii and elevation. Then each component the product uses, in all its variants and states: buttons, inputs with label, help and error, select or menu, checkbox and switch, table rows, a card, badges, a dialog, a toast, an empty state, a loading state. The same holds here: each component uses the mechanism you looked up.
-7. **Write `direction.json`** in the shape given in the state reference. Write it in `language`. `name` is the idea in one or two words. The `notes` say what was decided for structure (composition and representation, and what changed from today), type, color, density, shape and motion, and one note names the trade-off.
+7. **Write `direction.json`** in `language`, in this shape:
+   ```json
+   {
+     "id": "a",
+     "name": "Ledger",
+     "thesis": "Two or three sentences: the idea, what it makes the product feel like, and why it fits this product and audience.",
+     "notes": [
+       { "label": "Structure", "text": "Where navigation sits, what leads the screen and how its main content is shown; what changed from today." },
+       { "label": "Type", "text": "…" },
+       { "label": "Color", "text": "…" },
+       { "label": "Density", "text": "…" },
+       { "label": "Shape", "text": "…" },
+       { "label": "Motion", "text": "…" },
+       { "label": "Trade-off", "text": "What this direction gives up." }
+     ],
+     "fonts": [{ "family": "…", "source": "…", "license": "…" }]
+   }
+   ```
+   `name` is the idea in one or two words. The `notes` say what was decided for structure (composition and representation, and what changed from today), type, color, density, shape and motion, and one note names the trade-off.
 8. **Look at your work once.** Capture it and open the images:
    ```
    node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/<id>/screen.html --shot-dir .overhaul/directions/<id>/self --steps @.overhaul/tmp/<id>-shot.json

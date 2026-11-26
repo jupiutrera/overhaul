@@ -114,7 +114,9 @@ Show an estimate as a small table with stage, number of agents and model, plus o
 
 - Phases: the six files in the table above.
 - [reference/state.md](reference/state.md): the files in `.overhaul/` and their shapes.
-- [reference/tools.md](reference/tools.md): the kit scripts for capture, probe, diff, merge, consolidation, reports, the direction gate on the report page and platform lookups.
+- [reference/tools.md](reference/tools.md): the kit scripts for capture, diff, merge, consolidation, reports, the direction gate on the report page and platform lookups.
+- [reference/probe.md](reference/probe.md): `probe.mjs`, which drives a page and reports what happened, with the step vocabulary the capture manifest shares.
+- [reference/finding.md](reference/finding.md): the shape of a finding as auditors and verifiers write it.
 - [reference/design-contract.md](reference/design-contract.md): what `DESIGN.md` contains.
 - [reference/imagination.md](reference/imagination.md): the three imagination levels, what each may change and how far apart the directions must be.
 - [reference/code/frontend-practices.md](reference/code/frontend-practices.md): frontend practices the code auditor checks.

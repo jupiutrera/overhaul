@@ -17,7 +17,7 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 ## Read first
 
 1. `practices`: the list of practices with their ids.
-2. `.overhaul/kit/reference/state.md`, the section "findings.json and auditor output".
+2. `.overhaul/kit/reference/finding.md`: the shape of what you write.
 3. `package.json`, to know the exact versions in use.
 4. `.overhaul/kit/reference/code/modern-web.md`, and `platform` in `.overhaul/state.json`: the project's browser target and whether the platform guides can be reached.
 

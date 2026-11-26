@@ -21,7 +21,8 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 
 1. `.overhaul/kit/reference/rules/README.md`: rule format, check types, severity, evidence, and the note on judgment.
 2. Every file in `family.sections`.
-3. `.overhaul/kit/reference/tools.md`: `probe.mjs` and the step vocabulary.
+3. `.overhaul/kit/reference/probe.md`: `probe.mjs`, its step vocabulary and the recipes for runtime rules.
+4. `.overhaul/kit/reference/finding.md`: the shape of what you write.
 
 ## How to work
 
@@ -48,7 +49,7 @@ Keep scratch files in `.overhaul/tmp/<auditor>/`.
 - `title`: the problem in one line. `detail`: what happens and why it matters to the person using it.
 - `evidence`: the screenshot (path relative to `.overhaul/`) or a note with the interaction and what the probe returned.
 - `fix`: the concrete result expected.
-- `severity`, `effort`, `needsBackend` as defined in the rulebook README and in `.overhaul/kit/reference/state.md`.
+- `severity`, `effort`, `needsBackend` as defined in the rulebook README and in `.overhaul/kit/reference/finding.md`.
 
 Write `title`, `detail`, `fix` and `evidence.note` in the language given in `language`, following `.overhaul/kit/reference/rules/writing.md`. Quote interface text exactly as it appears in the product.
 
@@ -61,7 +62,7 @@ Interacting with the app can write to whatever it is connected to.
 
 ## Output
 
-Write `output` as JSON in the shape under "findings.json and auditor output" in `.overhaul/kit/reference/state.md`, adding:
+Write `output` as JSON in the shape `.overhaul/kit/reference/finding.md` gives, adding:
 
 ```json
 "coverage": { "checked": 42, "violated": 9, "notApplicable": ["MENU-06"], "couldNotCheck": [{ "id": "TIP-01", "why": "…" }] }

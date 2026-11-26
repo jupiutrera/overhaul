@@ -20,7 +20,8 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 
 1. `.overhaul/kit/reference/rules/README.md`: rule format, severity, evidence.
 2. Every file in `rules`.
-3. `.overhaul/kit/reference/tools.md`, the `probe.mjs` section and the step vocabulary.
+3. `.overhaul/kit/reference/probe.md`: `probe.mjs`, its step vocabulary and the recipes for runtime rules.
+4. `.overhaul/kit/reference/finding.md`: the shape of what you write.
 
 ## How to work
 
@@ -60,7 +61,7 @@ Interacting with the app can write to whatever it is connected to.
 
 ## Output
 
-Write `output` as JSON in the shape under "findings.json and auditor output" in `.overhaul/kit/reference/state.md`, with `auditor` set to your id and `route` set to `route.id` on every finding. `evidence.shot` is a path relative to `.overhaul/`.
+Write `output` as JSON in the shape `.overhaul/kit/reference/finding.md` gives, with `auditor` set to your id and `route` set to `route.id` on every finding. `evidence.shot` is a path relative to `.overhaul/`.
 
 Add a `keep` list of up to three things that work on this screen today and must survive a redesign: an accelerator, a density people rely on, a habitual position, a good empty state, wording users know. Each entry is `{ "what", "evidence" }`. An auditor that reports only defects lets the redesign drop what was good, because nothing ever pointed at it.
 

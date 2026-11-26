@@ -137,66 +137,19 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
 
 ## findings.json and auditor output
 
-An auditor writes `.overhaul/audit/round-<n>/<auditor>.raw.json`; the verifier writes the survivors to `<auditor>.verified.json` in the same shape. `merge-findings.mjs` assigns `id`, `status`, `round` and `source`.
+An auditor writes `.overhaul/audit/round-<n>/<auditor>.raw.json`; the verifier writes the survivors to `<auditor>.verified.json` in the same shape. That shape, with every field an auditor fills, is in [finding.md](finding.md), which the audit briefs read.
 
-```json
-{
-  "auditor": "route-projects",
-  "findings": [
-    {
-      "rule": "TABLE-07",
-      "family": "data-display",
-      "kind": "visual",
-      "severity": "high",
-      "route": "projects",
-      "file": "src/pages/Projects.css",
-      "line": 88,
-      "selector": ".row-actions",
-      "title": "Row actions appear only on hover",
-      "detail": "The edit and delete buttons have opacity 0 until the row is hovered, so they do not exist on touch and cannot be discovered by keyboard.",
-      "evidence": { "shot": "shots/baseline/projects/default.desktop.light.png", "note": "No action column is visible in any row." },
-      "fix": "Show the actions in a fixed last column at all times; move delete into the row menu, separated and last.",
-      "effort": "simple",
-      "needsBackend": false
-    }
-  ],
-  "updates": [{ "id": "F-012", "status": "resolved", "note": "Focus now returns to the trigger." }],
-  "dropped": [{ "title": "…", "reason": "The value is intentional and documented in DESIGN.md." }]
-}
-```
+`merge-findings.mjs` turns the verified files into `findings.json`: `{ "findings": [ … ] }`, each entry with the auditor's fields plus the ones the script assigns.
 
-- `rule` is a rulebook id, a frontend practice id (`FE-…`), or `null` for an aesthetic judgment no rule covers.
-- `kind`: `visual` (seen in a screenshot), `behavior` (seen by interacting), `code` (seen in the source and invisible to the user).
-- `evidence.shot` is relative to `.overhaul/`.
-- `effort`: `simple` when the fix is local and mechanical, `hard` when it touches shared components, layout structure, state, data or logic.
-- `needsBackend` is true when the fix cannot be done in the frontend alone.
-- `updates` appears only in re-audit rounds. `dropped` appears only in verified files.
-- Route auditors add `keep`: up to three things that work on the screen and must survive the redesign.
-- Family auditors add `coverage`: how many rules they checked, which did not apply, and which they could not check.
-- Status values: `open`, `resolved`, `deferred` (with `deferredReason`), `wontfix` (the user chose to keep it), `merged` (folded into the finding named in `mergedInto`).
+- `id` (`F-001`…), `round` and `source` (the auditor it came from).
+- `status`: `open`, `resolved`, `deferred` (with `deferredReason`), `wontfix` (the user chose to keep it), `merged` (folded into the finding named in `mergedInto`).
 - A finding that absorbed others carries `alsoRules` (their rule ids) and `mergedIds`.
+
+To read a few findings without loading the whole file, use `pick.mjs findings` (see [tools.md](tools.md)).
 
 ## directions
 
-`.overhaul/directions/<id>/direction.json`:
-
-```json
-{
-  "id": "a",
-  "name": "Ledger",
-  "thesis": "Two or three sentences: the idea, what it makes the product feel like, and why it fits this product and audience.",
-  "notes": [
-    { "label": "Structure", "text": "Where navigation sits, what leads the screen and how its main content is shown; what changed from today." },
-    { "label": "Type", "text": "…" },
-    { "label": "Color", "text": "…" },
-    { "label": "Density", "text": "…" },
-    { "label": "Shape", "text": "…" },
-    { "label": "Motion", "text": "…" },
-    { "label": "Trade-off", "text": "What this direction gives up." }
-  ],
-  "fonts": [{ "family": "…", "source": "…", "license": "…" }]
-}
-```
+Each designer writes `.overhaul/directions/<id>/direction.json`: `id`, `name`, `thesis`, `notes` (one `{ label, text }` per decision: structure, type, color, density, shape, motion, trade-off) and `fonts`. The full shape is in the `design-direction` brief.
 
 `.overhaul/directions/decision.json`, written by `decide.mjs` when the user presses a button on the report page, is one of:
 
@@ -240,17 +193,7 @@ Next to `direction.json`: `tokens.css` (custom properties for color, type, space
 - `owns` lists the only files the task may edit. No file appears in two tasks of the same wave.
 - `status`: `pending`, `done`, `needs-integrator`.
 
-The implementer writes `.overhaul/tasks/<id>.result.json`:
-
-```json
-{ "task": "T-07", "changed": ["src/pages/Projects.css"], "findings": [{ "id": "F-021", "status": "resolved", "note": "" }], "sharedRequests": [{ "file": "src/components/Button.tsx", "change": "Needs a quiet variant without border.", "why": "Row actions" }], "notes": "" }
-```
-
-The verifier writes `.overhaul/tasks/<id>.verdict.json`:
-
-```json
-{ "task": "T-07", "pass": false, "findings": [{ "id": "F-022", "status": "open", "note": "Header is still centered while the column is right-aligned." }], "defects": [{ "severity": "medium", "detail": "Horizontal overflow at 390 px.", "file": "src/pages/Projects.css", "shot": "shots/tasks/T-07/projects/default.mobile.light.png" }] }
-```
+The implementer writes `.overhaul/tasks/<id>.result.json` (`task`, `changed`, `findings`, `sharedRequests`, `notes`) and the verifier writes `.overhaul/tasks/<id>.verdict.json` (`task`, `pass`, `findings`, `defects`). The full shapes are in the `implement-task` and `verify-task` briefs.
 
 ## final.json
 

@@ -45,11 +45,15 @@ Capture your routes and open the images:
 node .overhaul/kit/scripts/capture.mjs --manifest <manifest> --out .overhaul/shots/tasks/<task id>-self --only <route ids, comma-separated>
 ```
 
-Look at desktop and mobile for each state. For behavior you changed, reproduce it with `probe.mjs` (see `.overhaul/kit/reference/tools.md`). Fix what you find, then stop: one pass. The verifier does the rest, and a transient error caused by another agent's half-saved file is not yours to chase.
+Look at desktop and mobile for each state. For behavior you changed, reproduce it with `probe.mjs` (see `.overhaul/kit/reference/probe.md`). Fix what you find, then stop: one pass. The verifier does the rest, and a transient error caused by another agent's half-saved file is not yours to chase.
 
 ## Output
 
-Write `.overhaul/tasks/<task id>.result.json` in the shape under "tasks.json and task results" in `.overhaul/kit/reference/state.md`:
+Write `.overhaul/tasks/<task id>.result.json`:
+
+```json
+{ "task": "T-07", "changed": ["src/pages/Projects.css"], "findings": [{ "id": "F-021", "status": "resolved", "note": "" }], "sharedRequests": [{ "file": "src/components/Button.tsx", "change": "Needs a quiet variant without border.", "why": "Row actions" }], "notes": "" }
+```
 
 - `changed`: the files you edited.
 - `findings`: one entry per id in `task.findings`, with `status` `resolved` or `open`. A finding you could not resolve inside your files is `open`, with a `note` saying what blocks it.

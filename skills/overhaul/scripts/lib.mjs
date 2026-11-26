@@ -267,7 +267,7 @@ export function snapshotInPage() {
 /**
  * Runs a list of steps against a page. Returns { steps, records }.
  * A failing step stops the run unless the step has "optional": true.
- * See reference/tools.md for the step vocabulary.
+ * See reference/probe.md for the step vocabulary.
  */
 export async function runSteps(page, steps = [], { baseUrl = '', shotDir = '.' } = {}) {
   const log = [];

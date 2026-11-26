@@ -7,7 +7,7 @@
 //
 // --url takes a full URL or the path of a local HTML file. A full URL is used instead of a base plus
 // a "/path" argument because Git Bash on Windows rewrites arguments that start with a slash.
-// --steps takes @path/to/steps.json or inline JSON. Step vocabulary: see reference/tools.md.
+// --steps takes @path/to/steps.json or inline JSON. Step vocabulary: see reference/probe.md.
 // Exit codes: 0 every required step ran, 1 a step failed, 2 cannot run at all.
 
 import {

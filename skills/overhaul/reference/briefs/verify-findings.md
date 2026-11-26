@@ -17,7 +17,7 @@ You do not modify the project. Write only inside `.overhaul/`. Do not run git co
 
 1. `.overhaul/kit/reference/rules/README.md`: especially "Evidence" and "Judgment".
 2. `input`.
-3. `.overhaul/kit/reference/tools.md`: `probe.mjs`, for findings about behavior.
+3. `.overhaul/kit/reference/probe.md`: `probe.mjs`, for findings about behavior.
 
 ## How to work
 
@@ -41,7 +41,7 @@ When the input has `updates` (a re-audit), check each one the same way. A prior 
 
 ## Output
 
-Write `output` as JSON in the same shape as the input, with:
+Write `output` as JSON in the same shape as the input (`.overhaul/kit/reference/finding.md` describes it, should you need a field explained), with:
 
 - `findings`: the ones that survived, corrected where needed;
 - `updates`: the checked updates, if the input had any;

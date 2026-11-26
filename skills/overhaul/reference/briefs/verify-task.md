@@ -17,7 +17,7 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
 1. `design`, in full, and the reference samples its last section names: they show what each component must look like.
 2. The findings listed in `task.findings`, from `.overhaul/findings.json`.
 3. `.overhaul/tasks/<task id>.result.json`: what the implementer says it did.
-4. `.overhaul/kit/reference/tools.md`.
+4. `.overhaul/kit/reference/probe.md`: `probe.mjs` and its step vocabulary.
 5. `.overhaul/kit/reference/code/modern-web.md`, the section "The browser target", and `platform.browsers` in `.overhaul/state.json`.
 
 ## How to work
@@ -26,7 +26,7 @@ You do not modify the project. Write only inside `.overhaul/`. The only git comm
    ```
    node .overhaul/kit/scripts/capture.mjs --manifest <manifest> --out .overhaul/shots/tasks/<task id> --only <route ids, comma-separated>
    ```
-   Read `index.json` there. A failed shot, a console error, an uncaught exception or horizontal overflow on mobile that the baseline (`.overhaul/shots/baseline/index.json`) did not have is a defect.
+   Read `index.json` there: each entry carries `key`, `ok`, `error`, `consoleErrors`, `pageErrors`, `failedRequests`, `horizontalOverflow` and `perf` (`cls`, `lcpMs`, `bytes`, `fonts`). A failed shot, a console error, an uncaught exception or horizontal overflow on mobile that the baseline (`.overhaul/shots/baseline/index.json`) did not have is a defect.
    Before judging anything, confirm each screenshot shows what its name claims: a skeleton, a login wall or a half-loaded page is not the screen, and is captured again.
    Then run the width sweep on the same routes (`node .overhaul/kit/scripts/sweep.mjs --manifest <manifest> --out .overhaul/sweep/<task id> --only <route ids>`): an overflow at any width that the baseline did not have is a defect.
 2. **For a `refactor` task, compare with the baseline** and stop there if it differs:
@@ -52,6 +52,12 @@ Describe each defect so it can be fixed without asking you: what is wrong, where
 
 ## Output
 
-Write `.overhaul/tasks/<task id>.verdict.json` in the shape under "tasks.json and task results" in `.overhaul/kit/reference/state.md`.
+Write `.overhaul/tasks/<task id>.verdict.json`:
+
+```json
+{ "task": "T-07", "pass": false, "findings": [{ "id": "F-022", "status": "open", "note": "Header is still centered while the column is right-aligned." }], "defects": [{ "severity": "medium", "detail": "Horizontal overflow at 390 px.", "file": "src/pages/Projects.css", "shot": "shots/tasks/T-07/projects/default.mobile.light.png" }] }
+```
+
+`findings` has one entry per id in `task.findings`. `shot` and `file` are optional on a defect; give whichever shows it.
 
 Return: the task id, `pass`, the number of findings still open, and the number of defects by severity.

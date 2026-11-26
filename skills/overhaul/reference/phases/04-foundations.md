@@ -19,14 +19,26 @@ The two halves are kept apart on purpose. If the refactor and the restyle landed
 
 ## Part B: Design foundations
 
-Work serially here: these files are shared by every route. Steps 6 to 9 can be one task for one hard-tier agent on the `implement-task` brief, owning the shared files and the key screen: the pilot is what proves the foundations, so building them together keeps them honest. Tell it which files the route tasks will own, so that it keeps those compiling with the smallest edits and leaves the rest to them.
+Work serially here: these files are shared by every route. Steps 6 to 9 are three tasks on the `implement-task` brief, each for a new hard-tier agent, one after another:
+
+| Task | Steps | Owns |
+|---|---|---|
+| `F1` | 6, and the shell of step 7 | the token file, global styles, navigation, header, page container |
+| `F2` | the components of step 7, and step 8 | the shared components and the new primitives |
+| `F3` | 9 | the files of the key screen |
+
+Do not give the three to one agent. Every call an agent makes reads its whole conversation again, so one long agent costs far more than the same work in three: in a measured run a single foundations agent made 107 calls and ended at 490,000 tokens of context, against 53 calls and 291,000 for a route task. Between tasks, read the result file, run the checks, commit, and pass forward in `context` what the next one builds on: the old-to-new token names after `F1`, what each shared component and primitive offers after `F2`. On a project with many shared components, split `F2` into groups that share no file and run them through the implementation workflow.
+
+The pilot no longer shapes the components while they are built, so what it finds comes back in the `sharedRequests` of `F3`. Resolve them yourself before the pilot is verified. A component the pilot asks to change in several ways was specified wrong: correct `DESIGN.md` as well, or every route task will meet the same gap.
+
+Tell each task which files the route tasks will own, so that it keeps those compiling with the smallest edits and leaves the rest to them.
 
 In a project with global stylesheets, the foundations style every component of the contract, including those only other routes use: a route task owns its page files and cannot add CSS.
 
 6. **Tokens.** Implement the tokens from `DESIGN.md` in the project's own format: CSS custom properties, the Tailwind theme, or the theme object of its styling library. Replace the old tokens instead of adding a second set, and keep a note of old-to-new names for the implementers.
 7. **Shared components and the shell.** Restyle each shared component to its specification in `DESIGN.md`, including every state: hover, active, focus, disabled, loading, error. Apply the rulebook section for that component while you are in it; a button rebuilt without its focus ring or touch target is rebuilt twice. For a component with behavior of its own (a dialog, a menu, a tooltip, a select), look its mechanism up first, as `.overhaul/kit/reference/code/modern-web.md` describes: every route inherits what is built here. Restyle the app shell: navigation, header, page container.
 8. **Behavior primitives.** For the open behavior findings, build each mechanism once in shared code: undo after a destructive action, list state in the URL, a guard for unsaved changes, focus trapping and return for dialogs, debounced search. Before adding anything, look the mechanism up in the platform guides and use what the browser and the stack already provide: the native `dialog` element, the router's search params, a library the project already depends on. A native feature outside the browser target gets the fallback its guide gives. A new dependency needs the user's agreement. Add a unit test for each primitive when the project has unit tests.
-9. **Pilot.** Convert the key screen completely: its restyle and all of its findings. Then have a separate agent verify it with the `verify-task` brief (task id `pilot`), and fix what it reports.
+9. **Pilot.** Convert the key screen completely: its restyle and all of its findings. Resolve its shared requests, then have a separate agent verify it with the `verify-task` brief (task id `F3`), and fix what it reports.
 10. **Check and capture.** Run every check, then capture all routes to `.overhaul/shots/pilot`. Repair in the capture manifest any state whose steps no longer find their element, keeping the state ids: the final report pairs screenshots by route, state, viewport and theme. The other routes will look half-converted, because the shared components changed under them; that is expected, and it tells you how much work each route needs.
 11. **Commit** tokens, shared components, primitives and the pilot.
 

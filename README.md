@@ -63,7 +63,7 @@ Everything happens on a new branch, `overhaul/<date>`, which the skill never mer
 
 ## Models
 
-The main session integrates, so run it on the strongest model you have. Subagents use `opus` for work that needs judgment (screen audits, art direction, shared components, logic) and `sonnet` for mechanical work (rule checks, verification of findings, restyling one route). The mapping is stored in `.overhaul/state.json` and can be changed there.
+The main session integrates, so run it on the strongest model you have. Subagents use `opus` for work that needs judgment (screen audits, art direction, shared components, logic) and `sonnet` for mechanical work (rule checks, verification of findings, restyling one route). The mapping is stored in `.overhaul/state.json` and can be changed there, together with the reasoning effort of the two roles that run below the session's level: rule-family auditors at `medium` and the verifiers of findings at `low`.
 
 When the Workflow tool is available the fan-outs run as scripts; otherwise the main session launches the same agents with the same instructions.
 
@@ -99,9 +99,9 @@ skills/overhaul/
   reference/rules/     the rulebook
   reference/code/      frontend practices and the platform lookup guide
   workflows/           Workflow scripts for the three fan-outs
-  scripts/             capture, probe, diff, merge-findings, build-report, decide, platform
+  scripts/             capture, probe, sweep, diff, merge-findings, consolidate, prior, pick, build-report, decide, platform
   templates/           HTML report and its labels (English, Spanish)
-fixtures/              two deliberately flawed projects with their planted flaws listed, for testing
+fixtures/              two deliberately flawed projects with their planted flaws listed, a scorer and a usage counter, for testing
 docs/                  the rule sources in Spanish
 ```
 

@@ -44,7 +44,16 @@ cp -r skills/overhaul ~/.claude/skills/overhaul
 /overhaul review          audit and fix, keeping the current visual identity
 /overhaul audit           findings report only; no project file is modified
 /overhaul redesign src/app/settings     limit the scope to one area
+/overhaul bold            full redesign at the highest imagination level
 ```
+
+A redesign starts by asking how far the three directions may move from the product as it is, unless the command already says:
+
+- `conservative`: a new identity on the structure the product has today.
+- `balanced`: the screens may also be recomposed around what their users come to do.
+- `bold`: each direction starts from its own idea of the screen and may show the same content in another form, a table as a board or a timeline.
+
+Every level keeps the product's functions, data and accessibility. The level also sets how far apart the three directions must be, so that they are not one layout in three colorways; `skills/overhaul/reference/imagination.md` has the definitions.
 
 Installed as a plugin, the command is also available as `/overhaul:overhaul`.
 

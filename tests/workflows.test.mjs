@@ -116,6 +116,24 @@ test('directions: revises only the samples that fail their critique', async () =
   assert.match(r.calls.find((c) => c.label === 'revise:b').prompt, /"revise": "\.overhaul\/directions\/b\/critique\.json"/);
 });
 
+test('directions: designers and critics get the imagination level, designers get the other two lenses', async () => {
+  const args = {
+    appDir: '/app', context: 'c', keyScreen: {}, findingsSummary: '', language: 'es', agentTypes: null,
+    directions: [{ id: 'a', lens: 'lens-a' }, { id: 'b', lens: 'lens-b' }, { id: 'c', lens: 'lens-c' }],
+  };
+  const respond = (label) => (label.startsWith('design:') ? { dir: 'd', name: 'N' } : { pass: true });
+  const params = (call) => JSON.parse(call.prompt.slice(call.prompt.indexOf('Parameters:') + 'Parameters:'.length));
+
+  const bold = await run('directions.js', { ...args, imagination: 'bold' }, respond);
+  const design = params(bold.calls.find((c) => c.label === 'design:b'));
+  assert.equal(design.imagination, 'bold');
+  assert.deepEqual(design.siblings, [{ id: 'a', lens: 'lens-a' }, { id: 'c', lens: 'lens-c' }], 'the other two lenses, not its own');
+  assert.equal(params(bold.calls.find((c) => c.label === 'critique:b')).imagination, 'bold');
+
+  const unset = await run('directions.js', args, respond);
+  assert.equal(params(unset.calls.find((c) => c.label === 'design:a')).imagination, 'balanced', 'the middle level when none was chosen');
+});
+
 const task = (id, model, owns) => ({ id, title: id, kind: 'restyle', tier: 'simple', model, routes: ['r'], owns, findings: ['F-001'] });
 const implementArgs = (tasks) => ({ appDir: '/app', baseUrl: 'http://x', design: 'DESIGN.md', context: 'c', manifest: 'm', mutations: 'allowed', agentTypes: null, tasks });
 

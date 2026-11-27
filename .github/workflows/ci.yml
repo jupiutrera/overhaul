@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Workflow and script tests
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      # These tests launch no agents: they run the three Workflow scripts against
+      # stand-ins for the runtime, and the kit scripts that need no browser.
+      - run: node --test tests/workflows.test.mjs tests/scripts.test.mjs
+
+  fixtures:
+    name: Fixtures build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        fixture: [flawed-app, flawed-landing]
+    defaults:
+      run:
+        working-directory: fixtures/${{ matrix.fixture }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: fixtures/${{ matrix.fixture }}/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: The list of planted flaws is valid
+        run: node -e "const f=require('./EXPECTED-FINDINGS.json'); if(!Array.isArray(f)||f.length===0) process.exit(1); console.log(f.length+' planted flaws')"

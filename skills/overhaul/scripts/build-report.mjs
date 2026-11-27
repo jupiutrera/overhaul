@@ -50,6 +50,8 @@ function loadShots(set) {
     .filter((shot) => shot.ok)
     .map((shot) => ({
       key: shot.key, route: shot.route, state: shot.state, viewport: shot.viewport, theme: shot.theme,
+      // What the state shows, in the reader's words, when the capture manifest gives it (states[].title).
+      stateTitle: shot.stateTitle || null,
       src: rel(path.join(dir, shot.file)),
       width: (shot.fullPage === false ? shot.viewportWidth : shot.pageWidth || shot.viewportWidth) || null,
       height: shot.fullPage === false ? shot.viewportHeight || null : shot.pageHeight || null,

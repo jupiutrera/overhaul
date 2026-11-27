@@ -197,12 +197,20 @@ test('final report: compare before and after in both modes and sizes', { skip },
 
 test('final report: ticks on the verification list survive a reload', { skip }, async () => {
   const { page, context } = await open(reports.final);
-  const first = page.getByRole('checkbox', { name: /Create a project\./ });
-  await first.check();
+  // Each item is answered with Works or Fails; what fails goes, with what was seen, into a message for Claude.
+  const answer = (item, name) => page.getByRole('radiogroup', { name: item }).getByRole('radio', { name });
+  await answer('Create a project.', 'Works').check();
   await page.getByText('1 of 2 verified').waitFor({ state: 'visible' });
   await page.reload();
-  assert.equal(await page.getByRole('checkbox', { name: /Create a project\./ }).isChecked(), true);
-  assert.equal(await page.getByRole('checkbox', { name: /Save the settings\./ }).isChecked(), false);
+  assert.equal(await answer('Create a project.', 'Works').isChecked(), true);
+  assert.equal(await answer('Save the settings.', 'Works').isChecked(), false);
+
+  await answer('Save the settings.', 'Fails').check();
+  // Every item has its own note field, shown once the item is answered with Fails.
+  await page.getByRole('listitem').filter({ hasText: 'Save the settings.' }).getByLabel('What you saw (optional)').fill('nothing saved');
+  const message = await page.getByLabel('Message for Claude').inputValue();
+  assert.match(message, /Your verification of Demo: 1 of 2 works and 1 fails\./);
+  assert.match(message, /Fails: Save the settings\. What I saw: nothing saved/);
   await context.close();
 });
 

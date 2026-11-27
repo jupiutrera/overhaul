@@ -175,6 +175,8 @@
     --bar-total: calc(var(--bar) + env(safe-area-inset-top));
     /* A sticky group head: 8 px above, one line of text, 4 px below. What takes focus in the list stops under it. */
     --group-head-h: calc(var(--s-2) + var(--t-m) * var(--lh-text) + var(--s-1));
+    /* «Antes» and «Después» in the checks table: wide enough for «No ejecutado» with its glyph (DESIGN.md 9.30). */
+    --col-check: 9rem;
   }
 
   /* ==== Base ===================================================================================== */
@@ -619,66 +621,132 @@
     .final .f-file { grid-area: 3 / data / 4 / end; justify-self: start; }
   }
 
-  /* ==== Blocks that later tasks rebuild, moved onto the tokens as they are ======================= */
+  /* ==== Final report (DESIGN.md 9.25 to 9.32) ===================================================== */
+  /* The same rail, grid and lines as the findings report; every row below declares the grid with the
+     status column that .final adds, so its text column lines up with the findings at the end. */
 
-  /* ---- Before and after -------------------------------------------------------------------------- */
-  .route-block { margin-top: var(--s-7); }
-  .route-block:first-of-type { margin-top: 0; }
-  .dims { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); margin: var(--s-4) 0; }
-  .stage { --scale: 1; }
-  .ba, .ba-side { --vw: 1440; position: relative; width: calc(var(--vw) * var(--scale) * 1px); max-width: 100%; }
-  /* Side by side: two captures and the gap between them, the same gap the script reads back to scale them. */
-  .ba-side { width: calc(var(--vw) * var(--scale) * 2px + var(--s-4)); }
-  .ba-scroll { max-height: var(--viewer-h); overflow-x: hidden; overflow-y: auto; border: var(--line-w) solid var(--img-edge); background: var(--field); }
-  .ba-canvas { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .ba-layer { grid-area: 1 / 1; overflow: hidden; background: var(--field); }
-  .ba-after { clip-path: inset(0 0 0 var(--pos, 50%)); }
-  .ba img, .ba-side img { display: block; width: calc(var(--w, 1440) * var(--scale) * 1px); max-width: none; height: auto;
+  /* ---- Summary: the narrative of the run beside its heading, the lead one step larger -------------- */
+  .sec-head.summary { row-gap: var(--s-3); }
+  .summary > p { grid-column: text / end; max-width: var(--measure); }
+  .summary > p:first-of-type { grid-row: 1; font-size: var(--t-l); line-height: var(--lh-lead); }
+
+  /* ---- Changes: the title under the data columns, the account in the text column, no rules -------- */
+  .changes { display: grid; row-gap: var(--s-4); }
+  .change dt { grid-column: data / text; font-weight: var(--w-strong); }
+  .change dd { grid-column: text / end; max-width: var(--measure); }
+
+  /* ---- Before and after: one block per screen (9.27 to 9.29) ----------------------------------------- */
+  .route-block + .route-block { margin-top: var(--s-7); }
+  /* Size, theme and screen state, indented to the data line. */
+  .dims { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3) var(--s-5); padding: 0 0 var(--s-3) calc(var(--col-0) + var(--col-gap)); }
+  .missing { padding-bottom: var(--s-2); color: var(--ink-2); }
+  /* The frame is never wider than the capture: a phone capture shows at its own width. --ba-h is the height of
+     the frame, shared by the scrolling captures and the strip of the slider's thumb. */
+  .ba { --pos: 50; --ba-h: var(--viewer-h); max-width: calc(var(--vw, 1440) * 1px + 2 * var(--line-w)); }
+  .ba-side { max-width: calc(var(--vw, 1440) * 2px + var(--s-4) + 2 * var(--line-w)); }
+  .ba-ends { display: flex; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-1); color: var(--ink-2); font-size: var(--t-s); }
+  .ba-side .ba-ends { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-4); }
+  .ba-view { position: relative; overflow: clip; border: var(--line-w) solid var(--img-edge); background: var(--field); }
+  /* The captures scroll inside the frame; the frame is a named region the keyboard can scroll (F-071). */
+  .ba-scroll { height: var(--ba-h); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .ba-scroll:focus-visible { outline-offset: calc(var(--focus-w) * -1); }
+  .ba-canvas { display: grid; }
+  .ba-layer { grid-area: 1 / 1; min-width: 0; }
+  /* Both sides at the same scale: the width of the capture over the width of its viewport. A capture wider than
+     its viewport (a page that overflowed) runs past the frame, which then scrolls sideways too. */
+  .ba-layer img, .ba-side-grid img { display: block; width: calc(var(--w, 1440) / var(--vw, 1440) * 100%); max-width: none; height: auto;
     user-select: none; -webkit-user-drag: none; }
-  .ba-compare .ba-scroll { cursor: col-resize; }
-  .ba-ends, .ba-side-head { display: flex; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-1); color: var(--ink-2);
-    font-size: var(--t-s); }
-  .ba-view { position: relative; isolation: isolate; }
-  .ba-handle { position: absolute; top: var(--line-w); bottom: var(--line-w); left: var(--pos, 50%); z-index: var(--z-sticky); display: grid; place-items: center;
-    width: var(--hit); margin-left: calc(var(--hit) / -2); cursor: col-resize; touch-action: none; }
-  .ba-handle::before { content: ""; position: absolute; inset-block: 0; left: calc(50% - var(--seam-w) / 2); width: var(--seam-w); background: var(--seam); }
-  .ba-knob { position: relative; display: grid; place-items: center; width: var(--knob); height: var(--knob); border: var(--line-w) solid var(--edge);
-    background: var(--raised); color: var(--ink); }
-  .ba-handle:focus-visible { outline: none; }
-  .ba-handle:focus-visible .ba-knob { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
-  .ba-side-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
-  .ba-side-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
-  .ba-side-grid > div { overflow: hidden; }
-  .missing { margin-bottom: var(--s-3); color: var(--ink-2); }
+  /* The after side starts at the seam. --sx is how far the captures are scrolled sideways, so the cut stays under
+     the seam, which does not scroll; the negative right inset keeps an overflowing capture whole. */
+  .ba-after { clip-path: inset(0 -1000% 0 calc(var(--pos) * 1% + var(--sx, 0px))); }
+  /* The track is as wide as the captures: the frame minus its scrollbar (--sbw, measured by the script). */
+  .ba-track { position: absolute; inset-block: 0; inset-inline: 0 var(--sbw, 0px); pointer-events: none; }
+  /* A native range lies over the frame, 22 px wider on each side so the centre of its thumb meets 0 and 100 %.
+     Only the thumb takes the pointer: a 44 px strip on the seam. A finger anywhere else scrolls the captures;
+     a mouse elsewhere moves the seam through the script (guide slider). */
+  .ba-range { position: absolute; inset-block: 0; inset-inline-start: calc(var(--hit) / -2); width: calc(100% + var(--hit)); height: 100%;
+    margin: 0; padding: 0; border: 0; background: transparent; -webkit-appearance: none; appearance: none; pointer-events: none; }
+  .ba-range::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+  .ba-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--hit); height: var(--ba-h); background: transparent;
+    pointer-events: auto; cursor: ew-resize; }
+  .ba-range::-moz-range-track { height: 100%; background: transparent; }
+  .ba-range::-moz-range-thumb { width: var(--hit); height: var(--ba-h); border: 0; border-radius: var(--radius); background: transparent;
+    pointer-events: auto; cursor: ew-resize; }
+  .ba-range:focus-visible { outline: none; }
+  /* The seam: 2 px of petrol with a 1 px halo of the page colour, so it reads on light and dark captures alike. */
+  .ba-seam { position: absolute; inset-block: 0; left: calc(var(--pos) * 1%); border-inline-start: var(--seam-w) solid var(--seam);
+    outline: var(--line-w) solid var(--bg); translate: calc(var(--seam-w) / -2) 0; }
+  /* The knob carries the overhaul mark: the octagon half on the before side, the circle half on the after side,
+     and the seam running through the gap between them. */
+  .ba-knob { position: absolute; top: 50%; left: calc(var(--pos) * 1%); display: grid; place-items: center; width: var(--knob); height: var(--knob);
+    border: var(--line-w) solid var(--edge); background: var(--raised); color: var(--ink); translate: -50% -50%; }
+  .ba-knob::before { content: ""; position: absolute; inset-block: 0; left: 50%; border-inline-start: var(--seam-w) solid var(--seam);
+    translate: calc(var(--seam-w) / -2) 0; }
+  .ba-knob svg { position: relative; width: auto; height: var(--knob-mark); fill: currentColor; }
+  @media (hover: hover) and (pointer: fine) { .ba-range:hover ~ .ba-knob { border-color: var(--ink-3); } }
+  .ba-range:active ~ .ba-knob, .ba.is-dragging .ba-knob { background: var(--sel); }
+  .ba-range:focus-visible ~ .ba-knob { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+  /* Side by side: two columns in one scroller, each capture cut to its column, so both scroll together. */
+  .ba-side-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-4); }
+  .ba-side-grid > * { min-width: 0; overflow: clip; }
 
-  /* ---- Checks, checklist, changes, summary --------------------------------------------------------- */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: var(--s-3) var(--s-5) var(--s-3) 0; border-bottom: var(--line-w) solid var(--img-edge); text-align: left; vertical-align: top; }
-  thead th { color: var(--ink-3); font-size: var(--t-s); font-weight: var(--w-regular); }
-  tbody th { color: var(--ink); font-weight: var(--w-regular); }
-  td:last-child, th:last-child { padding-right: 0; }
+  /* ---- Checks: a real table whose first column reaches the text line (9.30) ------------------------- */
+  .checks { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .checks .c-name { width: var(--lead-w); }
+  .checks .c-st { width: var(--col-check); }
+  .checks th, .checks td { height: var(--control); padding: 0 var(--col-gap) 0 0; text-align: left; vertical-align: middle; font-weight: var(--w-regular); }
+  .checks thead th { height: var(--row); color: var(--ink-3); font-size: var(--t-s); }
+  .checks th[scope="row"], .checks thead th:first-child { padding-inline-start: calc(var(--col-0) + var(--col-gap)); }
+  .checks th[scope="row"] { color: var(--ink); }
+  .checks td:last-child { color: var(--ink-2); }
 
-  .progress { margin-bottom: var(--s-3); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .checklist { border-top: var(--line-w) solid var(--img-edge); }
-  .check-item { display: grid; grid-template-columns: var(--radio) minmax(0, 1fr) auto; gap: var(--s-3) var(--s-4); align-items: start; min-height: var(--s-7);
-    padding: var(--s-3) 0; border-bottom: var(--line-w) solid var(--img-edge); cursor: pointer; }
-  .check-item input { width: var(--radio); height: var(--radio); margin: var(--s-1) 0 0; cursor: pointer; }
-  .check-item:has(input:checked) .check-text { color: var(--ink-2); }
-  .check-route { color: var(--ink-3); text-align: right; white-space: nowrap; }
-  @media (max-width: 40rem) {
-    .check-item { grid-template-columns: var(--radio) minmax(0, 1fr); }
-    .check-route { grid-column: 2; text-align: left; }
+  /* ---- Your verification: the progress line, one item per row, the message for Claude (9.31, 9.32) -- */
+  .progress-line { align-items: center; padding-bottom: var(--s-3); }
+  /* A native <progress> drawn flat (guide progress): track --glyph-off, value --ink, square ends, no transition. */
+  .progress-line progress { grid-column: data / text; width: 100%; height: var(--progress-h); border: 0 solid; border-radius: var(--radius);
+    background: var(--glyph-off); -webkit-appearance: none; appearance: none; overflow: clip; }
+  .progress-line progress::-webkit-progress-bar { background: transparent; }
+  .progress-line progress::-webkit-progress-value { background: var(--ink); }
+  .progress-line progress::-moz-progress-bar { background: var(--ink); }
+  .progress-line p { grid-column: text / end; color: var(--ink-2); }
+  .progress-line .n { color: var(--ink); font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+  /* One item: the two answers under the data columns, the instruction in the text column, the screen in the file
+     column, and with «Falla» the note under the instruction. */
+  .ck { align-items: start; row-gap: var(--s-2); padding-block: var(--s-0); }
+  .ck-answers { grid-column: data / text; grid-row: 1; display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
+  .ck-text { grid-column: text; grid-row: 1; max-width: var(--measure); padding-block: calc((var(--row) - 1lh) / 2); }
+  .ck-route { grid-column: file; grid-row: 1; padding-block: calc((var(--row) - 1lh) / 2); color: var(--ink-3); }
+  .ck-note { grid-column: text / end; max-width: var(--measure); padding-bottom: var(--s-2); }
+  .ck-note .textarea { min-height: calc(var(--textarea-min) * 0.75); }
+  .ck[data-answer="works"] .ck-text { color: var(--ink-2); }
+  .ck-message { margin-top: var(--s-4); }
+
+  /* Main column under 60rem: the screen of an item moves under its instruction. */
+  @container main (max-width: 60rem) {
+    .ck-route { grid-row: 2; grid-column: text; padding-block: 0; }
   }
-
-  .change { display: grid; gap: var(--s-1) var(--s-6); padding: var(--s-4) 0; border-top: var(--line-w) solid var(--img-edge); }
-  @media (min-width: 56rem) { .change { grid-template-columns: var(--col-5) minmax(0, 1fr); } }
-  .change dt { font-weight: var(--w-strong); }
-  .change dd { max-width: var(--measure); color: var(--ink-2); }
-
-  .summary-text { max-width: var(--measure); }
-  .summary-text p + p { margin-top: var(--s-4); }
-  .summary-text p:first-child { font-size: var(--t-l); line-height: var(--lh-lead); }
+  /* Under 56rem the four columns of the checks table no longer leave room for the note, so each check becomes a
+     block, its column heads injected as labels (guide responsive-table). Nothing scrolls sideways (F-032). */
+  @container main (max-width: 56rem) {
+    .checks, .checks tbody, .checks tr, .checks th, .checks td { display: block; width: auto; height: auto; padding: 0; }
+    .checks thead, .checks colgroup { display: none; }
+    .checks tr { padding-block: var(--s-2); padding-inline-start: calc(var(--col-0) + var(--col-gap)); }
+    .checks th[scope="row"] { padding: 0; font-weight: var(--w-strong); }
+    .checks td.c-before, .checks td.c-after { display: inline-flex; gap: var(--s-1); margin-inline-end: var(--s-4); }
+    .checks td.c-before::before { content: var(--label-before) ":"; color: var(--ink-3); }
+    .checks td.c-after::before { content: var(--label-after) ":"; color: var(--ink-3); }
+  }
+  /* A phone: one column for the summary, the changes, the progress line and each item; the frame at 70dvh. */
+  @container main (max-width: 34rem) {
+    .checks tr { padding-inline-start: 0; }
+    .change, .progress-line, .ck { grid-template-columns: minmax(0, 1fr); }
+    .summary > p, .summary > p:first-of-type, .change dt, .change dd, .progress-line progress, .progress-line p,
+    .ck-answers, .ck-text, .ck-route, .ck-note { grid-column: 1; grid-row: auto; }
+    .ck { row-gap: var(--s-1); padding-block: var(--s-2); }
+    .ck-text, .ck-route { padding-block: 0; }
+    .dims { padding-inline-start: 0; }
+    .ba { --ba-h: var(--viewer-h-phone); }
+  }
 
   /* ---- Dialogs ------------------------------------------------------------------------------------ */
   dialog { max-width: min(var(--lightbox-max), calc(100vw - var(--viewport-margin))); max-height: calc(100dvh - var(--viewport-margin)); padding: 0;
@@ -716,9 +784,15 @@
     .sev-glyph rect.on { fill: CanvasText; }
     .rail-list a[aria-current="true"] .sev-glyph rect.on { fill: HighlightText; }
     .btn-primary { border-color: ButtonText; }
-    .f-shot, .lightbox, .viewer-frame, .viewer-failed, .ba-scroll { border-color: CanvasText; }
-    .ba-handle::before { background: CanvasText; }
+    .f-shot, .lightbox, .viewer-frame, .viewer-failed, .ba-view { border-color: CanvasText; }
+    /* The seam and the knob keep their own system colours, so the drag point shows over any capture (F-038). */
+    .ba-seam, .ba-knob { forced-color-adjust: none; }
+    .ba-seam, .ba-knob::before { border-color: CanvasText; outline-color: Canvas; }
     .ba-knob { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+    .ba-range:focus-visible ~ .ba-knob { outline-color: Highlight; }
+    .progress-line progress { forced-color-adjust: none; border: var(--line-w) solid CanvasText; background: Canvas; }
+    .progress-line progress::-webkit-progress-value { background: CanvasText; }
+    .progress-line progress::-moz-progress-bar { background: CanvasText; }
   }
 </style>
 </head>
@@ -796,7 +870,6 @@
     check: 'M3 8.5 6.5 12 13 4.5',
     cross: 'M4 4l8 8M12 4l-8 8',
     dash: 'M4 8h8',
-    grip: 'M6.5 4.5 3 8l3.5 3.5M9.5 4.5 13 8l-3.5 3.5',
   };
   function icon(name, size = 16) {
     const svg = document.createElementNS(SVG, 'svg');
@@ -827,7 +900,9 @@
   const routeKey = (route) => route || APP;
   const isApp = (id) => !id || id === APP;
   const routeInfo = (id) => D.routes.find((r) => r && r.id === id) || {};
-  const routeTitle = (id) => (isApp(id) ? L.allPages : routeInfo(id).title || id);
+  // An id with no title in the data is shown in a readable form: "not-found" as "Not found".
+  const readableId = (id) => { const text = String(id).replace(/[-_]+/g, ' ').trim(); return text.charAt(0).toUpperCase() + text.slice(1); };
+  const routeTitle = (id) => (isApp(id) ? L.allPages : routeInfo(id).title || readableId(id));
   const routePath = (id) => (isApp(id) ? '' : routeInfo(id).path || '');
   const routeRank = (id) => (isApp(id) ? 0 : D.routes.findIndex((r) => r && r.id === id) + 1 || D.routes.length + 1);
   // Backticks in findings mark code: `.btn` becomes <code>.btn</code>.
@@ -849,23 +924,91 @@
 
   // The segmented control (DESIGN.md 9.6): a group of buttons with one pressed. The helper keeps
   // aria-pressed by itself; callers only hear the new value. With a visible name it returns the field
-  // (the name above the group); without one the group carries the name in aria-label.
+  // (the name above the group); without one the group carries the name in aria-label. The returned element's
+  // setValue(value) presses another button without calling onChange, for a view restored from the fragment.
   let segments = 0;
   function segmented({ name, options, value, onChange, visibleName = true }) {
     let current = value;
     const nameId = `seg-${segments += 1}`;
+    const press = (next) => {
+      current = next;
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(options[i][0] === current)));
+    };
     const buttons = options.map(([optionValue, text]) => h('button', {
       type: 'button', 'data-value': optionValue, 'aria-pressed': String(optionValue === current),
       onclick: () => {
         if (optionValue === current) return;
-        current = optionValue;
-        buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(options[i][0] === current)));
+        press(optionValue);
         onChange(current);
       },
     }, text));
     const group = h('div', { class: 'seg', role: 'group', 'aria-labelledby': visibleName ? nameId : null, 'aria-label': visibleName ? null : name }, buttons);
-    return visibleName ? h('div', { class: 'field' }, h('span', { class: 'label', id: nameId }, name), group) : group;
+    const out = visibleName ? h('div', { class: 'field' }, h('span', { class: 'label', id: nameId }, name), group) : group;
+    out.setValue = press;
+    return out;
   }
+  // Five options or more: a native select with its label above (DESIGN.md 9.8), with the same setValue.
+  function nativeSelect({ name, options, value, onChange }) {
+    const id = `seg-${segments += 1}`;
+    const select = h('select', { class: 'select', id, onchange: () => onChange(select.value) },
+      options.map(([optionValue, text]) => h('option', { value: optionValue, selected: optionValue === value }, text)));
+    const field = h('div', { class: 'field' }, h('label', { class: 'label', for: id }, name), select);
+    field.setValue = (next) => { select.value = next; };
+    return field;
+  }
+
+  // A status line for screen readers (role="status"): emptied first, so the same words said twice are heard twice.
+  function announcer() {
+    const said = h('p', { class: 'sr-only', role: 'status' });
+    const announce = (text) => {
+      said.textContent = '';
+      requestAnimationFrame(() => { said.textContent = text; });
+    };
+    return { said, announce };
+  }
+
+  // «Copiar» for a read-only message (DESIGN.md 9.18), which says «Copiado» once the text is on the clipboard.
+  // Without the clipboard API (a page served over plain http to another device), or with it refused, the text is
+  // selected for the reader to copy, and copied the old way where the browser still allows it (F-004).
+  function copyButton(field, announce) {
+    const words = [h('span', {}, L.copy), h('span', { 'aria-hidden': 'true' }, L.copied)];
+    const button = h('button', { class: 'btn swap', type: 'button' }, words);
+    const showWord = (done) => {
+      words[done ? 0 : 1].setAttribute('aria-hidden', 'true');
+      words[done ? 1 : 0].removeAttribute('aria-hidden');
+    };
+    const copied = (say) => {
+      showWord(true);
+      if (say) announce(L.copied);
+    };
+    const select = () => {
+      field.focus();
+      field.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      if (ok) copied(true);
+    };
+    button.addEventListener('click', () => {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') { select(); return; }
+      try { navigator.clipboard.writeText(field.value).then(() => copied(true), select); } catch { select(); }
+    });
+    return { button, copied, reset: () => showWord(false) };
+  }
+
+  // The overhaul mark: the half octagon and the half circle, with the gap between them in the middle.
+  function brandMark() {
+    const svg = document.createElementNS(SVG, 'svg');
+    for (const [k, v] of Object.entries({ viewBox: '0 0 823 720', width: 21, height: 18, 'aria-hidden': 'true', focusable: 'false' })) svg.setAttribute(k, v);
+    for (const d of ['M360 0H210.883L0 210.883V509.117L210.883 720H360V565.714H274.79L154.286 445.21V274.79L274.79 154.286H360Z',
+      'M462.857 0A360 360 0 0 1 462.857 720V565.714A205.714 205.714 0 0 0 462.857 154.286Z']) {
+      const path = document.createElementNS(SVG, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  }
+  // An id built from data keeps to letters, digits, "-" and "_", so aria-labelledby and label[for] can name it.
+  const safeId = (text) => String(text).replace(/[^A-Za-z0-9_-]+/g, '-');
 
   // The head of a screen's block (DESIGN.md 9.19): its name, its path unless it is "/" (F-070) and, when
   // given, a count. The findings groups hold it sticky, after a one-pixel sentinel; the before-and-after
@@ -924,10 +1067,13 @@
     view.params = new URLSearchParams(at < 0 ? '' : raw.slice(at + 1));
   }
   const hashFor = (anchor) => { const q = view.params.toString(); return `#${anchor}${q ? `?${q}` : ''}`; };
+  // Links that carry the other parameters of the view (the filters of the rail) are rewritten after every write.
+  const afterWrite = [];
   function writeHash(anchor, push) {
     view.anchor = anchor;
     const next = hashFor(anchor);
     if (next !== location.hash) history[push ? 'pushState' : 'replaceState'](null, '', next);
+    for (const sync of afterWrite) sync();
   }
   const appliers = [];
   readHash();
@@ -999,10 +1145,14 @@
   }
 
   // ---- Summary (final report) -------------------------------------------------------------------
+  // DESIGN.md 9.25: the paragraphs sit in the text column of the section's head, the first one on the heading's
+  // row and one step larger.
   function summary() {
     const paragraphs = typeof D.final.summary === 'string' ? [D.final.summary] : asList(D.final.summary, 'final.json summary');
     if (!paragraphs.length) return;
-    section('summary', L.navSummary, {}, h('div', { class: 'summary-text' }, paragraphs.map((text) => h('p', {}, rich(text)))));
+    const head = section('summary', L.navSummary, {}).querySelector('.sec-head');
+    head.classList.add('summary');
+    head.append(...paragraphs.map((text) => h('p', {}, rich(text))));
   }
 
   // ---- Directions -------------------------------------------------------------------------------
@@ -1074,12 +1224,8 @@
 
     // The message (DESIGN.md 9.18). There is one box: a second answer replaces the first, and the box moves under
     // what produced it, the index or «Ninguna de las tres». A separate status line says it to a screen reader.
-    const said = h('p', { class: 'sr-only', role: 'status' });
+    const { said, announce } = announcer();
     const box = h('div', { class: 'decision grid', id: 'decision', tabindex: '-1', 'aria-labelledby': 'decision-lead', hidden: true });
-    function announce(text) {
-      said.textContent = '';
-      requestAnimationFrame(() => { said.textContent = text; });
-    }
     // The page goes to the message without animating, and the keyboard with it, in both motion settings (F-002).
     function show(after, ...content) {
       box.replaceChildren(...content);
@@ -1091,31 +1237,12 @@
     function handOver(after, message, intro) {
       const text = h('textarea', { class: 'textarea', id: 'decision-msg', rows: '3', readonly: true, 'aria-label': L.pasteLabel });
       text.value = message;
-      const words = [h('span', {}, L.copy), h('span', { 'aria-hidden': 'true' }, L.copied)];
-      const copy = h('button', { class: 'btn swap', type: 'button' }, words);
-      const copied = (say) => {
-        words[0].setAttribute('aria-hidden', 'true');
-        words[1].removeAttribute('aria-hidden');
-        if (say) announce(L.copied);
-      };
-      // Without the clipboard API (a page served over plain http to another device), or with it refused, the text
-      // is selected for the reader to copy, and copied the old way where the browser still allows it (F-004).
-      const select = () => {
-        text.focus();
-        text.select();
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch { ok = false; }
-        if (ok) copied(true);
-      };
-      copy.addEventListener('click', () => {
-        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') { select(); return; }
-        try { navigator.clipboard.writeText(message).then(() => copied(true), select); } catch { select(); }
-      });
-      show(after, h('p', { id: 'decision-lead' }, intro), text, h('div', { class: 'decision-actions' }, copy));
+      const copy = copyButton(text, announce);
+      show(after, h('p', { id: 'decision-lead' }, intro), text, h('div', { class: 'decision-actions' }, copy.button));
       announce(fill(L.readyToPaste, { message: message.split('\n')[0] }));
       // Copied at once where the browser allows it; where it does not, «Copiar» is there.
       try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') navigator.clipboard.writeText(message).then(() => copied(false), () => {});
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') navigator.clipboard.writeText(message).then(() => copy.copied(false), () => {});
       } catch { /* «Copiar» remains */ }
     }
 
@@ -1308,12 +1435,20 @@
     });
 
     // ---- Viewer (DESIGN.md 9.14): the view, what is on show and its path, and the way out to a tab ----
-    let mode = 'screen';
+    // The fragment keeps the view as well as the direction ("#directions?direction=b&view=system"), so a reload or
+    // a shared link opens the same sample (F-012).
+    const modeFromParams = () => (view.params.get('view') === 'system' ? 'system' : 'screen');
+    let mode = modeFromParams();
     const name = h('strong', {});
     const path = h('code', {});
     const open = h('a', { class: 'viewer-open', target: '_blank', rel: 'noopener' }, L.openNewTab, icon('external', 14));
     const viewControl = segmented({ name: L.viewLabel, visibleName: false, options: [['screen', L.viewScreen], ['system', L.viewSystem]], value: mode,
-      onChange: (value) => { mode = value; show(); } });
+      onChange: (value) => {
+        mode = value;
+        if (mode === 'system') view.params.set('view', 'system'); else view.params.delete('view');
+        writeHash('directions', false);
+        show();
+      } });
     const loading = h('p', { class: 'viewer-loading', hidden: true });
     const stage = h('div', { class: 'viewer-stage' }, loading);
     const viewer = h('div', { class: 'viewer' },
@@ -1463,7 +1598,11 @@
     // What takes the focus under the stuck index stops clear of it, so the index's height is measured.
     new ResizeObserver(() => el.style.setProperty('--dir-index-h', `${index.offsetHeight}px`)).observe(index);
     select(fromParams(), false);
-    appliers.push(() => select(fromParams(), false));
+    appliers.push(() => {
+      mode = modeFromParams();
+      viewControl.setValue(mode);
+      select(fromParams(), false);
+    });
   }
 
   // ---- Findings ---------------------------------------------------------------------------------
@@ -1665,19 +1804,42 @@
     draw();
     section('findings', L.navFindings, { aside: [shown, clear, deferredNote], count: D.findings.length }, list);
     syncLinks();
+    afterWrite.push(syncLinks);
     openAnchored();
     if (D.findings.length) document.getElementById('rail-drawer').append(railSearch);
   }
 
   // ---- Before and after -------------------------------------------------------------------------
+  // DESIGN.md 9.27 to 9.29: one block per screen in the order of the tour. «Comparación» is chosen once, in the
+  // section's head, for every block; each block has its own size, theme and screen state. The fragment keeps all
+  // four, so a reload or a shared link opens the same comparison (F-012):
+  // "#before-after?compare=side&ba-projects=mobile.dark.delete-dialog". A block that shows what it opens on
+  // leaves its key out.
+
+  // A screen state shows its title in the report's language when the data has one (D.stateTitles, keyed
+  // "<route>/<state>" or "<state>", or a shot's stateTitle), and a readable form of its id otherwise (F-061).
+  const stateTitles = D.stateTitles && typeof D.stateTitles === 'object' ? D.stateTitles : {};
+  for (const shot of [...D.shots.before, ...D.shots.after]) {
+    if (shot && shot.stateTitle && !stateTitles[`${shot.route}/${shot.state}`]) stateTitles[`${shot.route}/${shot.state}`] = shot.stateTitle;
+  }
+  const stateTitle = (route, state) => stateTitles[`${route}/${state}`] || stateTitles[state] || (state === 'default' ? L.default : readableId(state));
+
   function beforeAfter() {
     const before = new Map(D.shots.before.map((s) => [s.key, s]));
     const after = new Map(D.shots.after.map((s) => [s.key, s]));
     const all = [...D.shots.before, ...D.shots.after];
     const routes = [...new Set(all.map((s) => s.route))].sort((a, b) => routeRank(a) - routeRank(b));
-    let mode = 'slider';
+    const modeFromParams = () => (view.params.get('compare') === 'side' ? 'side' : 'slider');
+    let mode = modeFromParams();
     const blocks = [];
     const firstOf = (list, preferred) => [...list].sort((a, b) => (b === preferred) - (a === preferred));
+    // With the main column under 40rem a block opens on its phone capture, which is then drawn at its own size
+    // instead of a desktop capture at a quarter of it (F-059).
+    const narrow = (() => {
+      const style = getComputedStyle(main);
+      const inner = main.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return inner < 40 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    })();
 
     function block(route) {
       const mine = all.filter((s) => s.route === route);
@@ -1686,155 +1848,288 @@
         theme: firstOf(new Set(mine.map((s) => s.theme)), 'light'),
         state: firstOf(new Set(mine.map((s) => s.state)), 'default'),
       };
-      // Open on the most familiar combination: desktop, light theme, default state.
-      const pick = { viewport: dims.viewport[0], theme: dims.theme[0], state: dims.state[0] };
+      // Each block opens on desktop, light and the default state; on a narrow column, on mobile when it has it.
+      const opening = { viewport: narrow && dims.viewport.includes('mobile') ? 'mobile' : dims.viewport[0], theme: dims.theme[0], state: dims.state[0] };
+      const key = `ba-${route}`;
+      const fromParams = () => {
+        const [viewport, theme, ...rest] = String(view.params.get(key) || '').split('.');
+        const state = rest.join('.');
+        return {
+          viewport: dims.viewport.includes(viewport) ? viewport : opening.viewport,
+          theme: dims.theme.includes(theme) ? theme : opening.theme,
+          state: dims.state.includes(state) ? state : opening.state,
+        };
+      };
+      const pick = fromParams();
+      const signature = () => `${mode}|${pick.viewport}.${pick.theme}.${pick.state}`;
+      let drawnAs = '';
+      // The seam opens at 50 % and keeps its place while the block's view changes; it is not stored.
       let pos = 50;
-      let vw = 1440;
+      const title = routeTitle(route);
+      const headId = `${safeId(route)}-ba-h`;
       const stage = h('div', { class: 'stage' });
-      const controls = ['viewport', 'theme', 'state'].filter((dim) => dims[dim].length > 1).map((dim) =>
-        segmented({ name: label(dim), options: dims[dim].map((value) => [value, label(value)]), value: pick[dim],
-          onChange: (value) => { pick[dim] = value; draw(); } }));
-      const wrap = h('section', { class: 'route-block', 'aria-labelledby': `${route}-ba-h` },
-        screenHead(route, { id: `${route}-ba-h` }),
-        controls.length > 0 && h('div', { class: 'dims' }, controls), stage);
-      const image = (shot, alt) => h('img', { src: shot.src, alt, loading: 'lazy', decoding: 'async', draggable: 'false',
-        width: shot.width || undefined, height: shot.height || undefined, style: `--w: ${shot.width || shot.viewportWidth || 1440}` });
-
-      // Both sides are drawn at the scale that fits a column. Side by side, the gap between the two
-      // columns is read from the grid itself, so the stylesheet alone decides it (F-010).
-      function fit() {
-        const width = stage.clientWidth;
-        const grid = mode === 'side' ? stage.querySelector('.ba-side-grid') : null;
-        const gap = grid ? parseFloat(getComputedStyle(grid).columnGap) || 0 : 0;
-        const column = grid ? (width - gap) / 2 : width;
-        stage.style.setProperty('--scale', String(Math.min(1, column / vw)));
+      function remember() {
+        const same = Object.keys(pick).every((dim) => pick[dim] === opening[dim]);
+        if (same) view.params.delete(key);
+        else view.params.set(key, `${pick.viewport}.${pick.theme}.${pick.state}`);
+        writeHash('before-after', false);
       }
-      new ResizeObserver(fit).observe(stage);
+      // A control shows only with two values or more. Screen states take their titles, and a native select from
+      // five states on (DESIGN.md 9.8).
+      const controls = {};
+      for (const dim of ['viewport', 'theme', 'state']) {
+        if (dims[dim].length < 2) continue;
+        const options = dims[dim].map((value) => [value, dim === 'state' ? stateTitle(route, value) : label(value)]);
+        const onChange = (value) => { pick[dim] = value; remember(); draw(); };
+        controls[dim] = dim === 'state' && options.length >= 5
+          ? nativeSelect({ name: label(dim), options, value: pick[dim], onChange })
+          : segmented({ name: label(dim), options, value: pick[dim], onChange });
+      }
+      const wrap = h('section', { class: 'route-block', 'aria-labelledby': headId },
+        screenHead(route, { id: headId }),
+        Object.keys(controls).length > 0 && h('div', { class: 'dims' }, Object.values(controls)), stage);
 
-      function seam(frame, view, scroller, handle) {
-        const set = (value) => {
-          pos = Math.max(0, Math.min(100, value));
-          frame.style.setProperty('--pos', `${pos}%`);
-          handle.setAttribute('aria-valuenow', String(Math.round(pos)));
-          handle.setAttribute('aria-valuetext', `${Math.round(pos)} %`);
+      // The slider (DESIGN.md 9.28): a native range drives --pos. Keyboard on the range, arrows ±2, Home and End.
+      // A mouse anywhere on the captures moves the seam; a finger scrolls them, and a tap that does not scroll
+      // puts the seam there. Never from the frame's scrollbars.
+      function seam(frame, scroll, range) {
+        const set = (value, exact) => {
+          const next = Math.max(0, Math.min(100, Number(value) || 0));
+          range.value = String(next);
+          // A drag on the captures follows the pointer exactly; the range itself keeps its steps of 2.
+          pos = exact ? next : Number(range.value);
+          frame.style.setProperty('--pos', String(pos));
+          range.setAttribute('aria-valuetext', `${Math.round(pos)} %`);
         };
-        const fromX = (x) => { const r = view.getBoundingClientRect(); return ((x - r.left) / r.width) * 100; };
-        let dragging = null;
-        const start = (el) => (event) => {
-          if (event.pointerType === 'mouse' && event.button !== 0) return;
-          // On the picture only a mouse moves the seam (a finger scrolls), and never from its scrollbar.
-          if (el === scroller && (event.pointerType !== 'mouse' || event.offsetX >= scroller.clientWidth)) return;
-          dragging = el;
-          el.setPointerCapture(event.pointerId);
-          set(fromX(event.clientX));
-          event.preventDefault();
-        };
-        for (const el of [handle, scroller]) {
-          el.addEventListener('pointerdown', start(el));
-          el.addEventListener('pointermove', (event) => { if (dragging === el) set(fromX(event.clientX)); });
-          el.addEventListener('pointerup', () => { dragging = null; });
-          el.addEventListener('pointercancel', () => { dragging = null; });
-        }
-        handle.addEventListener('keydown', (event) => {
-          const step = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2, PageDown: -10, PageUp: 10 }[event.key];
-          if (step !== undefined) set(pos + step);
-          else if (event.key === 'Home') set(0);
-          else if (event.key === 'End') set(100);
-          else return;
+        range.addEventListener('input', () => set(range.value));
+        const fromX = (x) => ((x - scroll.getBoundingClientRect().left) / scroll.clientWidth) * 100;
+        let dragging = false;
+        const stop = () => { dragging = false; frame.classList.remove('is-dragging'); };
+        scroll.addEventListener('pointerdown', (event) => {
+          if (event.pointerType !== 'mouse' || event.button !== 0) return;
+          const r = scroll.getBoundingClientRect();
+          if (event.clientX - r.left >= scroll.clientWidth || event.clientY - r.top >= scroll.clientHeight) return;
+          dragging = true;
+          frame.classList.add('is-dragging');
+          scroll.setPointerCapture(event.pointerId);
+          set(fromX(event.clientX), true);
           event.preventDefault();
         });
-        set(pos);
+        scroll.addEventListener('pointermove', (event) => { if (dragging) set(fromX(event.clientX), true); });
+        scroll.addEventListener('pointerup', stop);
+        scroll.addEventListener('pointercancel', stop);
+        scroll.addEventListener('click', (event) => { if (event.pointerType && event.pointerType !== 'mouse') set(fromX(event.clientX), true); });
+        // The cut follows a sideways scroll, so it stays under the seam.
+        scroll.addEventListener('scroll', () => frame.style.setProperty('--sx', `${scroll.scrollLeft}px`), { passive: true });
+        // The track matches the width of the captures: the frame minus its scrollbar.
+        new ResizeObserver(() => frame.style.setProperty('--sbw', `${scroll.offsetWidth - scroll.clientWidth}px`)).observe(scroll);
+        set(pos, true);
       }
 
       function draw() {
-        const key = `${route}/${pick.state}.${pick.viewport}.${pick.theme}`;
-        const a = before.get(key);
-        const b = after.get(key);
-        const title = routeTitle(route);
-        vw = (a && a.viewportWidth) || (b && b.viewportWidth) || Math.min((a && a.width) || Infinity, (b && b.width) || Infinity, 1440);
+        drawnAs = signature();
+        const shotKey = `${route}/${pick.state}.${pick.viewport}.${pick.theme}`;
+        const a = before.get(shotKey);
+        const b = after.get(shotKey);
+        const vw = (a && a.viewportWidth) || (b && b.viewportWidth) || Math.min((a && a.width) || Infinity, (b && b.width) || Infinity, 1440);
+        const shown = pick.state === 'default' ? title : `${title} · ${stateTitle(route, pick.state)}`;
+        const image = (shot, side) => h('img', { src: shot.src, alt: `${side}: ${shown}`, loading: 'lazy', decoding: 'async', draggable: 'false',
+          width: shot.width || null, height: shot.height || null, style: `--w: ${shot.width || shot.viewportWidth || vw}` });
+        // The scrolling frame is a named region the keyboard can reach and scroll (F-071).
+        const scroller = (name, content) => h('div', { class: 'ba-scroll', role: 'region', tabindex: '0', 'aria-label': fill(name, { screen: title }) }, content);
+        const ends = (...words) => h('div', { class: 'ba-ends', 'aria-hidden': 'true' }, words.map((word) => h('span', {}, word)));
         if (!a || !b) {
+          // The combination is missing on one side: say so, and show the side that exists under its name.
           const only = a || b;
+          const side = a ? L.before : L.after;
           stage.replaceChildren(h('p', { class: 'missing' }, L.missingShot),
-            only && h('div', { class: 'ba', style: `--vw: ${vw}` },
-              h('div', { class: 'ba-ends' }, h('span', {}, a ? L.before : L.after)),
-              h('div', { class: 'ba-scroll' }, image(only, `${a ? L.before : L.after}: ${title}`))));
-          fit();
+            only ? h('div', { class: 'ba', style: `--vw: ${vw}` }, ends(side),
+              h('div', { class: 'ba-view' }, scroller(L.shotOf, h('div', { class: 'ba-canvas' }, h('div', { class: 'ba-layer' }, image(only, side)))))) : null);
           return;
         }
         if (mode === 'side') {
-          stage.replaceChildren(h('div', { class: 'ba-side', style: `--vw: ${vw}` },
-            h('div', { class: 'ba-side-head', 'aria-hidden': 'true' }, h('span', {}, L.before), h('span', {}, L.after)),
-            h('div', { class: 'ba-scroll' }, h('div', { class: 'ba-side-grid' },
-              h('div', {}, image(a, `${L.before}: ${title}`)),
-              h('div', {}, image(b, `${L.after}: ${title}`))))));
-          fit();
+          stage.replaceChildren(h('div', { class: 'ba ba-side', style: `--vw: ${vw}` }, ends(L.before, L.after),
+            h('div', { class: 'ba-view' }, scroller(L.shotsOf, h('div', { class: 'ba-side-grid' },
+              h('div', {}, image(a, L.before)), h('div', {}, image(b, L.after)))))));
           return;
         }
-        const handle = h('div', { class: 'ba-handle', role: 'slider', tabindex: '0', 'aria-label': `${L.sliderLabel}: ${title}`,
-          'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-orientation': 'horizontal' }, h('span', { class: 'ba-knob' }, icon('grip')));
-        const scroller = h('div', { class: 'ba-scroll' }, h('div', { class: 'ba-canvas' },
-          h('div', { class: 'ba-layer' }, image(a, `${L.before}: ${title}`)),
-          h('div', { class: 'ba-layer ba-after' }, image(b, `${L.after}: ${title}`))));
-        const view = h('div', { class: 'ba-view' }, scroller, handle);
-        const frame = h('div', { class: 'ba ba-compare', style: `--vw: ${vw}` },
-          h('div', { class: 'ba-ends', 'aria-hidden': 'true' }, h('span', {}, L.before), h('span', {}, L.after)), view);
+        const range = h('input', { class: 'ba-range', type: 'range', min: '0', max: '100', step: '2', value: String(Math.round(pos / 2) * 2),
+          'aria-label': `${L.sliderLabel}: ${title}` });
+        const scroll = scroller(L.shotsOf, h('div', { class: 'ba-canvas' },
+          h('div', { class: 'ba-layer' }, image(a, L.before)),
+          h('div', { class: 'ba-layer ba-after' }, image(b, L.after))));
+        const frame = h('div', { class: 'ba', style: `--vw: ${vw}` }, ends(L.before, L.after),
+          h('div', { class: 'ba-view' }, scroll,
+            h('div', { class: 'ba-track' }, range, h('span', { class: 'ba-seam' }), h('span', { class: 'ba-knob' }, brandMark()))));
         stage.replaceChildren(frame);
-        seam(frame, view, scroller, handle);
-        fit();
+        seam(frame, scroll, range);
       }
-      blocks.push(draw);
       draw();
-      return wrap;
+      return {
+        wrap,
+        draw,
+        // Back, forward or a new fragment: the controls and the captures follow, and an unchanged block stays as it is.
+        apply() {
+          Object.assign(pick, fromParams());
+          for (const [dim, control] of Object.entries(controls)) control.setValue(pick[dim]);
+          if (signature() !== drawnAs) draw();
+        },
+      };
     }
 
     const compareControl = segmented({ name: L.compareMode, options: [['slider', L.compareSlider], ['side', L.compareSide]], value: mode,
-      onChange: (value) => { mode = value; blocks.forEach((draw) => draw()); } });
-    const routeBlocks = routes.map(block);
-    section('before-after', L.navBeforeAfter, { aside: compareControl, count: routeBlocks.length }, routeBlocks);
+      onChange: (value) => {
+        mode = value;
+        if (mode === 'side') view.params.set('compare', 'side'); else view.params.delete('compare');
+        writeHash('before-after', false);
+        blocks.forEach((b) => b.draw());
+      } });
+    blocks.push(...routes.map(block));
+    section('before-after', L.navBeforeAfter, { aside: compareControl, count: blocks.length }, blocks.map((b) => b.wrap));
+    appliers.push(() => {
+      mode = modeFromParams();
+      compareControl.setValue(mode);
+      blocks.forEach((b) => b.apply());
+    });
   }
 
-  // ---- Checks, checklist, changes ---------------------------------------------------------------
+  // ---- Checks (DESIGN.md 9.30) ----------------------------------------------------------------------
+  // The known checks are named in the report's language (F-068); any other keeps the name it was given.
+  const CHECK_NAMES = { build: 'checkBuild', 'smoke tests': 'checkSmoke', 'smoke test': 'checkSmoke', smoke: 'checkSmoke', lint: 'checkLint',
+    'unit tests': 'checkUnit', 'unit test': 'checkUnit', unit: 'checkUnit' };
+  const checkName = (name) => { const key = CHECK_NAMES[String(name ?? '').trim().toLowerCase()]; return (key && L[key]) || String(name ?? ''); };
   function checks() {
     if (!D.checks.length) return;
-    const cell = (value) => {
+    const cell = (value, className) => {
       const key = value === 'pass' ? 'pass' : value === 'fail' ? 'fail' : 'notrun';
-      return h('td', {}, h('span', { class: `st st-${key}` }, icon(statusIcon[key], 12), key === 'pass' ? L.pass : key === 'fail' ? L.fail : L.notRun));
+      return h('td', { class: className }, h('span', { class: `st st-${key}` }, icon(statusIcon[key], 12), key === 'pass' ? L.pass : key === 'fail' ? L.fail : L.notRun));
     };
-    section('checks', L.navChecks, { count: D.checks.length }, h('div', { class: 'table-wrap' }, h('table', {},
+    const table = h('table', { class: 'checks' },
+      h('caption', { class: 'sr-only' }, L.checksCaption),
+      h('colgroup', {}, h('col', { class: 'c-name' }), h('col', { class: 'c-st' }), h('col', { class: 'c-st' }), h('col', {})),
       h('thead', {}, h('tr', {}, [L.check, L.before, L.after, L.note].map((text) => h('th', { scope: 'col' }, text)))),
-      h('tbody', {}, D.checks.map((c) => h('tr', {}, h('th', { scope: 'row' }, c.name), cell(c.before), cell(c.after),
-        h('td', { class: 'muted' }, c.note || '')))))));
+      h('tbody', {}, D.checks.map((c) => h('tr', {}, h('th', { scope: 'row' }, checkName(c.name)), cell(c.before, 'c-before'), cell(c.after, 'c-after'),
+        h('td', { class: 'c-note' }, c.note || null)))));
+    // Stacked on a narrow column, each status carries its column's name (guide responsive-table).
+    table.style.setProperty('--label-before', JSON.stringify(String(L.before)));
+    table.style.setProperty('--label-after', JSON.stringify(String(L.after)));
+    section('checks', L.navChecks, { count: D.checks.length }, table);
   }
 
+  // ---- Your verification (DESIGN.md 9.31, 9.32) -------------------------------------------------------
+  // Each item is answered «Funciona» or «Falla»; «Falla» opens a note. Answers and notes are kept in localStorage
+  // under the key the ticks of older reports used, where a stored tick counts as «Funciona». Once there is an
+  // answer, a message for Claude says how many work and which fail, with the notes, ready to copy (F-062).
   function checklist() {
     const items = asList(D.final.checklist, 'final.json checklist');
     if (!items.length) return;
+    const total = items.length;
+    const idOf = (item, i) => String(item && item.id !== undefined && item.id !== null ? item.id : i);
     const storeKey = `overhaul-checklist:${D.project.name}:${D.project.date || ''}`;
-    let done = {};
-    try { done = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch { done = {}; }
-    const progress = h('p', { class: 'progress', role: 'status' });
-    const ticked = () => items.filter((item) => done[item.id]).length;
-    const update = () => {
-      progress.textContent = `${ticked()} ${L.ofWord} ${items.length} ${L.checklistProgress}`;
-      setCount('checklist', `${ticked()}/${items.length}`);
+    let stored = {};
+    try { stored = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch { stored = {}; }
+    const answers = items.map((item, i) => {
+      const kept = stored[idOf(item, i)];
+      const given = kept && typeof kept === 'object' ? kept.answer : kept;
+      return {
+        item, id: idOf(item, i),
+        answer: given === true || given === 'works' ? 'works' : given === 'fails' ? 'fails' : '',
+        note: kept && typeof kept.note === 'string' ? kept.note : '',
+      };
+    });
+    const save = () => {
+      const out = {};
+      for (const { id, answer, note } of answers) if (answer || note) out[id] = { answer, note };
+      try { localStorage.setItem(storeKey, JSON.stringify(out)); } catch { /* storage unavailable: answers last for this visit only */ }
     };
-    section('checklist', L.navChecklist, { aside: L.checklistIntro, count: `${ticked()}/${items.length}` }, progress, h('ul', { class: 'checklist' }, items.map((item) =>
-      h('li', {}, h('label', { class: 'check-item' },
-        h('input', { type: 'checkbox', checked: Boolean(done[item.id]), onchange: (event) => {
-          done[item.id] = event.target.checked;
-          try { localStorage.setItem(storeKey, JSON.stringify(done)); } catch { /* storage unavailable: ticks last for this visit only */ }
-          update();
-        } }),
-        h('span', { class: 'check-text' }, rich(item.text)),
-        item.route ? h('span', { class: 'check-route' }, routeTitle(item.route)) : h('span', {}))))));
-    update();
+    const plural = (n, one, many) => (plurals && plurals.select(n) === 'one' ? one : many);
+    const worksWord = (n) => plural(n, L.checklistWorksOne, L.checklistWorks);
+    const failsWord = (n) => plural(n, L.checklistFailsOne, L.checklistFails);
+
+    // The progress line: a native <progress> under the data columns and the count beside it, said as it changes.
+    const bar = h('progress', { max: String(total), value: '0', 'aria-labelledby': 'checklist-count' });
+    const count = h('p', { id: 'checklist-count', role: 'status' });
+    const progressLine = h('div', { class: 'progress-line grid' }, bar, count);
+
+    const list = h('ol', { class: 'checklist' }, answers.map((entry) => {
+      const id = `ck-${safeId(entry.id)}`;
+      const li = h('li', { class: 'ck grid', 'data-answer': entry.answer });
+      const note = h('textarea', { class: 'textarea', id: `${id}-note`, rows: '2' });
+      note.value = entry.note;
+      const noteField = h('div', { class: 'field ck-note', hidden: entry.answer !== 'fails' }, h('label', { class: 'label', for: `${id}-note` }, L.checklistNote), note);
+      note.addEventListener('input', () => { entry.note = note.value; save(); paint(); });
+      const choose = (value) => {
+        entry.answer = value;
+        li.dataset.answer = value;
+        noteField.hidden = value !== 'fails';
+        save();
+        paint();
+      };
+      const choice = (value, text) => h('label', { class: 'choice' },
+        h('input', { type: 'radio', name: id, id: `${id}-${value}`, value, checked: entry.answer === value, onchange: (event) => { if (event.target.checked) choose(value); } }),
+        text);
+      li.append(h('p', { class: 'ck-text', id }, rich(entry.item.text)));
+      if (entry.item.route) li.append(h('span', { class: 'ck-route' }, routeTitle(entry.item.route)));
+      li.append(h('div', { class: 'ck-answers', role: 'radiogroup', 'aria-labelledby': id }, choice('works', L.works), choice('fails', L.fails)), noteField);
+      return li;
+    }));
+
+    // The message for Claude (DESIGN.md 9.18), under the list once something is answered.
+    const { said, announce } = announcer();
+    const text = h('textarea', { class: 'textarea', id: 'checklist-msg', rows: '2', readonly: true, 'aria-label': L.pasteLabel });
+    const copy = copyButton(text, announce);
+    const message = h('div', { class: 'decision grid ck-message', hidden: true },
+      h('p', {}, L.checklistMessage), text, h('div', { class: 'decision-actions' }, copy.button), said);
+    function messageText(works, fails) {
+      const parts = [];
+      if (works) parts.push(`${number(works)} ${L.ofWord} ${number(total)} ${worksWord(works)}`);
+      if (fails) parts.push(works ? `${number(fails)} ${failsWord(fails)}` : `${number(fails)} ${L.ofWord} ${number(total)} ${failsWord(fails)}`);
+      const lines = [fill(L.msgChecklist, { project: D.project.name || '', result: parts.join(` ${L.andWord} `) })];
+      for (const { item, answer, note } of answers) {
+        if (answer !== 'fails') continue;
+        const seen = note.trim().replace(/\s+/g, ' ');
+        lines.push(fill(L.msgChecklistFail, { item: String(item.text ?? '') }) + (seen ? ` ${fill(L.msgChecklistNote, { note: seen })}` : ''));
+      }
+      return lines.join('\n');
+    }
+
+    function paint() {
+      const works = answers.filter((entry) => entry.answer === 'works').length;
+      const fails = answers.filter((entry) => entry.answer === 'fails').length;
+      const done = works + fails;
+      bar.value = done;
+      const n = (value) => h('span', { class: 'n' }, number(value));
+      count.replaceChildren(n(done), ` ${L.ofWord} `, n(total), ` ${L.checklistProgress}`,
+        ...(works ? [' · ', n(works), ` ${worksWord(works)}`] : []),
+        ...(fails ? [' · ', n(fails), ` ${failsWord(fails)}`] : []));
+      setCount('checklist', `${done}/${total}`);
+      message.hidden = done === 0;
+      const next = done ? messageText(works, fails) : '';
+      if (next !== text.value) {
+        text.value = next;
+        copy.reset();
+      }
+      fitText();
+    }
+    // The box grows with the message, so every line can be read before copying. It is measured again when the
+    // column changes width; the progress line is watched, because it spans the column and never grows with the box.
+    function fitText() {
+      if (message.hidden) return;
+      text.style.height = '';
+      const edge = text.offsetHeight - text.clientHeight;
+      if (text.scrollHeight > text.clientHeight) text.style.height = `${text.scrollHeight + edge}px`;
+    }
+    new ResizeObserver(fitText).observe(progressLine);
+    section('checklist', L.navChecklist, { aside: L.checklistIntro, count: `0/${total}` }, progressLine, list, message);
+    paint();
   }
 
+  // ---- Changes (DESIGN.md 9.26) -------------------------------------------------------------------------
   function changes() {
     const items = asList(D.final.changes, 'final.json changes');
     if (!items.length) return;
     section('changes', L.navChanges, { count: items.length }, h('dl', { class: 'changes' }, items.map((c) =>
-      h('div', { class: 'change' }, h('dt', {}, c.title), h('dd', {}, c.detail ? rich(c.detail) : '')))));
+      h('div', { class: 'change grid' }, h('dt', {}, c.title), h('dd', {}, c.detail ? rich(c.detail) : '')))));
   }
 
   // ---- Compose ----------------------------------------------------------------------------------

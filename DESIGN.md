@@ -95,7 +95,7 @@ column-gap: var(--col-gap);
 | `sev` | `--col-1` 4.5rem | Glifo y palabra de gravedad |
 | `id` | `--col-2` 3rem | `F-001` |
 | `rule` | `--col-3` 7rem | Regla, hasta `SEARCH-02 +1` |
-| `text` | `minmax(0, 1fr)` | Título, tesis, texto del detalle, notas, resumen, cambios, puntos de verificación; 72ch como mucho (`--measure`) |
+| `text` | `minmax(0, 1fr)` | Título, tesis, texto del detalle, notas, resumen, cambios, puntos de verificación; 62ch como mucho (`--measure`): con las fuentes del sistema son unas 80 letras por línea, el tope de TEXT-01 (F-051) |
 | `file` | `--col-file`: `--col-5` 14rem, `auto` al plegarse | archivo:línea, «Elegir esta dirección», miniatura, pantalla de un punto de verificación |
 
 `--cols-lead` vale `[ctl] var(--col-0) [data sev]` y, bajo `.final`, `[ctl] var(--col-0) [data st] var(--col-st) [sev]`. `data` nombra el comienzo de las columnas de datos: los títulos de bloque van en `data / text` y los textos en `text / end`. Las piezas se colocan por nombre, nunca por número. Hueco entre columnas: `--col-gap` 12 px. `--lead-w` mide desde el borde hasta la línea `text` (`--lead-w-final` en el informe final) y sirve a lo que no es retícula, como la primera columna de la tabla de comprobaciones.
@@ -260,7 +260,7 @@ Debajo, `<iframe>` a todo el ancho de la columna, alto `--viewer-h` (`clamp(26re
 
 ### 9.15 Notas de la dirección (`.notes`)
 
-`<dl>` de filas de la retícula, 24 px bajo el visor y 16 px entre notas: `<dt>` en `data / text`, `--ink-2`; `<dd>` en `text / end`, a 72ch. La primera es la tesis a `--t-l`, interlineado 1,5. Solo se muestran las de la dirección del visor. En el teléfono, una columna.
+`<dl>` de filas de la retícula, 24 px bajo el visor y 16 px entre notas: `<dt>` en `data / text`, `--ink-2`; `<dd>` en `text / end`, a 62ch. La primera es la tesis a `--t-l`, interlineado 1,5. Solo se muestran las de la dirección del visor. En el teléfono, una columna.
 
 ### 9.16 Diálogo de elección (`dialog#choose`)
 
@@ -268,11 +268,11 @@ Debajo, `<iframe>` a todo el ancho de la columna, alto `--viewer-h` (`clamp(26re
 
 ### 9.17 Formulario «Ninguna de las tres» (`.retry`)
 
-`<form novalidate>` de la retícula, 48 px bajo las notas, 16 px entre filas. En `data / text`: `<h3>` «Ninguna de las tres» a `--t-m` 600 y su explicación en `--ink-2`, a 8 px. En `text / end`, a 72ch y con 16 px entre campos: «Por dónde tirar» (área de texto de tres filas, máximo 2000 caracteres, ayuda y línea de error), «Nivel de imaginación» (segmentado, Equilibrado marcado) y el botón secundario «Diseñar tres nuevas», alineado a la izquierda bajo los campos. Error descrito en 9.7.
+`<form novalidate>` de la retícula, 48 px bajo las notas, 16 px entre filas. En `data / text`: `<h3>` «Ninguna de las tres» a `--t-m` 600 y su explicación en `--ink-2`, a 8 px. En `text / end`, a 62ch y con 16 px entre campos: «Por dónde tirar» (área de texto de tres filas, máximo 2000 caracteres, ayuda y línea de error), «Nivel de imaginación» (segmentado, Equilibrado marcado) y el botón secundario «Diseñar tres nuevas», alineado a la izquierda bajo los campos. Error descrito en 9.7.
 
 ### 9.18 Mensaje para pegar (`.decision`)
 
-Fila de la retícula en `text / end`, a 72ch, con 8 px entre partes y 12 px arriba y 16 abajo. Sin sesión: «Esta página no está conectada a la sesión. Pega este mensaje en la conversación con Claude:» (o «La sesión ya no escucha esta página…»), un área de texto de solo lectura con el mensaje y «Copiar», que pasa a «Copiado» al copiar (con el portapapeles bloqueado, selecciona el texto). Al aparecer, la página se desplaza sin animar hasta él y el contenedor (`tabindex="-1"`) recibe el foco; un párrafo aparte `.sr-only` con `role="status"` anuncia «Mensaje listo para pegar: Elijo la dirección B (Instrumento).». Un segundo envío reemplaza el mensaje; nunca hay dos cajas. Con sesión: `.sent`, la marca de 14 px y «Enviado: dirección B, Instrumento. Claude sigue desde aquí.» en 600.
+Fila de la retícula en `text / end`, a 62ch, con 8 px entre partes y 12 px arriba y 16 abajo. Sin sesión: «Esta página no está conectada a la sesión. Pega este mensaje en la conversación con Claude:» (o «La sesión ya no escucha esta página…»), un área de texto de solo lectura con el mensaje y «Copiar», que pasa a «Copiado» al copiar (con el portapapeles bloqueado, selecciona el texto). Al aparecer, la página se desplaza sin animar hasta él y el contenedor (`tabindex="-1"`) recibe el foco; un párrafo aparte `.sr-only` con `role="status"` anuncia «Mensaje listo para pegar: Elijo la dirección B (Instrumento).». Un segundo envío reemplaza el mensaje; nunca hay dos cajas. Con sesión: `.sent`, la marca de 14 px y «Enviado: dirección B, Instrumento. Claude sigue desde aquí.» en 600.
 
 El mismo componente cierra la lista de verificación (9.31).
 
@@ -294,7 +294,7 @@ Fija arriba (bajo la barra en ventana estrecha), fondo `--bg`, `margin: 0 −8px
 
 Estados: hover fondo `--hover`; pulsado `--press`; foco 2 px `--focus` a −2 px; abierto, la costura recorre el borde izquierdo de la línea y de todo el detalle.
 
-Detalle (`.f-body`, fila de la retícula, relleno 8 8 24, 12 px entre partes): en `data / text`, `.f-facts` en `--ink-2` con 2 px entre líneas (tipo, «Requiere trabajo de backend» si aplica, «También incumple» a `--t-s` `--ink-3` y una regla en mono por línea); en `text`, `.f-text` a 72ch con 8 px entre párrafos (descripción; «Corrección propuesta:»; en el informe final «Qué se hizo:» para los resueltos con nota, F-063, y «Motivo:» para los aplazados; la ubicación `archivo:línea · selector` en mono). Las etiquetas van en 600 `--ink-2`. En `file`, la miniatura.
+Detalle (`.f-body`, fila de la retícula, relleno 8 8 24, 12 px entre partes): en `data / text`, `.f-facts` en `--ink-2` con 2 px entre líneas (tipo, «Requiere trabajo de backend» si aplica, «También incumple» a `--t-s` `--ink-3` y una regla en mono por línea); en `text`, `.f-text` a 62ch con 8 px entre párrafos (descripción; «Corrección propuesta:»; en el informe final «Qué se hizo:» para los resueltos con nota, F-063, y «Motivo:» para los aplazados; la ubicación `archivo:línea · selector` en mono). Las etiquetas van en 600 `--ink-2`. En `file`, la miniatura.
 
 Plegado (≤ 52rem, ≤ 60rem en el final): fila 1 triángulo, [estado], gravedad, id, regla y archivo:línea a la derecha; fila 2 el título en dos líneas como mucho; el detalle se apila en `data / end`, con los datos en una línea que salta y la miniatura a 20rem. Teléfono: fila 1 gravedad, id y regla (que puede saltar de línea), y en el final el estado al final; fila 2 el título; fila 3 la ruta completa con `overflow-wrap: anywhere`.
 
@@ -302,7 +302,7 @@ Filtrar oculta líneas y grupos sin animar, recalcula «N hallazgos» de cada gr
 
 ### 9.21 Miniatura de evidencia (`.f-shot`)
 
-`<button aria-label="Ampliar captura: F-001">` con la imagen a 4:3, `object-fit: cover` arriba a la izquierda, `alt=""`, `width`/`height` reservados, `loading="lazy"`. Ancho de la columna `file` (14rem); plegada, hasta 20rem. Borde 1 px `--img-edge`, fondo `--field`, `cursor: zoom-in`. Hover: borde `--ink-3`. Foco: 2 px `--focus` a +2 px.
+`<button aria-label="Ampliar captura: F-001">` con la imagen a 4:3, `object-fit: cover` arriba a la izquierda, `alt=""`, `width`/`height` reservados, `loading="lazy"`. Ancho de la columna `file` (14rem); plegada, hasta 20rem. Borde 1 px `--img-edge`, fondo `--field`, `cursor: zoom-in`. Hover: borde `--ink-3`. Foco: 2 px `--focus` a +2 px. Si el archivo no carga, la caja conserva su 4:3 con «La captura no ha cargado.» (`shotFailed`) y la ruta del archivo, y no hay botón de ampliar (F-043).
 
 ### 9.22 Visor de capturas (`dialog.lightbox`)
 
@@ -322,11 +322,11 @@ Las listas y el resumen salen ya completos de los datos incrustados: no hay esqu
 
 ### 9.25 Resumen (`.summary`, informe final)
 
-Primera sección de la columna principal, `id="summary"`. Fila de la retícula con 12 px entre filas: `<h2>` «Resumen» en `ctl / text`; los párrafos del resumen en `text / end` a 72ch, el primero a `--t-l` con interlineado 1,5 en la misma fila que el título. Las cifras del texto son las del informe; los recuentos que filtran están en el raíl.
+Primera sección de la columna principal, `id="summary"`. Fila de la retícula con 12 px entre filas: `<h2>` «Resumen» en `ctl / text`; los párrafos del resumen en `text / end` a 62ch, el primero a `--t-l` con interlineado 1,5 en la misma fila que el título. Las cifras del texto son las del informe; los recuentos que filtran están en el raíl.
 
 ### 9.26 Lista de cambios (`dl.changes`, informe final)
 
-Segunda sección. Una fila de la retícula por cambio, 16 px entre cambios, sin filetes: `<dt>` con el título en 600 en `data / text`; `<dd>` con el detalle en `text / end` a 72ch. En el teléfono, una columna.
+Segunda sección. Una fila de la retícula por cambio, 16 px entre cambios, sin filetes: `<dt>` con el título en 600 en `data / text`; `<dd>` con el detalle en `text / end` a 62ch. En el teléfono, una columna.
 
 ### 9.27 Bloque de comparación (`.route-block`, informe final)
 
@@ -360,7 +360,7 @@ En el teléfono (`main` ≤ 34rem; guía responsive-table) cada fila es un bloqu
 
 Cada punto es una fila de la retícula, alineada arriba, con 2 px arriba y abajo y 8 px entre filas internas:
 
-- En `text`: la instrucción (`.ck-text`, `id` propio), a 72ch, centrada en la altura de una fila de 24 px. `--ink-2` cuando la respuesta es «Funciona».
+- En `text`: la instrucción (`.ck-text`, `id` propio), a 62ch, centrada en la altura de una fila de 24 px. `--ink-2` cuando la respuesta es «Funciona».
 - En `file`: la pantalla del punto en `--ink-3` (vacía si no tiene). Al plegarse baja bajo la instrucción.
 - En `data / text`: `.ck-answers`, un `role="radiogroup"` con `aria-labelledby` hacia la instrucción y dos `label.choice`: «Funciona» y «Falla», 16 px entre ellas.
 - Con «Falla» marcada aparece debajo, en `text / end`, el campo «Qué has visto (opcional)», un área de texto de dos filas, con 8 px debajo (F-062).
@@ -432,6 +432,7 @@ El informe habla como una herramienta que entrega un resultado: frases cortas qu
 | `checklistMessage` | Mensaje para Claude con lo que has comprobado: | Message for Claude with what you checked: |
 | `checklistWorks` | funcionan | work |
 | `checklistFails` | falla / fallan | fails / fail |
+| `shotFailed` | La captura no ha cargado. | The screenshot did not load. |
 | `stateTitles` | títulos de cada estado de captura, en el manifiesto | titles of each capture state, in the manifest |
 
 ## 11. Desviaciones

@@ -92,7 +92,7 @@
     --cols-lead-final: [ctl] var(--col-0) [data st] var(--col-st) [sev];
     --lead-w: calc(var(--col-0) + var(--col-1) + var(--col-2) + var(--col-3) + 4 * var(--col-gap));
     --lead-w-final: calc(var(--lead-w) + var(--col-st) + var(--col-gap));
-    --measure: 72ch;
+    --measure: 62ch;
 
     /* ---- Shape, elevation, motion ------------------------------------------------------------------ */
     --radius: 0;
@@ -175,6 +175,8 @@
     --bar-total: calc(var(--bar) + env(safe-area-inset-top));
     /* The bar above a sample: a control and 8 px above and below it. */
     --sample-bar: calc(var(--control) + 2 * var(--s-2));
+    /* A sticky group head: 8 px above, one line of text, 4 px below. What takes focus in the list stops under it. */
+    --group-head-h: calc(var(--s-2) + var(--t-m) * var(--lh-text) + var(--s-1));
   }
 
   /* ==== Base ===================================================================================== */
@@ -221,8 +223,8 @@
 
   /* ---- The seam ---------------------------------------------------------------------------------- */
   /* 2 px of petrol at the leading edge of what is in hand. A border on a pseudo-element, so forced colours keep it as a line. */
-  .rail-list a { position: relative; }
-  .rail-list a[aria-current="true"]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0;
+  .rail-list a, .f { position: relative; }
+  .rail-list a[aria-current="true"]::before, .f[open]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0;
     border-inline-start: var(--seam-w) solid var(--seam); pointer-events: none; }
 
   /* ==== Controls (DESIGN.md 9.4 to 9.11) ========================================================== */
@@ -342,7 +344,7 @@
   .rail-meta dt { color: var(--ink-3); }
   .rail-meta dd { min-width: 0; color: var(--ink-2); font-family: var(--font-data); font-size: var(--t-s); overflow-wrap: anywhere; }
   .rail-meta dd.text { font-family: var(--font-text); }
-  /* Search and filters (the next task fills them): a <search> with one .rail-group per filter. */
+  /* Search and filters: a <search> with the field and one .rail-group per filter, each a list of links with counts. */
   .rail-search { display: grid; gap: var(--s-4); }
   .rail-group { display: grid; gap: var(--s-0); }
   .rail-label { color: var(--ink-3); font-size: var(--t-s); }
@@ -489,55 +491,126 @@
   .note dt { margin-bottom: var(--s-1); color: var(--ink-2); font-size: var(--t-s); font-weight: var(--w-strong); }
   .note dd { margin: 0; max-width: var(--measure); }
 
-  /* ---- Findings ---------------------------------------------------------------------------------- */
-  .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-4); padding: var(--s-3) 0 var(--s-4); background: var(--bg); }
-  @media (min-width: 64rem) {
-    .filters { position: sticky; top: 0; z-index: var(--z-sticky); }
-    .filters.is-stuck { box-shadow: 0 var(--line-w) 0 var(--stuck-edge); }
-  }
-  .filters .select { min-width: var(--col-3); max-width: var(--col-5); }
-  .filters .search { width: var(--col-5); max-width: 100%; }
-  @media (max-width: 40rem) {
-    .filters .field { flex: 1 1 var(--col-3); }
-    .filters .field-search { flex-basis: 100%; }
-    .filters .select, .filters .search { width: 100%; max-width: none; }
-  }
+  /* ---- Findings (DESIGN.md 9.19 to 9.24) ---------------------------------------------------------- */
+  /* No block uses content-visibility: with 24 px lines the whole list is about 7,000 px tall, and a section
+     link always lands where it points (DESIGN.md 5, F-057). */
 
-  .group { margin-top: var(--s-7); }
-  .group:first-child { margin-top: var(--s-5); }
-  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); padding-bottom: var(--s-3);
-    border-bottom: var(--line-w) solid var(--ink); }
-  .group-head h3 { font-size: var(--t-m); }
-  .group-head code { color: var(--ink-3); }
-  .group-count { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  /* The head of a screen: its name, its path unless it is "/", and in the list its count. The findings groups
+     hold it at the top while their lines pass under it; the before-and-after blocks use the same head (F-009). */
+  .group + .group { margin-top: var(--s-4); }
+  .group-head { align-items: baseline; padding-bottom: var(--s-2); }
+  .group-head h3 { grid-column: data / text; font-size: var(--t-m); }
+  .group-path { grid-column: text; color: var(--ink-3); overflow-wrap: anywhere; }
+  .group-n { grid-column: file; color: var(--ink-2); }
+  .group-head[data-stick] { position: sticky; top: 0; z-index: var(--z-sticky); margin: 0 calc(var(--s-2) * -1);
+    padding: var(--s-2) var(--s-2) var(--s-1); background: var(--bg); }
+  .group-head.is-stuck { box-shadow: 0 var(--line-w) 0 var(--stuck-edge); }
 
-  .finding { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-5) 0; border-bottom: var(--line-w) solid var(--img-edge); }
-  @media (min-width: 50rem) { .finding { grid-template-columns: var(--col-3) minmax(0, 1fr) var(--col-5); gap: var(--s-5); } }
-  .f-meta { display: flex; flex-wrap: wrap; align-content: start; gap: var(--s-1) var(--s-4); color: var(--ink-2); font-size: var(--t-s); }
-  @media (min-width: 50rem) { .f-meta { flex-direction: column; gap: var(--s-1); } }
-  .f-id { color: var(--ink); font-family: var(--font-data); }
-  .f-body { min-width: 0; }
-  .f-body > * + * { margin-top: var(--s-2); }
-  .finding h4 { font-size: var(--t-l); line-height: var(--lh-tight); }
-  .f-rules { color: var(--ink-2); font-size: var(--t-s); }
-  .f-rules code { color: var(--ink); }
-  .f-body p { max-width: var(--measure); }
+  /* A finding is one diagnostic line that opens in place. It reaches 8 px past the column on each side, so
+     hover, focus and the seam frame the whole line. Tabbing or a link to it never leaves it under the
+     sticky group head (BAR-07, F-046). */
+  .f { margin-inline: calc(var(--s-2) * -1); scroll-margin-top: var(--group-head-h); }
+  .group :focus { scroll-margin-top: calc(var(--group-head-h) + var(--s-2)); }
+  .f > summary { display: block; padding: 0 var(--s-2); list-style: none; cursor: pointer; }
+  .f > summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) and (pointer: fine) { .f > summary:hover { background: var(--hover); } }
+  .f > summary:active { background: var(--press); }
+  .f > summary:focus-visible { outline-offset: calc(var(--focus-w) * -1); }
+  .f-line { align-items: center; min-height: var(--row); white-space: nowrap; }
+  .f-line > * { min-width: 0; }
+  .f-line .tw { grid-column: ctl; }
+  .f-line .f-st { grid-column: st; }
+  .f-line .sev { grid-column: sev; }
+  .f-id { grid-column: id; color: var(--ink); font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+  .f-rule { grid-column: rule; color: var(--ink-2); font-family: var(--font-data); }
+  /* Ids and rules are never cut: their columns hold the longest one, "SEARCH-02 +1". */
+  .f-rule .more, .f-rule .none { color: var(--ink-3); }
+  .f-title { grid-column: text; overflow: hidden; text-overflow: ellipsis; }
+  .tw { flex: none; width: var(--icon-s); height: var(--icon-s); color: var(--ink-3); fill: currentColor; }
+  .f[open] .tw { rotate: 90deg; color: var(--ink); }
+  /* The folder gives way first; the file name and its line always stay whole. */
+  .f-file { grid-column: file; display: flex; overflow: hidden; color: var(--ink-3); font-family: var(--font-data); }
+  .f-file .dir { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .f-file .base { flex: none; color: var(--ink-2); }
+
+  /* The detail: facts under the data columns, the text in the text column, the screenshot in the file column. */
+  .f-body { row-gap: var(--s-3); align-items: start; padding: var(--s-2) var(--s-2) var(--s-5); }
+  .f-facts { grid-column: data / text; display: grid; gap: var(--s-0); color: var(--ink-2); }
+  .f-facts .also { margin-top: var(--s-2); color: var(--ink-3); font-size: var(--t-s); }
+  .f-text { grid-column: text; display: grid; gap: var(--s-2); max-width: var(--measure); }
   .f-label { color: var(--ink-2); font-weight: var(--w-strong); }
-  .f-file { color: var(--ink-2); font-family: var(--font-data); font-size: var(--t-s); overflow-wrap: anywhere; }
-  .f-shot { display: block; align-self: start; width: 100%; max-width: var(--shot-max); padding: 0; overflow: hidden;
-    border: var(--line-w) solid var(--img-edge); border-radius: var(--radius); background: var(--field); cursor: zoom-in; }
-  @media (hover: hover) and (pointer: fine) { .f-shot:hover { border-color: var(--ink-3); } }
+  .f-where { color: var(--ink-3); }
+  .f-where code { color: var(--ink-2); }
+
+  /* Evidence thumbnail: the screenshot at 4:3 with its size reserved, on --field while it loads (DESIGN.md 9.21, 9.24). */
+  .f-shot { grid-column: file; display: block; width: 100%; padding: 0; border: var(--line-w) solid var(--img-edge); border-radius: var(--radius);
+    background: var(--field); }
   .f-shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; }
-  .empty { padding: var(--s-6) 0; color: var(--ink-2); }
-  .empty .linkish { margin-left: var(--s-2); }
+  button.f-shot { cursor: zoom-in; }
+  @media (hover: hover) and (pointer: fine) { button.f-shot:hover { border-color: var(--ink-3); } }
+  /* A screenshot that did not load keeps the box and says so, with the file it looked for (F-043). */
+  .f-shot-failed { display: grid; align-content: center; gap: var(--s-1); aspect-ratio: 4 / 3; padding: var(--s-3); color: var(--ink-2);
+    font-size: var(--t-s); }
+  .f-shot-failed code { color: var(--ink-3); overflow-wrap: anywhere; }
+
+  /* Empty list: what happened and, for filters, the way back (DESIGN.md 9.23). */
+  .empty { row-gap: var(--s-2); padding: var(--s-6) 0; }
+  .empty > * { grid-column: text / end; }
+  .empty p { color: var(--ink-2); }
+
+  /* Under 64rem the group heads stop under the bar, and so does what takes focus in the list. */
+  @media (max-width: 63.99rem) {
+    .group-head[data-stick] { top: var(--bar-total); }
+    .f { scroll-margin-top: calc(var(--bar-total) + var(--group-head-h)); }
+    .group :focus { scroll-margin-top: calc(var(--bar-total) + var(--group-head-h) + var(--s-2)); }
+  }
+
+  /* Main column under 52rem (60rem in the final report): each line folds onto two rows. Row one keeps the
+     severity, id, rule and file:line; the title moves under them, two lines at most. The detail stacks. */
+  @container main (max-width: 52rem) {
+    .group-n { justify-self: end; }
+    .f-line { row-gap: var(--s-0); padding-block: var(--s-1); }
+    .f-line > * { grid-row: 1; }
+    .f-file { justify-self: end; }
+    .f-title { grid-area: 2 / data / 3 / end; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+    .f-facts, .f-text, .f-shot { grid-column: data / end; }
+    .f-facts { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
+    .f-facts .also { margin-top: 0; font-size: var(--t-m); }
+    .f-shot { width: min(100%, var(--shot-max)); }
+  }
+  @container main (max-width: 60rem) {
+    .final .group-n { justify-self: end; }
+    .final .f-line { row-gap: var(--s-0); padding-block: var(--s-1); }
+    .final .f-line > * { grid-row: 1; }
+    .final .f-file { justify-self: end; }
+    .final .f-title { grid-area: 2 / data / 3 / end; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+    .final .f-facts, .final .f-text, .final .f-shot { grid-column: data / end; }
+    .final .f-facts { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); }
+    .final .f-facts .also { margin-top: 0; font-size: var(--t-m); }
+    .final .f-shot { width: min(100%, var(--shot-max)); }
+  }
+  /* A phone: three rows per finding, nothing cut. Row one: severity, id and rule (and the status at its end in
+     the final report). Row two: the title. Row three: the full path. */
+  @container main (max-width: 34rem) {
+    .empty { grid-template-columns: minmax(0, 1fr); }
+    .empty > * { grid-column: 1; }
+    .group-head { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-3); }
+    .group-head h3 { grid-column: 1; }
+    .group-path { grid-column: 2; }
+    .group-n { grid-column: 3; }
+    .f-line { grid-template-columns: [ctl] var(--col-0) [data sev] var(--col-1) [id] var(--col-2) [rule text file] minmax(0, 1fr) [end]; padding-block: var(--s-2); }
+    .f-rule { white-space: normal; }
+    .f-file { grid-area: 3 / data / 4 / end; justify-self: start; display: block; white-space: normal; overflow-wrap: anywhere; }
+    .f-file .dir { overflow: visible; }
+    .f-body { grid-template-columns: [ctl] var(--col-0) [data text file] minmax(0, 1fr) [end]; }
+    .final .f-line { grid-template-columns: [ctl] var(--col-0) [data sev] var(--col-1) [id] var(--col-2) [rule text file] minmax(0, 1fr) [st] auto [end]; }
+    .final .f-line .f-st { grid-area: 1 / st; }
+    .final .f-file { grid-area: 3 / data / 4 / end; justify-self: start; }
+  }
 
   /* ---- Before and after -------------------------------------------------------------------------- */
   .route-block { margin-top: var(--s-7); }
   .route-block:first-of-type { margin-top: 0; }
-  .route-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); padding-bottom: var(--s-3);
-    border-bottom: var(--line-w) solid var(--ink); }
-  .route-head h3 { font-size: var(--t-m); }
-  .route-head code { color: var(--ink-3); }
   .dims { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); margin: var(--s-4) 0; }
   .stage { --scale: 1; }
   .ba, .ba-side { --vw: 1440; position: relative; width: calc(var(--vw) * var(--scale) * 1px); max-width: 100%; }
@@ -604,8 +677,16 @@
     min-width: min(var(--dialog-w), calc(100vw - var(--viewport-margin))); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); }
   .dialog-bar p { min-width: 0; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
   .dialog-bar p strong { color: var(--ink); font-weight: var(--w-strong); }
-  .dialog-body { min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--bg); }
-  .dialog-body img { display: block; max-width: 100%; height: auto; }
+  /* Screenshot viewer (DESIGN.md 9.22): the id and the title over the screenshot at its own size, as wide as the
+     dialog at most; the body scrolls on its own. */
+  .lightbox { max-width: min(var(--lightbox-max), calc(100vw - var(--viewport-margin))); max-height: calc(100dvh - var(--viewport-margin)); overflow: hidden; }
+  .lightbox[open] { display: flex; flex-direction: column; }
+  .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+    min-width: min(var(--dialog-w), calc(100vw - var(--viewport-margin))); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); }
+  .lightbox-bar p { min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+  .lightbox-bar strong { color: var(--ink); font-family: var(--font-data); font-weight: var(--w-regular); }
+  .lightbox-body { min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--bg); }
+  .lightbox-body img { display: block; max-width: 100%; height: auto; }
 
   /* ==== Forced colours: what is selected, the seam and severity survive without the palette (PAGE-19) == */
   @media (forced-colors: active) {
@@ -619,7 +700,7 @@
     .sev-glyph rect.on { fill: CanvasText; }
     .rail-list a[aria-current="true"] .sev-glyph rect.on { fill: HighlightText; }
     .btn-primary { border-color: ButtonText; }
-    .f-shot, .sample, .ba-scroll { border-color: CanvasText; }
+    .f-shot, .lightbox, .sample, .ba-scroll { border-color: CanvasText; }
     .ba-handle::before { background: CanvasText; }
     .ba-knob { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
   }
@@ -639,14 +720,14 @@
     <div class="drawer-head"><p id="drawer-title"></p><button class="btn" id="rail-close" type="button"></button></div>
     <div class="rail-about"><p class="rail-kind" id="rail-kind"></p><dl class="rail-meta" id="rail-meta"></dl></div>
     <nav id="bar-nav"><ul class="rail-list" id="rail-sections"></ul></nav>
-    <!-- Next task: «Buscar hallazgos» and the filters go here, as <search class="rail-search"> with one .rail-group per filter. -->
+    <!-- The findings section appends «Buscar hallazgos» and the filters here, as <search class="rail-search">. -->
   </div>
 </header>
 <main id="main"></main>
 </div>
-<dialog id="lightbox" aria-labelledby="lightbox-title">
-  <div class="dialog-bar"><p id="lightbox-title"></p><button id="lightbox-close" class="btn" type="button"></button></div>
-  <div class="dialog-body" id="lightbox-body"></div>
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title" closedby="any">
+  <div class="lightbox-bar"><p id="lightbox-title"></p><button id="lightbox-close" class="btn" type="button" autofocus></button></div>
+  <div class="lightbox-body" id="lightbox-body"></div>
 </dialog>
 <script id="data" type="application/json">__OVERHAUL_DATA__</script>
 <script>
@@ -726,10 +807,15 @@
   }
   const statusIcon = { pass: 'check', resolved: 'check', fail: 'cross', open: 'cross', deferred: 'dash', wontfix: 'dash', notrun: 'dash' };
   const label = (key) => L[key] || key;
+  // A finding with no route belongs to the whole app. It gets a value of its own, so «Toda la app» filters and
+  // is written to the fragment as route=_app, and «Todos» is the only empty value (F-001).
+  const APP = '_app';
+  const routeKey = (route) => route || APP;
+  const isApp = (id) => !id || id === APP;
   const routeInfo = (id) => D.routes.find((r) => r && r.id === id) || {};
-  const routeTitle = (id) => routeInfo(id).title || id || L.allPages;
-  const routePath = (id) => routeInfo(id).path || '';
-  const routeRank = (id) => (id ? (D.routes.findIndex((r) => r && r.id === id) + 1 || D.routes.length + 1) : 0);
+  const routeTitle = (id) => (isApp(id) ? L.allPages : routeInfo(id).title || id);
+  const routePath = (id) => (isApp(id) ? '' : routeInfo(id).path || '');
+  const routeRank = (id) => (isApp(id) ? 0 : D.routes.findIndex((r) => r && r.id === id) + 1 || D.routes.length + 1);
   // Backticks in findings mark code: `.btn` becomes <code>.btn</code>.
   const rich = (text) => String(text ?? '').split(/`([^`]+)`/).map((part, i) => (i % 2 ? h('code', {}, part) : part));
   const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (whole, key) => (key in values ? values[key] : whole));
@@ -767,6 +853,51 @@
     return visibleName ? h('div', { class: 'field' }, h('span', { class: 'label', id: nameId }, name), group) : group;
   }
 
+  // The head of a screen's block (DESIGN.md 9.19): its name, its path unless it is "/" (F-070) and, when
+  // given, a count. The findings groups hold it sticky, after a one-pixel sentinel; the before-and-after
+  // blocks use the same head as it is (F-009).
+  function screenHead(route, { id, count, stick = false } = {}) {
+    const path = routePath(route);
+    const head = h('div', { class: 'group-head grid', 'data-stick': stick ? '' : null },
+      h('h3', { id }, routeTitle(route)),
+      path && path !== '/' && h('code', { class: 'group-path' }, path),
+      count !== undefined && h('span', { class: 'group-n' }, count));
+    return stick ? [h('i', { class: 'stick-mark', 'aria-hidden': 'true' }), head] : head;
+  }
+
+  // The triangle of a finding line: 10 px, pointing right; open, the stylesheet turns it down.
+  function twisty() {
+    const svg = document.createElementNS(SVG, 'svg');
+    for (const [k, v] of Object.entries({ viewBox: '0 0 10 10', width: 10, height: 10, class: 'tw', 'aria-hidden': 'true', focusable: 'false' })) svg.setAttribute(k, v);
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', 'M2.5 1 8 5l-5.5 4z');
+    svg.append(path);
+    return svg;
+  }
+
+  // Light dismiss (guide light-dismiss-a-dialog): closedby="any" closes a modal dialog on a click outside it.
+  // Where the browser lacks closedBy (Safari), the same rule by hand: the dialog closes only when both the
+  // press and the release land outside its box, so a selection dragged out of a field does not close it (F-003).
+  function lightDismiss(dialog, allowed = () => true) {
+    dialog.setAttribute('closedby', 'any');
+    if ('closedBy' in HTMLDialogElement.prototype) return;
+    const outside = (event) => {
+      const r = dialog.getBoundingClientRect();
+      return event.target === dialog && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom);
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (event) => { pressedOutside = outside(event); });
+    dialog.addEventListener('click', (event) => {
+      const close = pressedOutside && outside(event) && allowed();
+      pressedOutside = false;
+      if (close) dialog.close();
+    });
+  }
+
+  // Sticky blocks found by watchStuck() further down; declared here because the findings list redraws its
+  // sticky group heads before the rest of the page is composed.
+  let stuckWatchers = [];
+
   // ---- URL fragment -----------------------------------------------------------------------------
   // One fragment carries the whole view: "#<section>?direction=b&severity=high&q=…". The part before
   // "?" is where the reader was last working; the parameters keep the carousel and the filters, so a
@@ -787,20 +918,38 @@
   const appliers = [];
   readHash();
 
-  // ---- Lightbox ---------------------------------------------------------------------------------
+  // ---- Screenshot viewer ----------------------------------------------------------------------------
+  // A native modal dialog (DESIGN.md 9.22): «Cerrar» takes focus, Esc, «Cerrar» and a click outside close it.
+  // Focus goes back to the thumbnail by script as well, because Safari does not focus a button on click and
+  // its own restoration would land elsewhere.
   const lightbox = document.getElementById('lightbox');
   const lightboxBody = document.getElementById('lightbox-body');
   let lightboxTrigger = null;
   document.getElementById('lightbox-close').textContent = L.close;
   document.getElementById('lightbox-close').addEventListener('click', () => lightbox.close());
-  lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
+  lightDismiss(lightbox);
   lightbox.addEventListener('close', () => { if (lightboxTrigger && lightboxTrigger.isConnected) lightboxTrigger.focus(); });
   function enlarge(src, id, caption, trigger) {
     lightboxTrigger = trigger;
-    lightboxBody.replaceChildren(h('img', { src, alt: caption ? `${id} · ${caption}` : id }));
+    lightboxBody.replaceChildren(h('img', { src, alt: caption ? `${id} · ${caption}` : String(id ?? '') }));
     lightboxBody.scrollTop = 0;
-    document.getElementById('lightbox-title').replaceChildren(h('strong', {}, id), caption ? ` · ${caption}` : '');
+    document.getElementById('lightbox-title').replaceChildren(h('strong', {}, id), ...(caption ? [' · ', ...rich(caption)] : []));
     lightbox.showModal();
+  }
+
+  // Evidence thumbnail (DESIGN.md 9.21): a button with the screenshot at 4:3, its size reserved so nothing moves
+  // while it loads. A file that fails to load leaves the same box saying so, never a broken image, and there
+  // is nothing to enlarge (F-043).
+  function evidenceThumb(f, src) {
+    const caption = [f.rule, f.title].filter(Boolean).join(' · ');
+    const img = h('img', { src, alt: '', width: '224', height: '168', loading: 'lazy', decoding: 'async' });
+    const button = h('button', { class: 'f-shot', type: 'button', 'aria-label': `${L.enlarge}: ${f.id}`,
+      onclick: () => enlarge(src, f.id, caption, button) }, img);
+    img.addEventListener('error', () => button.replaceWith(shotFailed(src)), { once: true });
+    return button;
+  }
+  function shotFailed(src) {
+    return h('div', { class: 'f-shot f-shot-failed' }, h('p', {}, L.shotFailed), h('code', {}, String(src).replace(/^(\.\.\/)+/, '')));
   }
 
   // ---- Sections -----------------------------------------------------------------------------------
@@ -927,7 +1076,7 @@
         h('div', { class: 'field' }, h('label', { class: 'label', for: 'choose-note' }, L.chooseNote), note,
           h('p', { class: 'hint', id: 'choose-note-hint' }, L.chooseNoteHint)),
         h('div', { class: 'decide-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => dialog.close() }, L.cancel), confirm)));
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    lightDismiss(dialog);
     dialog.addEventListener('close', () => { if (chooseTrigger && chooseTrigger.isConnected && !chooseTrigger.disabled) chooseTrigger.focus(); });
     document.body.append(dialog);
 
@@ -1143,113 +1292,206 @@
   }
 
   // ---- Findings ---------------------------------------------------------------------------------
+  // One diagnostic line per finding, which opens in place (DESIGN.md 9.19 to 9.23). The search and the filters
+  // live in the rail as lists with counts; the fragment keeps their values ("#findings?severity=high&q=…"), so
+  // a reload or a shared link returns to the same list.
   function findings() {
     const filterKeys = isFinal ? ['status', 'severity', 'kind', 'route'] : ['severity', 'kind', 'route'];
     const keys = [...filterKeys, 'q'];
-    const valueOf = (f, key) => (key === 'status' ? f.status || 'open' : key === 'route' ? f.route || '' : String(f[key] ?? ''));
+    const valueOf = (f, key) => (key === 'status' ? f.status || 'open' : key === 'route' ? routeKey(f.route) : String(f[key] ?? ''));
     const alsoOf = (f) => (Array.isArray(f.alsoRules) ? f.alsoRules.filter(Boolean) : []);
     const known = {
-      status: ['open', 'resolved', 'deferred', 'wontfix'],
+      status: ['resolved', 'open', 'deferred', 'wontfix'],
       severity: ['high', 'medium', 'low'],
       kind: ['visual', 'behavior', 'code'],
-      route: [...new Set(D.findings.map((f) => f.route || ''))].sort((a, b) => routeRank(a) - routeRank(b)),
+      route: [...new Set(D.findings.map((f) => routeKey(f.route)))].sort((a, b) => routeRank(a) - routeRank(b)),
     };
+    // Estado lists Resuelto, Abierto and Aplazado even at 0; any other value shows when some finding has it.
+    const always = { status: ['resolved', 'open', 'deferred'] };
     const tallyOf = (key, value) => D.findings.filter((f) => valueOf(f, key) === value).length;
     const active = {};
     const readParams = () => { for (const key of keys) active[key] = view.params.get(key) || ''; };
     readParams();
 
-    const list = h('div', {});
-    // The head of the section says how many are on show; «Quitar filtros» appears with any filter on.
-    const shown = h('span', { role: 'status' });
-    const selects = {};
-    const controls = filterKeys.map((key) => {
-      selects[key] = h('select', { class: 'select', id: `filter-${key}`, onchange: (event) => { active[key] = event.target.value; draw(); commit(false); } },
-        h('option', { value: '' }, L.all),
-        known[key].filter((value) => tallyOf(key, value) > 0 || active[key] === value)
-          .map((value) => h('option', { value }, `${key === 'route' ? routeTitle(value) : label(value)} (${tallyOf(key, value)})`)));
-      return h('div', { class: 'field' }, h('label', { class: 'label', for: `filter-${key}` }, label(key)), selects[key]);
-    });
-    let timer;
+    // ---- In the rail: «Buscar hallazgos» and one list of links per filter (DESIGN.md 9.1, 9.2, 9.7) ----
     const search = h('input', { id: 'filter-q', class: 'input search', type: 'search', autocomplete: 'off', spellcheck: 'false',
-      placeholder: L.searchPlaceholder, oninput: (event) => {
-        clearTimeout(timer);
-        // 250 ms debounce: long enough to skip per-keystroke redraws, short enough to feel live.
-        timer = setTimeout(() => { active.q = event.target.value.trim(); draw(); commit(false); }, 250);
-      } });
-    const clearAll = () => { for (const key of keys) active[key] = ''; syncControls(); draw(); commit(false); search.focus(); };
+      placeholder: L.searchPlaceholder });
+    const filterLinks = [];
+    const whatOf = (key, value) => {
+      if (!value) return L.all;
+      if (key === 'severity') return h('span', { class: `sev sev-${value}` }, sevGlyph(value), label(value));
+      if (key === 'status') return h('span', { class: `st st-${value}` }, icon(statusIcon[value] || 'dash', 12), label(value));
+      return key === 'route' ? routeTitle(value) : label(value);
+    };
+    const filterGroups = filterKeys.map((key) => {
+      const values = known[key].filter((value) => tallyOf(key, value) > 0 || (always[key] || []).includes(value) || active[key] === value);
+      const items = ['', ...values].map((value) => {
+        const link = h('a', { href: '#findings', 'data-key': key, 'data-value': value, 'aria-current': 'false', onclick: pick },
+          h('span', { class: 'what' }, whatOf(key, value)), h('span', { class: 'n' }, value ? tallyOf(key, value) : D.findings.length));
+        filterLinks.push(link);
+        return h('li', {}, link);
+      });
+      return h('div', { class: 'rail-group' }, h('p', { class: 'rail-label', id: `filter-${key}-label` }, label(key)),
+        h('ul', { class: 'rail-list', id: `filter-${key}`, 'aria-labelledby': `filter-${key}-label` }, items));
+    });
+    const railSearch = h('search', { class: 'rail-search', 'aria-label': L.filterFindings },
+      h('div', { class: 'field' }, h('label', { class: 'rail-label', for: 'filter-q' }, L.search), search), filterGroups);
+
+    // ---- In the head of the section: how many are on show, and «Quitar filtros» with any filter on ----
+    const shown = h('span', { role: 'status' });
     const clear = h('button', { class: 'linkish', type: 'button', onclick: clearAll }, L.clearFilters);
     // With Estado = Aplazado, one line says why they stayed.
     const deferredNote = isFinal ? h('p', { class: 'sec-note', hidden: true }, L.deferredIntro) : null;
-    function syncControls() {
-      for (const key of filterKeys) selects[key].value = active[key];
-      search.value = active.q;
-    }
-    function commit(push) {
-      for (const key of keys) { if (active[key]) view.params.set(key, active[key]); else view.params.delete(key); }
-      writeHash('findings', push);
-    }
+    const list = h('div', {});
 
+    // ---- The lines. Each one is built once, so a finding that is open stays open while the filters change. ----
     function row(f) {
-      const shot = f.evidence && f.evidence.shot;
       const status = f.status || 'open';
       const also = alsoOf(f);
-      return h('article', { class: 'finding', 'aria-labelledby': `${f.id}-t` },
-        h('div', { class: 'f-meta' },
-          h('span', { class: 'f-id' }, f.id),
-          h('span', { class: `sev sev-${f.severity}` }, sevGlyph(f.severity), h('span', {}, `${label(f.severity)}`), h('span', { class: 'sr-only' }, ` (${L.severity})`)),
-          h('span', {}, label(f.kind)),
-          isFinal && h('span', { class: `st st-${status}` }, icon(statusIcon[status] || 'dash', 12), label(status)),
-          f.needsBackend && h('span', {}, L.needsBackend)),
-        h('div', { class: 'f-body' },
-          h('h4', { id: `${f.id}-t` }, rich(f.title || '')),
-          (f.rule || also.length > 0) && h('p', { class: 'f-rules' },
-            f.rule && h('code', {}, f.rule),
-            also.length > 0 && [f.rule ? ' · ' : '', `${L.alsoRules}: `, also.map((r, i) => [i ? ', ' : '', h('code', {}, r)])]),
-          f.detail && h('p', {}, rich(f.detail)),
-          f.fix && h('p', {}, h('span', { class: 'f-label' }, `${L.fix}: `), rich(f.fix)),
-          f.deferredReason && h('p', {}, h('span', { class: 'f-label' }, `${L.reason}: `), rich(f.deferredReason)),
-          f.file && h('p', { class: 'f-file' }, f.line ? `${f.file}:${f.line}` : f.file)),
-        shot ? h('button', { class: 'f-shot', type: 'button', 'aria-label': `${L.enlarge}: ${f.id}`,
-          onclick: (event) => enlarge(shot, f.id, [f.rule, f.title].filter(Boolean).join(' · '), event.currentTarget) },
-        h('img', { src: shot, alt: '', loading: 'lazy', decoding: 'async' })) : h('div', { 'aria-hidden': 'true' }));
+      const where = f.file ? `${f.file}${f.line ? `:${f.line}` : ''}` : '';
+      const cut = where.lastIndexOf('/') + 1;
+      // The final report says what was done for a resolved finding (F-063), and why one was left for later.
+      const done = status === 'resolved' ? f.statusNote : null;
+      const reason = f.deferredReason || (status === 'deferred' || status === 'wontfix' ? f.statusNote : null);
+      const shot = f.evidence && f.evidence.shot;
+      const labelled = (name, text) => h('p', {}, h('span', { class: 'f-label' }, `${name}:`), ' ', rich(text));
+      const line = h('span', { class: 'f-line grid' },
+        twisty(),
+        isFinal && h('span', { class: `f-st st st-${status}` }, icon(statusIcon[status] || 'dash', 12), label(status)),
+        h('span', { class: `sev sev-${f.severity}` }, sevGlyph(f.severity), label(f.severity)),
+        h('span', { class: 'f-id' }, f.id),
+        h('span', { class: 'f-rule' }, f.rule || h('span', { class: 'none' }, L.noRule),
+          also.length > 0 && [h('span', { class: 'more', 'aria-hidden': 'true' }, ` +${also.length}`),
+            h('span', { class: 'sr-only' }, fill(L.andMore, { n: also.length }))]),
+        h('span', { class: 'f-title' }, rich(f.title || '')),
+        h('span', { class: 'f-file', title: where || null }, cut > 0 && h('span', { class: 'dir' }, where.slice(0, cut)),
+          where && h('span', { class: 'base' }, where.slice(cut))));
+      return h('details', { class: 'f', id: f.id ? String(f.id) : null },
+        h('summary', {}, line),
+        h('div', { class: 'f-body grid' },
+          h('div', { class: 'f-facts' }, h('p', {}, label(f.kind)), f.needsBackend && h('p', {}, L.needsBackend),
+            also.length > 0 && [h('p', { class: 'also' }, L.alsoRules), also.map((rule) => h('p', {}, h('code', {}, rule)))]),
+          h('div', { class: 'f-text' },
+            f.detail && h('p', {}, rich(f.detail)),
+            f.fix && labelled(L.fix, f.fix),
+            done && labelled(L.whatWasDone, done),
+            reason && labelled(L.reason, reason),
+            (where || f.selector) && h('p', { class: 'f-where' }, where && h('code', {}, where), where && f.selector && ' · ',
+              f.selector && h('code', {}, f.selector))),
+          shot && evidenceThumb(f, shot)));
     }
+    const rows = new Map(D.findings.map((f) => [f, row(f)]));
+    const byId = new Map(D.findings.map((f) => [String(f.id).toLowerCase(), f]));
+    // The search reads the id, the rules, the title, the detail, the fix, the notes and the file.
+    const texts = new Map(D.findings.map((f) => [f,
+      [f.id, f.rule, ...alsoOf(f), f.title, f.detail, f.fix, f.statusNote, f.deferredReason, f.file].map((text) => String(text ?? '').toLowerCase()).join('\n')]));
 
     const order = { high: 0, medium: 1, low: 2 };
     function draw() {
       const q = active.q.toLowerCase();
       const visible = D.findings.filter((f) =>
-        filterKeys.every((key) => !active[key] || valueOf(f, key) === active[key]) &&
-        (!q || [f.id, f.rule, ...alsoOf(f), f.title, f.detail, f.fix, f.file].some((text) => String(text || '').toLowerCase().includes(q))));
-      shown.textContent = `${visible.length} ${L.ofWord} ${findingsCount(D.findings.length)}`;
-      clear.hidden = !Object.values(active).some(Boolean);
+        filterKeys.every((key) => !active[key] || valueOf(f, key) === active[key]) && (!q || texts.get(f).includes(q)));
+      shown.textContent = D.findings.length ? `${visible.length} ${L.ofWord} ${findingsCount(D.findings.length)}` : findingsCount(0);
+      clear.hidden = !keys.some((key) => active[key]);
       if (deferredNote) deferredNote.hidden = active.status !== 'deferred';
+      // A search for a finding's id opens it.
+      const named = q && byId.get(q);
+      if (named && visible.includes(named)) rows.get(named).open = true;
       if (!visible.length) {
         list.replaceChildren(D.findings.length
-          ? h('p', { class: 'empty' }, L.noResults, h('button', { class: 'linkish', type: 'button', onclick: clearAll }, L.clearFilters))
-          : h('p', { class: 'empty' }, L.noFindings));
-        return;
+          ? h('div', { class: 'empty grid' }, h('p', {}, L.noResults), h('p', {}, h('button', { class: 'btn', type: 'button', onclick: clearAll }, L.clearFilters)))
+          : h('div', { class: 'empty grid' }, h('p', {}, L.noFindings)));
+      } else {
+        // Groups in the order of the tour, «Toda la app» first; lines by severity, then by id.
+        const groups = new Map();
+        for (const f of [...visible].sort((a, b) => routeRank(routeKey(a.route)) - routeRank(routeKey(b.route)))) {
+          const key = routeKey(f.route);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(f);
+        }
+        list.replaceChildren(...[...groups].map(([route, items]) => h('div', { class: 'group' },
+          screenHead(route, { id: `g-${route}`, count: findingsCount(items.length), stick: true }),
+          items.sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3) || String(a.id).localeCompare(String(b.id)))
+            .map((f) => rows.get(f)))));
       }
-      const groups = new Map();
-      for (const f of [...visible].sort((a, b) => routeRank(a.route) - routeRank(b.route))) {
-        const key = f.route || '';
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(f);
-      }
-      list.replaceChildren(...[...groups].map(([route, items]) =>
-        h('section', { class: 'group', 'aria-label': routeTitle(route) },
-          h('header', { class: 'group-head' }, h('h3', {}, routeTitle(route)), routePath(route) && h('code', {}, routePath(route)),
-            h('span', { class: 'group-count' }, findingsCount(items.length))),
-          items.sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3) || String(a.id).localeCompare(String(b.id))).map(row))));
+      watchStuck();
     }
 
-    appliers.push(() => { readParams(); syncControls(); draw(); });
-    syncControls();
+    function commit(push) {
+      for (const key of keys) { if (active[key]) view.params.set(key, active[key]); else view.params.delete(key); }
+      writeHash('findings', push);
+    }
+    // Each filter link points at the fragment it writes, keeping the other parameters, so it also works opened
+    // in a new tab. The one in use carries aria-current and the seam; «Todos» removes its key (DESIGN.md 9.2).
+    function syncLinks() {
+      for (const link of filterLinks) {
+        const { key, value } = link.dataset;
+        const next = new URLSearchParams(view.params);
+        if (value) next.set(key, value); else next.delete(key);
+        const query = next.toString();
+        link.setAttribute('href', `#findings${query ? `?${query}` : ''}`);
+        link.setAttribute('aria-current', String(active[key] === value));
+      }
+    }
+    function update(push) { draw(); commit(push); syncLinks(); }
+    // Applying a filter brings the list into view at once. In the drawer it also closes it, and the keyboard goes
+    // back to «Secciones y filtros» (DESIGN.md 9.3).
+    function reveal() {
+      if (drawerOpen()) closeDrawer();
+      document.getElementById('findings').scrollIntoView({ block: 'start' });
+      markCurrent('findings');
+    }
+    function pick(event) {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const { key, value } = event.currentTarget.dataset;
+      active[key] = value;
+      update(true);
+      reveal();
+    }
+    // «Quitar filtros» empties the filters and the search, and the keyboard goes to the search. Under 64rem the
+    // search sits in the closed drawer, so the keyboard goes to the heading of the list instead.
+    function clearAll() {
+      for (const key of keys) active[key] = '';
+      search.value = '';
+      update(true);
+      if (search.getClientRects().length) search.focus();
+      else document.getElementById('findings-h').focus({ preventScroll: true });
+    }
+    let timer;
+    function runSearch() {
+      clearTimeout(timer);
+      const q = search.value.trim();
+      if (q === active.q) return false;
+      active.q = q;
+      update(false);
+      return true;
+    }
+    // 250 ms after the last key: long enough to skip a redraw per keystroke, short enough to read as live.
+    search.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (runSearch()) document.getElementById('findings').scrollIntoView({ block: 'start' }); }, 250);
+    });
+    // Enter applies the search at once and shows the list, closing the drawer on a narrow window.
+    search.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      runSearch();
+      reveal();
+    });
+    // A link to a finding ("#F-014") opens it; the page then scrolls to it like to any anchor.
+    function openAnchored() {
+      const f = byId.get(String(view.anchor).toLowerCase());
+      if (f) rows.get(f).open = true;
+    }
+
+    appliers.push(() => { readParams(); search.value = active.q; draw(); syncLinks(); openAnchored(); });
+    search.value = active.q;
     draw();
-    const filters = h('div', { class: 'filters', 'data-stick': '' }, controls,
-      h('div', { class: 'field field-search' }, h('label', { class: 'label', for: 'filter-q' }, L.search), search));
-    section('findings', L.navFindings, { aside: [shown, clear, deferredNote], count: D.findings.length },
-      h('i', { class: 'stick-mark', 'aria-hidden': 'true' }), filters, list);
+    section('findings', L.navFindings, { aside: [shown, clear, deferredNote], count: D.findings.length }, list);
+    syncLinks();
+    openAnchored();
+    if (D.findings.length) document.getElementById('rail-drawer').append(railSearch);
   }
 
   // ---- Before and after -------------------------------------------------------------------------
@@ -1278,7 +1520,7 @@
         segmented({ name: label(dim), options: dims[dim].map((value) => [value, label(value)]), value: pick[dim],
           onChange: (value) => { pick[dim] = value; draw(); } }));
       const wrap = h('section', { class: 'route-block', 'aria-labelledby': `${route}-ba-h` },
-        h('header', { class: 'route-head' }, h('h3', { id: `${route}-ba-h` }, routeTitle(route)), routePath(route) && h('code', {}, routePath(route))),
+        screenHead(route, { id: `${route}-ba-h` }),
         controls.length > 0 && h('div', { class: 'dims' }, controls), stage);
       const image = (shot, alt) => h('img', { src: shot.src, alt, loading: 'lazy', decoding: 'async', draggable: 'false',
         width: shot.width || undefined, height: shot.height || undefined, style: `--w: ${shot.width || shot.viewportWidth || 1440}` });
@@ -1478,7 +1720,6 @@
   // ---- Sticky blocks show an edge only while content passes under them (BAR-05) --------------------
   // The root reaches far below the window, so a jump from below the fold to above the top still crosses
   // the observed edge and is reported.
-  let stuckWatchers = [];
   function watchStuck() {
     stuckWatchers.forEach((io) => io.disconnect());
     stuckWatchers = [...document.querySelectorAll('[data-stick]')].map((block) => {

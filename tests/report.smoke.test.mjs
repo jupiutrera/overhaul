@@ -160,7 +160,7 @@ test('read the findings: filter, search to nothing, clear, and enlarge a screens
   const { page, context } = await open(reports.findings);
   const shown = () => page.getByText(/\d+ of 3 findings/).first().textContent();
   assert.match(await shown(), /^3 of 3/);
-  await page.getByLabel('Severity').selectOption({ label: 'High (1)' });
+  await page.getByLabel('Severity').getByRole('link', { name: /^High\b/ }).click();
   assert.match(await shown(), /^1 of 3/);
   await page.getByText('Row actions appear only on hover').first().waitFor({ state: 'visible' });
   await page.getByLabel('Search findings').fill('zzzz');
@@ -168,6 +168,8 @@ test('read the findings: filter, search to nothing, clear, and enlarge a screens
   await page.getByRole('button', { name: 'Clear filters' }).first().click();
   assert.match(await shown(), /^3 of 3/);
 
+  // A finding is one line until it is opened; its screenshot is inside.
+  await page.getByText('Row actions appear only on hover').first().click();
   const enlarge = page.getByRole('button', { name: /Enlarge screenshot/ }).first();
   await enlarge.click();
   await page.getByRole('dialog').waitFor({ state: 'visible' });

@@ -173,8 +173,6 @@
   :root {
     /* The narrow bar with the notch or the status bar above it: the inset is added, never subtracted (BAR-02). */
     --bar-total: calc(var(--bar) + env(safe-area-inset-top));
-    /* The bar above a sample: a control and 8 px above and below it. */
-    --sample-bar: calc(var(--control) + 2 * var(--s-2));
     /* A sticky group head: 8 px above, one line of text, 4 px below. What takes focus in the list stops under it. */
     --group-head-h: calc(var(--s-2) + var(--t-m) * var(--lh-text) + var(--s-1));
   }
@@ -209,8 +207,6 @@
     white-space: nowrap; border: 0; }
   .icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
   .muted { color: var(--ink-2); }
-  kbd { display: inline-grid; place-items: center; min-width: var(--s-5); height: var(--s-5); padding: 0 var(--s-1);
-    border: var(--line-w) solid var(--edge); border-radius: var(--radius); color: var(--ink-2); font: var(--w-regular) var(--t-s)/1 var(--font-data); }
 
   /* Skip link: the first stop of the keyboard, out of sight until it has focus. */
   .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -223,9 +219,9 @@
 
   /* ---- The seam ---------------------------------------------------------------------------------- */
   /* 2 px of petrol at the leading edge of what is in hand. A border on a pseudo-element, so forced colours keep it as a line. */
-  .rail-list a, .f { position: relative; }
-  .rail-list a[aria-current="true"]::before, .f[open]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0;
-    border-inline-start: var(--seam-w) solid var(--seam); pointer-events: none; }
+  .rail-list a, .dir-row, .f { position: relative; }
+  .rail-list a[aria-current="true"]::before, .dir-row:has(input:checked)::before, .f[open]::before { content: ""; position: absolute;
+    inset-block: 0; inset-inline-start: 0; border-inline-start: var(--seam-w) solid var(--seam); pointer-events: none; }
 
   /* ==== Controls (DESIGN.md 9.4 to 9.11) ========================================================== */
   button { font: inherit; color: inherit; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -243,8 +239,10 @@
   @media (hover: hover) and (pointer: fine) { .btn-primary:not(:disabled):hover { border-color: var(--primary-hover); background: var(--primary-hover); } }
   .btn-primary:not(:disabled):active { border-color: var(--primary-active); background: var(--primary-active); }
   .btn-primary:disabled { border-color: var(--edge); background: transparent; color: var(--ink-3); }
-  .icon-btn { width: var(--control); padding: 0; }
-  .icon-btn::after { content: ""; position: absolute; inset: calc(var(--s-1) * -1); }
+  /* A button whose word changes («Copiar», «Copiado») holds both words in one cell, so its width never moves (F-021). */
+  .btn.swap { display: inline-grid; place-items: center; }
+  .swap > span { grid-area: 1 / 1; }
+  .swap > [aria-hidden="true"] { visibility: hidden; }
 
   /* A button that reads as a link. */
   .linkish { min-height: var(--row); padding: 0; border: 0; background: none; color: var(--accent); font-size: var(--t-m);
@@ -281,6 +279,8 @@
   .textarea[readonly] { color: var(--ink-2); }
   /* The error line keeps its height when empty, so showing it never moves what is below. */
   .field-error { min-height: calc(var(--t-s) * var(--lh-text)); color: var(--danger); font-size: var(--t-s); font-weight: var(--w-strong); }
+  /* The same line counts the characters as the limit nears; a count is help text, not an error (F-085). */
+  .field-error.is-count { color: var(--ink-3); font-weight: var(--w-regular); }
   .search::-webkit-search-cancel-button { cursor: pointer; }
 
   /* Native select: five options or more. The browser draws the arrow. */
@@ -392,7 +392,7 @@
     .section { scroll-margin-top: calc(var(--bar-total) + var(--s-7)); }
     /* What takes focus in the main column stops clear of the bar; what is itself stuck needs no room. */
     main :focus { scroll-margin-top: calc(var(--bar-total) + var(--s-2)); }
-    main :is(.carousel-bar, [data-stick]) :focus { scroll-margin-top: 0; }
+    main [data-stick]:not(.dir-index) :focus { scroll-margin-top: 0; }
     .app { display: block; }
     .rail { z-index: var(--z-bar); height: var(--bar-total); overflow: visible; background: var(--bg);
       padding: env(safe-area-inset-top) max(var(--s-4), env(safe-area-inset-right)) 0 max(var(--s-4), env(safe-area-inset-left)); }
@@ -413,83 +413,94 @@
     main { padding: var(--s-4) max(var(--s-4), env(safe-area-inset-right)) var(--s-8) max(var(--s-4), env(safe-area-inset-left)); }
   }
 
-  /* ==== Blocks that later tasks rebuild, moved onto the tokens as they are ======================= */
+  /* ==== Directions (DESIGN.md 9.13 to 9.18) ======================================================== */
 
-  /* ---- Directions carousel ----------------------------------------------------------------------- */
-  .carousel { position: relative; }
-  .carousel-bar { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; align-items: stretch; gap: var(--s-4); height: var(--bar);
-    background: var(--bg); }
-  .carousel-bar::after { content: ""; position: absolute; inset: auto 0 0; height: var(--line-w); background: var(--img-edge); pointer-events: none; }
-  .dir-tabs { position: relative; z-index: var(--z-sticky); display: flex; min-width: 0; }
-  .dir-tab { display: inline-flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-4) 0 0; margin-right: var(--s-4); border: 0;
-    background: none; color: var(--ink-2); box-shadow: inset 0 calc(var(--seam-w) * -1) 0 transparent; white-space: nowrap; }
-  .dir-tab:last-child { margin-right: 0; }
-  @media (hover: hover) and (pointer: fine) { .dir-tab:hover { color: var(--ink); } }
-  .dir-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 calc(var(--seam-w) * -1) 0 var(--seam); }
-  .dir-tab:focus-visible { outline-offset: calc(var(--focus-w) * -1); }
-  .dir-letter { display: inline-grid; place-items: center; width: var(--s-5); height: var(--s-5); border: var(--line-w) solid var(--edge);
-    font: var(--w-strong) var(--t-s)/1 var(--font-data); }
-  .dir-tab[aria-selected="true"] .dir-letter { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  .pager { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; flex: none; }
-  .dir-pos { min-width: var(--col-1); margin-right: var(--s-2); color: var(--ink-2); font-size: var(--t-s); text-align: right; font-variant-numeric: tabular-nums; }
-  .keys-hint { display: none; align-items: center; gap: var(--s-1); margin-right: var(--s-4); color: var(--ink-2); font-size: var(--t-s); white-space: nowrap; }
-  @media (hover: hover) and (pointer: fine) and (min-width: 72rem) { .keys-hint { display: inline-flex; } }
-  @media (max-width: 44rem) {
-    .dir-tab { padding: 0 var(--s-2); margin-right: var(--s-1); }
-    .dir-tab-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .dir-letter { width: var(--control); height: var(--control); }
+  /* ---- Index: one row per direction ---------------------------------------------------------------- */
+  /* The direction on view is the checked radio. Its row takes the selected fill, the seam and the primary button,
+     and the whole row is the target. */
+  .dir-index { min-width: 0; margin: 0 calc(var(--s-2) * -1); padding: var(--s-2); border: 0; }
+  /* While the samples are on screen the index stays at the top, so the choice is never further than the row above
+     (F-077). What takes the focus under it, and the message brought into view, stop clear of it (BAR-07). */
+  @media (min-width: 64rem) and (min-height: 40rem) {
+    .dir-index { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--bg); }
+    .dir-index.is-stuck { box-shadow: 0 var(--line-w) 0 var(--stuck-edge); }
+    #directions :focus, #directions .decision { scroll-margin-top: calc(var(--dir-index-h) + var(--s-2)); }
+    #directions .dir-index :focus { scroll-margin-top: 0; }
   }
-  @media (max-width: 63.99rem) { .carousel-bar { top: var(--bar-total); } }
+  .dir-row { align-items: center; min-height: var(--row-dir); margin: 0 calc(var(--s-2) * -1); padding: 0 var(--s-2); cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { .dir-row:hover { background: var(--hover); } }
+  .dir-row:has(input:checked) { background: var(--sel); }
+  .dir-row input { grid-column: ctl; width: var(--radio); height: var(--radio); margin: 0; cursor: pointer; }
+  .dir-name { grid-column: data / text; display: flex; align-items: baseline; gap: var(--s-3); min-width: 0; font-weight: var(--w-strong);
+    cursor: pointer; }
+  .dir-letter { color: var(--ink-2); font-family: var(--font-data); font-weight: var(--w-regular); }
+  .dir-thesis { grid-column: text; min-width: 0; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+  .dir-row:has(input:checked) .dir-thesis { color: var(--ink); }
+  .dir-row .btn { grid-column: file; justify-self: start; }
+  /* After the choice: the chosen row says so where its button was, and the other rows lose theirs. */
+  .dir-chosen { grid-column: file; display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--w-strong); }
 
-  .track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; column-gap: var(--s-7); align-items: start;
-    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .track::-webkit-scrollbar { display: none; }
-  .slide { min-width: 0; padding-top: var(--s-6); scroll-snap-align: start; scroll-snap-stop: always; }
-  .slide-head { display: grid; gap: var(--s-4) var(--s-7); margin-bottom: var(--s-6); }
-  @media (min-width: 64rem) { .slide-head { grid-template-columns: minmax(var(--col-5), 4fr) minmax(0, 7fr); } }
-  .slide-title { display: flex; align-items: baseline; gap: var(--s-2); font-size: var(--t-xl); line-height: var(--lh-tight); letter-spacing: var(--track-head); }
-  .slide-letter { color: var(--ink-3); font-family: var(--font-data); font-weight: var(--w-regular); }
-  .chosen { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); color: var(--ink); font-weight: var(--w-strong); }
-  .thesis { max-width: var(--measure); font-size: var(--t-l); line-height: var(--lh-lead); }
-  .slide-actions { margin-top: var(--s-4); }
+  /* ---- The message to paste, or the word that the session has the answer ---------------------------- */
+  .decision { row-gap: var(--s-2); padding: var(--s-3) 0 var(--s-4); }
+  .decision > * { grid-column: text / end; max-width: var(--measure); }
+  .decision:focus { outline: none; }
+  .decision-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .sent { display: flex; align-items: baseline; gap: var(--s-2); font-weight: var(--w-strong); }
+  .sent .icon { align-self: center; }
 
-  /* The answer to the direction gate: one button per direction, and a form to ask for three new ones. */
-  .retry { display: grid; gap: var(--s-4) var(--s-7); margin-top: var(--s-7); }
-  @media (min-width: 64rem) { .retry { grid-template-columns: minmax(var(--col-5), 4fr) minmax(0, 7fr); } }
+  /* ---- Viewer: the sample of the direction on view ---------------------------------------------------- */
+  .viewer { margin-top: var(--s-3); }
+  .viewer-bar { align-items: center; padding-bottom: var(--s-2); }
+  .viewer-bar .seg { grid-column: ctl / text; justify-self: start; }
+  .viewer-what { grid-column: text; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); min-width: 0; color: var(--ink-2); }
+  .viewer-what strong { color: var(--ink); font-weight: var(--w-strong); }
+  .viewer-what code { min-width: 0; color: var(--ink-3); overflow-wrap: anywhere; }
+  .viewer-open { grid-column: file; justify-self: start; display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--control); }
+  .viewer-stage { position: relative; }
+  .viewer-frame { display: block; width: 100%; height: var(--viewer-h); border: var(--line-w) solid var(--img-edge); background: var(--field); }
+  /* Loading: after 200 ms with no load event a line says what is coming; no spinner. It goes on load. */
+  .viewer-loading { position: absolute; inset: var(--line-w) var(--line-w) auto; padding: var(--s-3) var(--s-4); color: var(--ink-3); pointer-events: none; }
+  /* Failed: in place of the frame, what did not load, what is missing, the way to open it and its screenshot (F-042). */
+  .viewer-failed { display: grid; align-content: start; gap: var(--s-3); justify-items: start; padding: var(--s-6);
+    border: var(--line-w) solid var(--img-edge); }
+  .viewer-failed p { max-width: var(--measure); color: var(--ink-2); }
+  .viewer-failed strong { color: var(--ink); font-weight: var(--w-strong); }
+  .viewer-failed a { display: inline-flex; align-items: center; gap: var(--s-1); }
+  .viewer-failed img { display: block; width: 100%; height: auto; border: var(--line-w) solid var(--img-edge); background: var(--field); }
+
+  /* ---- Notes of the direction on view ----------------------------------------------------------------- */
+  .notes { display: grid; row-gap: var(--s-4); margin-top: var(--s-5); }
+  .note dt { grid-column: data / text; color: var(--ink-2); }
+  .note dd { grid-column: text / end; max-width: var(--measure); margin: 0; }
+  .note-thesis dd { font-size: var(--t-l); line-height: var(--lh-lead); }
+
+  /* ---- «Ninguna de las tres» ---------------------------------------------------------------------------- */
+  .retry { row-gap: var(--s-4); align-items: start; margin-top: var(--s-7); }
+  .retry-text { grid-column: data / text; display: grid; gap: var(--s-2); }
   .retry h3 { font-size: var(--t-m); }
-  .retry-text p { margin-top: var(--s-2); max-width: var(--measure); color: var(--ink-2); }
-  .retry-fields { display: grid; gap: var(--s-4); justify-items: start; max-width: var(--measure); }
+  .retry-text p { color: var(--ink-2); }
+  .retry-fields { grid-column: text / end; display: grid; gap: var(--s-4); justify-items: start; max-width: var(--measure); }
   .retry-fields .field { width: 100%; }
-  .decision-status { display: grid; gap: var(--s-2); max-width: var(--measure); margin-top: var(--s-3); padding: var(--s-3) 0 var(--s-4); }
-  .decision-status .sent { display: flex; align-items: baseline; gap: var(--s-2); font-weight: var(--w-strong); }
-  .decision-status .sent .icon { align-self: center; }
-  .decide-dialog .dialog-bar { padding: var(--s-4) var(--s-5) 0; }
-  .decide-dialog .dialog-bar p { color: var(--ink); font-size: var(--t-xl); letter-spacing: var(--track-head); }
-  .decide-form { display: grid; gap: var(--s-4); width: min(var(--dialog-w), calc(100vw - var(--viewport-margin))); padding: var(--s-4) var(--s-5) var(--s-5); }
-  .decide-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
 
-  .sample { border: var(--line-w) solid var(--img-edge); background: var(--field); }
-  .sample-bar { display: flex; align-items: center; gap: var(--s-3); height: var(--sample-bar); padding: 0 var(--s-2);
-    border-bottom: var(--line-w) solid var(--img-edge); background: var(--bg); }
-  .sample-path { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-3); font-family: var(--font-data); font-size: var(--t-s); text-align: center;
-    text-overflow: ellipsis; white-space: nowrap; }
-  .sample-open { display: inline-flex; align-items: center; gap: var(--s-1); flex: none; min-height: var(--control); padding: 0 var(--s-2); }
-  .sample-view { position: relative; height: var(--viewer-h); background: var(--field); }
-  .sample-view iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--field); }
-  .sample-view img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-  .sample-empty { display: grid; place-content: center; height: 100%; padding: var(--s-6); color: var(--ink-2); text-align: center; }
-  @media (max-width: 44rem) {
-    .sample-path { display: none; }
-    .sample-bar { justify-content: space-between; }
-    .sample-open-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .sample-open { position: relative; width: var(--control); justify-content: center; }
+  /* Main column under 52rem: the thesis moves under the name, the button stays on the first line at the right. */
+  @container main (max-width: 52rem) {
+    .dir-row { row-gap: var(--s-0); padding-block: var(--s-2); }
+    .dir-row input, .dir-name { grid-row: 1; }
+    .dir-row .btn, .dir-chosen { grid-row: 1; grid-column: file; justify-self: end; }
+    .dir-thesis { grid-row: 2; grid-column: data / end; }
+    .viewer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+    .viewer-open { margin-inline-start: auto; }
   }
-  @container main (max-width: 34rem) { .sample-view { height: var(--viewer-h-phone); } }
-
-  .notes { margin: var(--s-6) 0 0; columns: 3 var(--col-5); column-gap: var(--s-6); }
-  .note { padding: var(--s-3) 0 var(--s-5); border-top: var(--line-w) solid var(--img-edge); break-inside: avoid; }
-  .note dt { margin-bottom: var(--s-1); color: var(--ink-2); font-size: var(--t-s); font-weight: var(--w-strong); }
-  .note dd { margin: 0; max-width: var(--measure); }
+  /* A phone: one column for notes, the form and the message; the thesis in two lines at most; the path on its own line. */
+  @container main (max-width: 34rem) {
+    .dir-row { grid-template-columns: [ctl] var(--col-0) [data] minmax(0, 1fr) [file] auto [end]; }
+    .dir-name { grid-column: data; }
+    .dir-thesis { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; }
+    .viewer-what code { flex-basis: 100%; }
+    .viewer-frame { height: var(--viewer-h-phone); }
+    .note, .retry, .decision { grid-template-columns: minmax(0, 1fr); }
+    .note dt, .note dd, .retry-text, .retry-fields, .decision > * { grid-column: 1; }
+  }
 
   /* ---- Findings (DESIGN.md 9.19 to 9.24) ---------------------------------------------------------- */
   /* No block uses content-visibility: with 24 px lines the whole list is about 7,000 px tall, and a section
@@ -608,6 +619,8 @@
     .final .f-file { grid-area: 3 / data / 4 / end; justify-self: start; }
   }
 
+  /* ==== Blocks that later tasks rebuild, moved onto the tokens as they are ======================= */
+
   /* ---- Before and after -------------------------------------------------------------------------- */
   .route-block { margin-top: var(--s-7); }
   .route-block:first-of-type { margin-top: 0; }
@@ -671,12 +684,14 @@
   dialog { max-width: min(var(--lightbox-max), calc(100vw - var(--viewport-margin))); max-height: calc(100dvh - var(--viewport-margin)); padding: 0;
     overflow: hidden; border: var(--line-w) solid var(--img-edge); border-radius: var(--radius); background: var(--raised); color: var(--ink); }
   dialog:modal { overscroll-behavior: contain; }
-  dialog::backdrop { background: var(--scrim); }
+  dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: var(--scrim); }
   dialog[open] { display: flex; flex-direction: column; }
-  .dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
-    min-width: min(var(--dialog-w), calc(100vw - var(--viewport-margin))); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); }
-  .dialog-bar p { min-width: 0; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
-  .dialog-bar p strong { color: var(--ink); font-weight: var(--w-strong); }
+  /* The choice dialog (DESIGN.md 9.16): title, the note with its hint and its line, the two actions on the right.
+     On a short screen the form scrolls inside the dialog. */
+  .dlg { display: grid; gap: var(--s-4); width: min(var(--dialog-w), calc(100vw - var(--viewport-margin))); min-height: 0; overflow-y: auto;
+    padding: var(--s-4) var(--s-5) var(--s-5); }
+  .dlg h1 { font-size: var(--t-xl); letter-spacing: var(--track-head); }
+  .dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
   /* Screenshot viewer (DESIGN.md 9.22): the id and the title over the screenshot at its own size, as wide as the
      dialog at most; the body scrolls on its own. */
   .lightbox { max-width: min(var(--lightbox-max), calc(100vw - var(--viewport-margin))); max-height: calc(100dvh - var(--viewport-margin)); overflow: hidden; }
@@ -690,17 +705,18 @@
 
   /* ==== Forced colours: what is selected, the seam and severity survive without the palette (PAGE-19) == */
   @media (forced-colors: active) {
-    .rail-list a[aria-current="true"], .seg button[aria-pressed="true"], .dir-tab[aria-selected="true"] {
+    .rail-list a[aria-current="true"], .seg button[aria-pressed="true"], .dir-row:has(input:checked) {
       forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
-    .rail-list a[aria-current="true"]::before { border-color: HighlightText; }
-    .rail-list a[aria-current="true"] .n { color: HighlightText; }
+    .rail-list a[aria-current="true"]::before, .dir-row:has(input:checked)::before { border-color: HighlightText; }
+    .rail-list a[aria-current="true"] .n, .dir-row:has(input:checked) :is(.dir-thesis, .dir-letter) { color: HighlightText; }
+    /* The radio and the button of the selected row keep the system's own colours. */
+    .dir-row:has(input:checked) :is(input, .btn) { forced-color-adjust: auto; }
     .seg button[aria-pressed="true"] { outline-color: HighlightText; }
-    .dir-tab[aria-selected="true"] .dir-letter { border-color: HighlightText; background: HighlightText; color: Highlight; }
     .sev-glyph rect { fill: GrayText; }
     .sev-glyph rect.on { fill: CanvasText; }
     .rail-list a[aria-current="true"] .sev-glyph rect.on { fill: HighlightText; }
     .btn-primary { border-color: ButtonText; }
-    .f-shot, .lightbox, .sample, .ba-scroll { border-color: CanvasText; }
+    .f-shot, .lightbox, .viewer-frame, .viewer-failed, .ba-scroll { border-color: CanvasText; }
     .ba-handle::before { background: CanvasText; }
     .ba-knob { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
   }
@@ -776,8 +792,6 @@
   const SVG = 'http://www.w3.org/2000/svg';
   // Icons are drawn on a 16 px grid with a 1.5 px square-capped stroke.
   const ICONS = {
-    prev: 'M10 3.5 5.5 8l4.5 4.5',
-    next: 'M6 3.5 10.5 8 6 12.5',
     external: 'M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 10v3.5h-9v-9H6',
     check: 'M3 8.5 6.5 12 13 4.5',
     cross: 'M4 4l8 8M12 4l-8 8',
@@ -900,7 +914,7 @@
 
   // ---- URL fragment -----------------------------------------------------------------------------
   // One fragment carries the whole view: "#<section>?direction=b&severity=high&q=…". The part before
-  // "?" is where the reader was last working; the parameters keep the carousel and the filters, so a
+  // "?" is where the reader was last working; the parameters keep the direction on view and the filters, so a
   // reload or a shared link returns to both.
   const view = { anchor: '', params: new URLSearchParams() };
   function readHash() {
@@ -992,303 +1006,464 @@
   }
 
   // ---- Directions -------------------------------------------------------------------------------
-  // A sample may focus one of its own controls as it loads, to show its keyboard cursor for instance.
-  // That would carry the keyboard into the frame before the reader has looked at it, so for the first
-  // seconds after each load the report takes focus back.
-  function keepFocus(frame) {
-    const until = performance.now() + 2500;
-    (function check() {
-      if (document.activeElement === frame) frame.blur();
-      if (performance.now() < until) setTimeout(check, 150);
-    })();
+  // DESIGN.md 9.13 to 9.18: the index of the directions, one row each, then the viewer with the sample of the
+  // direction on view, its notes and «Ninguna de las tres». The direction on view is the checked radio, kept in
+  // the fragment ("#directions?direction=b"), never a scroll position (F-076). The arrow keys move it inside the
+  // radio group only (F-073), and every change shows in the same frame (F-040). One way to switch (F-016).
+
+  // A sample may focus one of its own controls as it loads. For 2.5 s after each load the report takes the focus
+  // back, unless the reader put it there: with a Tab pressed in the report just before, or with the pointer on the
+  // sample (F-075).
+  let lastTab = -Infinity;
+  document.addEventListener('keydown', (event) => { if (event.key === 'Tab') lastTab = performance.now(); }, true);
+
+  // Notes and steers: decide.mjs keeps 2,000 characters of each. The limit is in the hint before anything is
+  // typed, the count shows from 1,500, and a longer text is refused with a line under the field, never cut (F-085).
+  const MAX_TEXT = 2000;
+  const COUNT_FROM = 1500;
+  let numberFormat = null;
+  try { numberFormat = new Intl.NumberFormat(document.documentElement.lang || undefined); } catch { numberFormat = null; }
+  const number = (n) => (numberFormat ? numberFormat.format(n) : String(n));
+  const limitHint = () => fill(L.charLimit, { max: number(MAX_TEXT) });
+  // A label with markup inside: fillNodes(L.sampleFailedWhy, { path: h('code', {}, path) }).
+  const fillNodes = (text, values) => String(text).split(/\{(\w+)\}/)
+    .map((part, i) => (i % 2 ? (part in values ? values[part] : `{${part}}`) : part));
+  const shortPath = (src) => String(src).replace(/^(\.\.\/)+/, '');
+
+  // The line under a text field holds its error or, from 1,500 characters, its count. It keeps its height while
+  // empty, so neither moves what is below (F-034).
+  function limited(field, line) {
+    let error = '';
+    function paint() {
+      const n = field.value.length;
+      const over = n > MAX_TEXT;
+      const wrong = over || Boolean(error);
+      if (wrong) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+      line.classList.toggle('is-count', !wrong);
+      line.textContent = over ? fill(L.charOver, { n: number(n), max: number(MAX_TEXT) })
+        : error || (n >= COUNT_FROM ? fill(L.charCount, { n: number(n), max: number(MAX_TEXT) }) : '');
+    }
+    // The error goes as soon as there is text again.
+    field.addEventListener('input', () => { if (error && field.value.trim()) error = ''; paint(); });
+    paint();
+    return {
+      // On submit: true when the text can go; otherwise the line says why and the keyboard goes to the field.
+      check(missing) {
+        error = missing && !field.value.trim() ? missing : '';
+        paint();
+        if (!error && field.value.length <= MAX_TEXT) return true;
+        field.focus();
+        return false;
+      },
+      reset() { error = ''; paint(); },
+    };
   }
 
   // ---- Decision -----------------------------------------------------------------------------------
-  // The buttons that answer the direction gate. Served by decide.mjs, the page posts the answer to the
-  // waiting session. Opened as a file it has nobody to post to, so it hands over a message to paste.
+  // The answer to the direction gate. Served by decide.mjs, the page posts it to the waiting session. Opened as a
+  // file it has nobody to post to, so it hands over a message to paste.
   const liveToken = location.protocol === 'http:' ? (/^\/([a-f0-9]{32})\//.exec(location.pathname) || [])[1] : null;
   const LEVELS = [['conservative', L.levelConservative], ['balanced', L.levelBalanced], ['bold', L.levelBold]];
 
-  function decision() {
+  function decision(letters, index) {
     const controls = [];
-    const status = h('div', { class: 'decision-status', role: 'status', tabindex: '-1', hidden: true });
-    let sent = false;
+    const buttons = new Map();
+    let busy = false;
+    let done = false;
 
-    function show(...content) {
-      status.replaceChildren(...content);
-      status.hidden = false;
-      status.scrollIntoView({ block: 'center' });
-      status.focus({ preventScroll: true });
+    // The message (DESIGN.md 9.18). There is one box: a second answer replaces the first, and the box moves under
+    // what produced it, the index or «Ninguna de las tres». A separate status line says it to a screen reader.
+    const said = h('p', { class: 'sr-only', role: 'status' });
+    const box = h('div', { class: 'decision grid', id: 'decision', tabindex: '-1', 'aria-labelledby': 'decision-lead', hidden: true });
+    function announce(text) {
+      said.textContent = '';
+      requestAnimationFrame(() => { said.textContent = text; });
     }
-    // No session is listening: the same answer as a message for the conversation.
-    function handOver(message, intro) {
-      const box = h('textarea', { class: 'textarea', readonly: true, rows: '3', 'aria-label': L.pasteLabel }, message);
-      const copy = h('button', { class: 'btn', type: 'button' }, L.copy);
-      const put = () => navigator.clipboard.writeText(message).then(() => { copy.textContent = L.copied; }, () => { box.focus(); box.select(); });
-      copy.addEventListener('click', put);
-      show(h('p', {}, intro), box, h('div', {}, copy));
-      if (navigator.clipboard) put();
+    // The page goes to the message without animating, and the keyboard with it, in both motion settings (F-002).
+    function show(after, ...content) {
+      box.replaceChildren(...content);
+      box.hidden = false;
+      if (after.nextElementSibling !== box) after.after(box);
+      box.focus({ preventScroll: true });
+      box.scrollIntoView({ block: 'start' });
     }
-    async function submit(payload, message, done, button) {
-      if (sent) return;
-      if (!liveToken) { handOver(message, L.pasteIntro); return; }
+    function handOver(after, message, intro) {
+      const text = h('textarea', { class: 'textarea', id: 'decision-msg', rows: '3', readonly: true, 'aria-label': L.pasteLabel });
+      text.value = message;
+      const words = [h('span', {}, L.copy), h('span', { 'aria-hidden': 'true' }, L.copied)];
+      const copy = h('button', { class: 'btn swap', type: 'button' }, words);
+      const copied = (say) => {
+        words[0].setAttribute('aria-hidden', 'true');
+        words[1].removeAttribute('aria-hidden');
+        if (say) announce(L.copied);
+      };
+      // Without the clipboard API (a page served over plain http to another device), or with it refused, the text
+      // is selected for the reader to copy, and copied the old way where the browser still allows it (F-004).
+      const select = () => {
+        text.focus();
+        text.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
+        if (ok) copied(true);
+      };
+      copy.addEventListener('click', () => {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') { select(); return; }
+        try { navigator.clipboard.writeText(message).then(() => copied(true), select); } catch { select(); }
+      });
+      show(after, h('p', { id: 'decision-lead' }, intro), text, h('div', { class: 'decision-actions' }, copy));
+      announce(fill(L.readyToPaste, { message: message.split('\n')[0] }));
+      // Copied at once where the browser allows it; where it does not, «Copiar» is there.
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') navigator.clipboard.writeText(message).then(() => copied(false), () => {});
+      } catch { /* «Copiar» remains */ }
+    }
+
+    // Filled once the form below exists.
+    let retry = null;
+    let forgetSteer = () => {};
+    async function send(payload, message, sentText, button, after) {
+      if (busy || done) return;
+      if (!liveToken) { handOver(after, message, L.pasteIntro); return; }
+      // Sending: every answer is off until the session replies, so two answers cannot leave at once (F-022), and
+      // the button keeps its width while it says «Enviando» (F-021).
+      busy = true;
       const text = button.textContent;
-      // Sending: the button keeps its width while it says «Enviando».
+      const name = button.getAttribute('aria-label');
       button.style.minWidth = `${button.offsetWidth}px`;
-      button.disabled = true;
       button.textContent = L.sending;
+      button.removeAttribute('aria-label');
+      controls.forEach((control) => { control.disabled = true; });
+      let status = 0;
       try {
         const response = await fetch(`/${liveToken}/decision`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        if (!response.ok) throw new Error(String(response.status));
+        status = response.status;
       } catch {
-        button.disabled = false;
-        button.textContent = text;
-        button.style.minWidth = '';
-        handOver(message, L.pasteLost);
+        status = 0;
+      }
+      busy = false;
+      button.textContent = text;
+      if (name) button.setAttribute('aria-label', name);
+      button.style.minWidth = '';
+      if (status >= 200 && status < 300) {
+        done = true;
+        retry.hidden = true;
+        forgetSteer();
+        // The chosen row says so where its button was, and the other rows lose theirs (DESIGN.md 9.13).
+        if (payload.action === 'choose') {
+          for (const [id, other] of buttons) {
+            if (id === String(payload.id)) other.replaceWith(h('p', { class: 'dir-chosen' }, icon('check', 14), L.chosenDirection));
+            else other.remove();
+          }
+        }
+        show(after, h('p', { class: 'sent', id: 'decision-lead' }, icon('check', 14), h('span', {}, sentText)));
+        announce(sentText);
         return;
       }
-      sent = true;
-      button.textContent = text;
-      button.style.minWidth = '';
-      controls.forEach((control) => { control.disabled = true; });
-      retry.hidden = true;
-      show(h('p', { class: 'sent' }, icon('check', 14), h('span', {}, done)));
+      // 409: this report has already answered, from another tab perhaps, and the session went on with that answer.
+      // A second one to paste would contradict it, so there is none and the answers stay off (F-005).
+      if (status === 409) {
+        done = true;
+        retry.hidden = true;
+        show(after, h('p', { id: 'decision-lead' }, L.sentBefore));
+        announce(L.sentBefore);
+        return;
+      }
+      // No reply, or a session that has gone: the same answer as a message to paste.
+      controls.forEach((control) => { control.disabled = false; });
+      handOver(after, message, L.pasteLost);
     }
 
-    // Choosing asks once more, with room to say what to change: the next step writes the design contract.
-    const dialog = h('dialog', { class: 'decide-dialog', 'aria-labelledby': 'choose-title' });
-    const dialogTitle = h('p', { id: 'choose-title' });
-    const note = h('textarea', { class: 'textarea', id: 'choose-note', rows: '3', maxlength: '2000', 'aria-describedby': 'choose-note-hint' });
-    const confirm = h('button', { class: 'btn btn-primary', type: 'submit' }, L.chooseConfirm);
+    // Choosing asks once more, with room for changes or a mix (DESIGN.md 9.16). The form closes the dialog with the
+    // value of the button pressed, and the answer leaves from the close event, once the browser has given the
+    // focus back: so the keyboard ends on the message, never on the row's button (F-002).
+    const title = h('h1', { id: 'choose-title' });
+    const note = h('textarea', { class: 'textarea', id: 'choose-note', rows: '3', autofocus: true, 'aria-describedby': 'choose-note-hint choose-note-line' });
+    const hint = h('p', { class: 'hint', id: 'choose-note-hint' });
+    const noteLine = h('p', { class: 'field-error', id: 'choose-note-line' });
+    const noteField = limited(note, noteLine);
+    const dialog = h('dialog', { class: 'decide', id: 'choose', 'aria-labelledby': 'choose-title' });
+    dialog.append(h('form', { class: 'dlg', method: 'dialog', onsubmit: (event) => { if (!noteField.check()) event.preventDefault(); } },
+      title,
+      h('div', { class: 'field' }, h('label', { class: 'label', for: 'choose-note' }, L.chooseNote), note, hint, noteLine),
+      h('div', { class: 'dlg-actions' },
+        h('button', { class: 'btn', type: 'button', onclick: () => dialog.close() }, L.cancel),
+        h('button', { class: 'btn btn-primary', type: 'submit', value: 'confirm' }, L.chooseConfirm))));
+    // A note is kept for its own direction: Esc, «Cancelar» or a click outside never lose it, and it does not show
+    // when another direction is chosen (F-050, F-080). With a note written, a click outside no longer closes.
+    const drafts = new Map();
     let choosing = null;
-    let chooseTrigger = null;
-    dialog.append(
-      h('div', { class: 'dialog-bar' }, dialogTitle),
-      h('form', { class: 'decide-form', onsubmit: (event) => {
-        event.preventDefault();
-        const { d, letter } = choosing;
-        const changes = note.value.trim();
-        dialog.close();
-        submit({ action: 'choose', id: d.id, note: changes },
-          fill(L.msgChoose, { letter, name: d.name }) + (changes ? `\n${fill(L.msgChooseNote, { note: changes })}` : ''),
-          fill(L.sentChoose, { letter, name: d.name }), chooseTrigger);
-      } },
-        h('div', { class: 'field' }, h('label', { class: 'label', for: 'choose-note' }, L.chooseNote), note,
-          h('p', { class: 'hint', id: 'choose-note-hint' }, L.chooseNoteHint)),
-        h('div', { class: 'decide-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => dialog.close() }, L.cancel), confirm)));
-    lightDismiss(dialog);
-    dialog.addEventListener('close', () => { if (chooseTrigger && chooseTrigger.isConnected && !chooseTrigger.disabled) chooseTrigger.focus(); });
+    const noNote = () => !note.value.trim();
+    const syncDismiss = () => dialog.setAttribute('closedby', noNote() ? 'any' : 'closerequest');
+    lightDismiss(dialog, noNote);
+    note.addEventListener('input', syncDismiss);
+    dialog.addEventListener('close', () => {
+      const confirmed = dialog.returnValue === 'confirm';
+      dialog.returnValue = '';
+      if (!choosing) return;
+      const { d, letter, button } = choosing;
+      drafts.set(String(d.id), note.value);
+      if (!confirmed) {
+        // The browser gives the focus back to the row's button; Safari, which does not focus a clicked button, needs telling.
+        if (button.isConnected && !button.disabled) button.focus();
+        return;
+      }
+      const changes = note.value.trim();
+      send({ action: 'choose', id: d.id, note: changes },
+        fill(L.msgChoose, { letter, name: d.name }) + (changes ? `\n${fill(L.msgChooseNote, { note: changes })}` : ''),
+        fill(L.sentChoose, { letter, name: d.name }), button, index);
+    });
     document.body.append(dialog);
 
     function chooseButton(d, i) {
-      const letter = letterOf(d, i);
-      const button = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
-        choosing = { d, letter };
-        chooseTrigger = button;
-        dialogTitle.replaceChildren(h('strong', {}, fill(L.chooseTitle, { letter, name: d.name })));
+      const letter = letters[i];
+      // The example mixes in another direction, never the one being chosen (F-081).
+      const other = letters.find((l) => l !== letter) || letter;
+      const button = h('button', { class: 'btn', type: 'button', 'aria-label': `${L.chooseDirection}: ${letter} · ${d.name}`, onclick: () => {
+        if (busy || done) return;
+        choosing = { d, letter, button };
+        title.textContent = fill(L.chooseTitle, { letter, name: d.name });
+        hint.textContent = `${fill(L.chooseNoteHint, { other })} ${limitHint()}`;
+        note.value = drafts.get(String(d.id)) || '';
+        noteField.reset();
+        syncDismiss();
         dialog.showModal();
       } }, L.chooseDirection);
       controls.push(button);
-      return h('p', { class: 'slide-actions' }, button);
+      buttons.set(String(d.id), button);
+      return button;
     }
 
-    // None of them: a line on where to go, and three new directions are designed.
-    let level = D.imagination || 'balanced';
-    const steer = h('textarea', { class: 'textarea', id: 'retry-steer', rows: '3', maxlength: '2000', 'aria-describedby': 'retry-steer-hint retry-steer-error' });
-    const steerError = h('p', { class: 'field-error', id: 'retry-steer-error' });
-    steer.addEventListener('input', () => { if (steer.value.trim()) { steer.removeAttribute('aria-invalid'); steerError.textContent = ''; } });
-    const levelControl = segmented({ name: L.retryLevel, options: LEVELS, value: level, onChange: (value) => { level = value; } });
+    // None of them (DESIGN.md 9.17): where to go and how far, and three new directions are designed. What is typed
+    // is kept for the tab, so a reload does not lose it (F-036).
+    const storeKey = `overhaul-retry:${D.project.name}:${D.project.date || ''}`;
+    let kept = {};
+    try { kept = JSON.parse(sessionStorage.getItem(storeKey) || '{}') || {}; } catch { kept = {}; }
+    const standard = D.imagination || 'balanced';
+    let level = LEVELS.some(([value]) => value === kept.level) ? kept.level : standard;
+    const steer = h('textarea', { class: 'textarea', id: 'retry-steer', rows: '3', 'aria-describedby': 'retry-steer-hint retry-steer-error' });
+    steer.value = typeof kept.steer === 'string' ? kept.steer : '';
+    const keep = () => {
+      try { sessionStorage.setItem(storeKey, JSON.stringify({ steer: steer.value, level })); } catch { /* storage unavailable: kept for this visit only */ }
+    };
+    forgetSteer = () => { try { sessionStorage.removeItem(storeKey); } catch { /* nothing was kept */ } };
+    steer.addEventListener('input', keep);
+    const steerLine = h('p', { class: 'field-error', id: 'retry-steer-error' });
+    const steerField = limited(steer, steerLine);
+    const levelControl = segmented({ name: L.retryLevel, options: LEVELS, value: level, onChange: (value) => { level = value; keep(); } });
     const again = h('button', { class: 'btn', type: 'submit' }, L.retryButton);
-    const retry = h('form', { class: 'retry', 'aria-labelledby': 'retry-h', novalidate: true, onsubmit: (event) => {
+    controls.push(again);
+    retry = h('form', { class: 'retry grid', id: 'retry', 'aria-labelledby': 'retry-h', novalidate: true, onsubmit: (event) => {
       event.preventDefault();
+      if (!steerField.check(L.retrySteerMissing)) return;
       const where = steer.value.trim();
-      if (!where) {
-        steer.setAttribute('aria-invalid', 'true');
-        steerError.textContent = L.retrySteerMissing;
-        steer.focus();
-        return;
-      }
-      const moved = level !== (D.imagination || 'balanced');
       const levelName = (LEVELS.find(([value]) => value === level) || [level, level])[1];
-      submit({ action: 'retry', steer: where, imagination: level },
-        fill(L.msgRetry, { steer: where }) + (moved ? `\n${fill(L.msgRetryLevel, { level: levelName })}` : ''),
-        L.sentRetry, again);
+      send({ action: 'retry', steer: where, imagination: level },
+        fill(L.msgRetry, { steer: where }) + (level !== standard ? `\n${fill(L.msgRetryLevel, { level: levelName })}` : ''),
+        L.sentRetry, again, retry);
     } },
       h('div', { class: 'retry-text' }, h('h3', { id: 'retry-h' }, L.retryTitle), h('p', {}, L.retryIntro)),
       h('div', { class: 'retry-fields' },
         h('div', { class: 'field' }, h('label', { class: 'label', for: 'retry-steer' }, L.retrySteer), steer,
-          h('p', { class: 'hint', id: 'retry-steer-hint' }, L.retrySteerHint), steerError),
+          h('p', { class: 'hint', id: 'retry-steer-hint' }, `${L.retrySteerHint} ${limitHint()}`), steerLine),
         levelControl,
-        h('div', {}, again)));
+        again));
 
-    return { chooseButton, status, retry };
+    return { chooseButton, said, box, retry };
   }
 
   function directions() {
     const list = D.directions;
     if (!list.length) return;
-    const n = list.length;
+    const letters = list.map((d, i) => letterOf(d, i));
+    const chosen = D.chosenDirection ? String(D.chosenDirection) : null;
+    const index = h('fieldset', { class: 'dir-index', 'data-stick': '' }, h('legend', { class: 'sr-only' }, L.directionOnView));
     // The gate is open until a direction is recorded as chosen.
-    const gate = D.chosenDirection ? null : decision();
-    const fromParams = () => Math.max(0, list.findIndex((d) => String(d.id) === view.params.get('direction')));
-    let index = fromParams();
-    let pending = null;
-    let armed = false;
+    const gate = chosen ? null : decision(letters, index);
+    const at = (id) => list.findIndex((d) => String(d.id) === id);
+    // The fragment names the direction on view; without it, the chosen one, or the first.
+    const fromParams = () => {
+      const asked = at(view.params.get('direction') || '');
+      return asked >= 0 ? asked : Math.max(0, chosen ? at(chosen) : 0);
+    };
+    let current = 0;
 
-    const announcer = h('p', { class: 'sr-only', 'aria-live': 'polite' });
-    const tabs = list.map((d, i) => h('button', {
-      type: 'button', role: 'tab', class: 'dir-tab', id: `tab-${d.id}`, 'aria-controls': `slide-${d.id}`,
-      onclick: () => go(i),
-    }, h('span', { class: 'dir-letter' }, letterOf(d, i)), h('span', { class: 'dir-tab-name' }, d.name)));
-    const tablist = h('div', { class: 'dir-tabs', role: 'tablist', 'aria-label': L.navDirections }, tabs);
-    tablist.addEventListener('keydown', (event) => {
-      const target = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: n - 1 }[event.key];
-      if (target === undefined) return;
-      event.preventDefault();
-      go(target);
-      tabs[Math.max(0, Math.min(n - 1, target))].focus();
+    // ---- Index (DESIGN.md 9.13): radio, letter and name, the thesis on one line, and the choice ----
+    const rows = list.map((d, i) => {
+      const id = String(d.id);
+      const radio = h('input', { type: 'radio', name: 'direction', id: `dir-${id}`, value: id, 'aria-describedby': d.thesis ? `dir-${id}-thesis` : null,
+        onchange: () => { if (radio.checked) select(i, true); } });
+      const button = gate ? gate.chooseButton(d, i) : null;
+      index.append(h('div', { class: 'dir-row grid', 'data-dir': id, onclick: (event) => {
+        // The whole row marks its radio; the radio, its label and the button do their own work.
+        if (radio.checked || event.target.closest('button, input, label')) return;
+        radio.checked = true;
+        select(i, true);
+      } },
+        radio,
+        h('label', { class: 'dir-name', for: `dir-${id}` }, h('span', { class: 'dir-letter' }, letters[i]), ' ', d.name),
+        h('p', { class: 'dir-thesis', id: `dir-${id}-thesis` }, d.thesis || ''),
+        chosen === id ? h('p', { class: 'dir-chosen' }, icon('check', 14), L.chosenDirection) : button));
+      return { radio, button };
     });
-    const prev = h('button', { type: 'button', class: 'btn icon-btn', 'aria-label': L.prevDirection, title: L.prevDirection, onclick: () => go(index - 1) }, icon('prev'));
-    const next = h('button', { type: 'button', class: 'btn icon-btn', 'aria-label': L.nextDirection, title: L.nextDirection, onclick: () => go(index + 1) }, icon('next'));
-    const position = h('span', { class: 'dir-pos' });
-    const keysText = String(L.keysHint || '{keys}').split('{keys}');
-    const hint = h('span', { class: 'keys-hint', 'aria-hidden': 'true' }, keysText[0], h('kbd', {}, '←'), h('kbd', {}, '→'), keysText.slice(1).join(''));
 
-    const slides = list.map((d, i) => {
-      let mode = 'screen';
-      const host = h('div', { class: 'sample-view' });
-      const path = h('code', { class: 'sample-path' });
-      const open = h('a', { class: 'sample-open', target: '_blank', rel: 'noopener' }, h('span', { class: 'sample-open-text' }, L.openNewTab), icon('external'));
-      const modes = [['screen', L.viewScreen, d.screen], ['system', L.viewSystem, d.system]].filter(([, , src]) => src);
-      const viewControl = modes.length > 1
-        ? segmented({ name: `${L.viewLabel}: ${d.name}`, visibleName: false, options: modes.map(([value, text]) => [value, text]), value: mode,
-          onChange: (value) => { mode = value; render(); } })
-        : h('span', {});
-      let frame = null;
-      function render() {
-        const src = mode === 'system' ? d.system : d.screen;
-        if (!src) {
-          host.replaceChildren(d.shot ? h('img', { src: d.shot, alt: d.name, loading: 'lazy' }) : h('p', { class: 'sample-empty' }, L.missingSample));
-          return;
-        }
-        path.textContent = src.replace(/^(\.\.\/)+/, '');
-        path.title = path.textContent;
-        open.href = src;
-        if (!armed) return;
-        if (!frame) { frame = h('iframe', { onload: () => keepFocus(frame) }); host.replaceChildren(frame); }
-        frame.title = `${d.name}: ${mode === 'system' ? L.viewSystem : L.viewScreen}`;
-        if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+    // ---- Viewer (DESIGN.md 9.14): the view, what is on show and its path, and the way out to a tab ----
+    let mode = 'screen';
+    const name = h('strong', {});
+    const path = h('code', {});
+    const open = h('a', { class: 'viewer-open', target: '_blank', rel: 'noopener' }, L.openNewTab, icon('external', 14));
+    const viewControl = segmented({ name: L.viewLabel, visibleName: false, options: [['screen', L.viewScreen], ['system', L.viewSystem]], value: mode,
+      onChange: (value) => { mode = value; show(); } });
+    const loading = h('p', { class: 'viewer-loading', hidden: true });
+    const stage = h('div', { class: 'viewer-stage' }, loading);
+    const viewer = h('div', { class: 'viewer' },
+      h('div', { class: 'viewer-bar grid' }, viewControl, h('p', { class: 'viewer-what' }, name, path), open), stage);
+
+    // Each sample loads once, in its own frame, and stays: going back to it is immediate, and switching never adds
+    // an entry to the page's history, as a new address in the same frame would.
+    const frames = new Map();
+    let onView = null;
+    let failedBox = null;
+    let loadingTimer;
+    // A sample that fails leaves the browser's error page, which belongs to no origin the report can read. Served
+    // over http the sample is same-origin, so an unreadable frame, or a reply of 400 or more, did not load. Opened
+    // from disk every frame is unreadable, and the browser says what went wrong inside the frame itself.
+    function failedLoad(frame) {
+      let doc = null;
+      try { doc = frame.contentDocument; } catch { doc = null; }
+      if (!doc) return location.protocol !== 'file:';
+      // A readable frame tells its reply: 0 is no reply at all (the request was cut), 400 or more an error page.
+      // Browsers without responseStatus show the server's own page in the frame.
+      try {
+        const entry = frame.contentWindow.performance.getEntriesByType('navigation')[0];
+        return Boolean(entry && typeof entry.responseStatus === 'number' && (entry.responseStatus === 0 || entry.responseStatus >= 400));
+      } catch {
+        return false;
       }
-      const notes = (typeof d.notes === 'string' ? [{ label: '', text: d.notes }] : asList(d.notes, `directions/${d.id} notes`))
-        .map((note) => (note && typeof note === 'object' ? note : { label: '', text: String(note) }));
-      const slide = h('article', { class: 'slide', id: `slide-${d.id}`, role: 'tabpanel', 'aria-labelledby': `tab-${d.id}`, 'aria-roledescription': L.slide },
-        h('header', { class: 'slide-head' },
-          h('div', {},
-            h('h3', { class: 'slide-title' }, h('span', { class: 'slide-letter' }, letterOf(d, i)), h('span', {}, d.name)),
-            D.chosenDirection && D.chosenDirection === d.id && h('p', { class: 'chosen' }, icon('check', 14), L.chosenDirection),
-            gate && gate.chooseButton(d, i)),
-          d.thesis && h('p', { class: 'thesis' }, d.thesis)),
-        h('div', { class: 'sample' },
-          (d.screen || d.system) && h('div', { class: 'sample-bar' }, viewControl, path, open),
-          host),
-        notes.length > 0 && h('dl', { class: 'notes' }, notes.map((note) => h('div', { class: 'note' }, h('dt', {}, note.label || ''), h('dd', {}, rich(note.text))))));
-      render();
-      return { slide, render };
-    });
-    const track = h('div', { class: 'track' }, slides.map((s) => s.slide));
-    const bar = h('div', { class: 'carousel-bar' }, tablist, n > 1 && h('div', { class: 'pager' }, hint, position, prev, next));
-    const carousel = h('div', { class: 'carousel', 'aria-roledescription': L.carousel, role: 'region', 'aria-label': L.navDirections }, bar, track, announcer);
-    // The track is as tall as the slide on show, so a short slide leaves no empty band under it.
-    const fitHeight = (...also) => {
-      track.style.height = `${Math.max(...[index, ...also].map((i) => slides[i].slide.offsetHeight))}px`;
-    };
-    // Puts the current slide in place without animation, for the first paint and after a resize.
-    function place() {
-      const left = slides[index].slide.offsetLeft;
-      if (Math.abs(track.scrollLeft - left) < 1) return;
-      pending = index;
-      track.scrollLeft = left;
+    }
+    function entryFor(i) {
+      const key = `${i}/${mode}`;
+      const known = frames.get(key);
+      // A sample that failed is asked for again each time the reader comes back to it: that is the way to retry.
+      if (known && known.state !== 'failed') return known;
+      if (known) known.frame.remove();
+      const d = list[i];
+      const src = (mode === 'system' ? d.system : d.screen) || null;
+      const entry = { i, mode, src, state: src ? 'loading' : 'missing', since: performance.now(), frame: null };
+      if (src) {
+        entry.frame = h('iframe', { class: 'viewer-frame', src, loading: 'lazy', title: `${d.name}: ${mode === 'system' ? L.viewSystem : L.viewScreen}` });
+        entry.frame.addEventListener('load', () => {
+          entry.state = failedLoad(entry.frame) ? 'failed' : 'loaded';
+          watchFocus();
+          if (entry === onView) paint();
+        });
+        stage.append(entry.frame);
+      }
+      frames.set(key, entry);
+      return entry;
+    }
+    // What did not load says so in place of the frame: which sample, what is missing, the way to open it, and its
+    // screenshot when there is one (F-042).
+    function failure(entry) {
+      const d = list[entry.i];
+      const letter = letters[entry.i];
+      const shot = entry.mode === 'screen' && d.shot
+        ? h('img', { src: d.shot, alt: fill(L.sampleShot, { letter, name: d.name }), loading: 'lazy', decoding: 'async' }) : null;
+      const below = shot ? h('span', {}, ` ${L.sampleShotBelow}`) : null;
+      if (shot) shot.addEventListener('error', () => { shot.remove(); below.remove(); }, { once: true });
+      const file = entry.mode === 'system' ? 'system.html' : 'screen.html';
+      return h('div', { class: 'viewer-failed' },
+        entry.src
+          ? h('p', {}, h('strong', {}, fill(L.sampleFailed, { letter })), ' ', fillNodes(L.sampleFailedWhy, { path: h('code', {}, shortPath(entry.src)) }), below)
+          : h('p', {}, h('strong', {}, fillNodes(L.missingSample, { file: h('code', {}, file) })), below),
+        entry.src && h('a', { href: entry.src, target: '_blank', rel: 'noopener' }, L.openNewTab, icon('external', 14)),
+        shot);
+    }
+    function paint() {
+      const entry = onView;
+      clearTimeout(loadingTimer);
+      loading.hidden = true;
+      for (const other of frames.values()) if (other.frame) other.frame.hidden = other !== entry || entry.state === 'failed';
+      if (failedBox) failedBox.remove();
+      failedBox = null;
+      if (entry.state === 'failed' || entry.state === 'missing') {
+        failedBox = failure(entry);
+        stage.append(failedBox);
+      } else if (entry.state === 'loading') {
+        // Loading: once 200 ms pass without the load event, a line says what is coming. No spinner.
+        loading.textContent = fill(L.loadingSample, { letter: letters[entry.i] });
+        loadingTimer = setTimeout(() => { if (onView === entry && entry.state === 'loading') loading.hidden = false; },
+          Math.max(0, 200 - (performance.now() - entry.since)));
+      }
+    }
+    function show() {
+      const d = list[current];
+      onView = entryFor(current);
+      name.textContent = `${letters[current]} · ${d.name}`;
+      path.textContent = onView.src ? shortPath(onView.src) : '';
+      path.hidden = !onView.src;
+      open.hidden = !onView.src;
+      if (onView.src) open.setAttribute('href', onView.src);
+      viewControl.setAttribute('aria-label', `${L.viewLabel}: ${d.name}`);
+      paint();
     }
 
-    function reflect() {
-      tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
-      position.textContent = `${index + 1} ${L.ofWord} ${n}`;
-      prev.disabled = index === 0;
-      next.disabled = index === n - 1;
+    // The sample keeps the focus only when the reader put it there (F-075).
+    let guardUntil = 0;
+    let entered = null;
+    let before = null;
+    let polling;
+    document.addEventListener('focusin', (event) => { if (event.target.tagName !== 'IFRAME') before = event.target; });
+    function reclaim() {
+      const active = document.activeElement;
+      if (!active || active.tagName !== 'IFRAME' || !stage.contains(active)) { entered = null; return; }
+      if (active === entered) return;
+      const now = performance.now();
+      if (now > guardUntil || now - lastTab < 500 || active.matches(':hover')) { entered = active; return; }
+      if (before && before.isConnected) before.focus({ preventScroll: true });
+      if (document.activeElement === active) active.blur();
     }
-    const nearest = () => {
-      const step = n > 1 ? slides[1].slide.offsetLeft - slides[0].slide.offsetLeft : track.clientWidth;
-      return Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / (step || 1))));
-    };
-    function settle() {
-      pending = null;
-      const i = nearest();
-      const changed = i !== index;
-      index = i;
-      reflect();
-      fitHeight();
-      slides.forEach((s, j) => { s.slide.inert = j !== index; });
-      if (changed) announcer.textContent = `${list[index].name}, ${index + 1} ${L.ofWord} ${n}`;
-      const current = String(list[index].id);
-      if (current !== (view.params.get('direction') || String(list[0].id))) {
-        view.params.set('direction', current);
+    function watchFocus() {
+      guardUntil = performance.now() + 2500;
+      clearTimeout(polling);
+      (function check() {
+        reclaim();
+        if (performance.now() < guardUntil) polling = setTimeout(check, 150);
+      })();
+    }
+    window.addEventListener('blur', () => setTimeout(reclaim, 0));
+
+    // ---- Notes (DESIGN.md 9.15): the thesis first, then the notes of the direction on view ----
+    const notes = list.map((d) => {
+      const items = (typeof d.notes === 'string' ? [{ label: '', text: d.notes }] : asList(d.notes, `directions/${d.id} notes`))
+        .map((note) => (note && typeof note === 'object' ? note : { label: '', text: String(note) }));
+      return h('dl', { class: 'notes', 'data-dir': String(d.id) },
+        d.thesis && h('div', { class: 'note note-thesis grid' }, h('dt', {}, L.thesis), h('dd', {}, rich(d.thesis))),
+        items.map((note) => h('div', { class: 'note grid' }, h('dt', {}, note.label || ''), h('dd', {}, rich(note.text)))));
+    });
+
+    function select(i, write) {
+      current = Math.max(0, Math.min(list.length - 1, i));
+      rows.forEach(({ radio, button }, j) => {
+        radio.checked = j === current;
+        // The row on view carries the primary button; the others keep a secondary one (DESIGN.md 9.4).
+        if (button) button.classList.toggle('btn-primary', j === current);
+      });
+      notes.forEach((dl, j) => { dl.hidden = j !== current; });
+      show();
+      const id = String(list[current].id);
+      if (write && id !== view.params.get('direction')) {
+        view.params.set('direction', id);
         writeHash('directions', false);
       }
     }
-    // Every move is immediate: nothing in the report animates (DESIGN.md 8).
-    function go(i) {
-      i = Math.max(0, Math.min(n - 1, i));
-      slides[i].slide.inert = false;
-      const left = slides[i].slide.offsetLeft;
-      if (Math.abs(track.scrollLeft - left) < 1) { settle(); return; }
-      fitHeight(i);
-      pending = i;
-      index = i;
-      reflect();
-      announcer.textContent = `${list[i].name}, ${i + 1} ${L.ofWord} ${n}`;
-      track.scrollTo({ left, behavior: 'auto' });
-    }
-    let settleTimer;
-    track.addEventListener('scroll', () => {
-      if (pending === null) {
-        const i = nearest();
-        if (i !== index) { fitHeight(i); index = i; reflect(); }
-      }
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(settle, 160);
-    }, { passive: true });
-    if ('onscrollend' in window) track.addEventListener('scrollend', () => { clearTimeout(settleTimer); settle(); });
-    // Keep the current slide in place when the window is resized, and the track fitted to it.
-    new ResizeObserver(place).observe(track);
-    const slideSize = new ResizeObserver(() => { if (pending === null) fitHeight(); });
-    slides.forEach((s) => slideSize.observe(s.slide));
 
-    // Arrow keys move the carousel while it fills the screen or holds the focus, never while typing.
-    document.addEventListener('keydown', (event) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      const target = event.target;
-      if (target.closest && target.closest('input, select, textarea, [contenteditable="true"], dialog, [role="slider"], [popover]')) return;
-      const rect = track.getBoundingClientRect();
-      const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
-      if (!carousel.contains(target) && visible < window.innerHeight * 0.35) return;
-      event.preventDefault();
-      go(index + (event.key === 'ArrowRight' ? 1 : -1));
-    });
-
-    // The samples load once the carousel comes near, all three, so swiping never lands on a blank frame.
-    new IntersectionObserver((entries, observer) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      armed = true;
-      slides.forEach((s) => s.render());
-      observer.disconnect();
-    }, { rootMargin: '600px 0px' }).observe(carousel);
-
-    appliers.push(() => go(fromParams()));
-    section('directions', L.navDirections, { aside: gate ? L.directionsIntro : L.directionsChosen, count: n }, carousel, gate && [gate.status, gate.retry]);
-    reflect();
-    slides.forEach((s, j) => { s.slide.inert = j !== index; });
-    requestAnimationFrame(place);
+    const el = section('directions', L.navDirections, { aside: chosen ? L.directionsChosen : L.directionsIntro, count: list.length },
+      h('i', { class: 'stick-mark', 'aria-hidden': 'true' }), index, gate && [gate.said, gate.box], viewer, notes, gate && gate.retry);
+    // What takes the focus under the stuck index stops clear of it, so the index's height is measured.
+    new ResizeObserver(() => el.style.setProperty('--dir-index-h', `${index.offsetHeight}px`)).observe(index);
+    select(fromParams(), false);
+    appliers.push(() => select(fromParams(), false));
   }
 
   // ---- Findings ---------------------------------------------------------------------------------
@@ -1790,7 +1965,7 @@
   setMode();
 
   // ---- Going to a section ---------------------------------------------------------------------------
-  // In-page links keep the carousel and filter parameters and add a history entry, so "back" returns.
+  // In-page links keep the direction and filter parameters and add a history entry, so "back" returns.
   // The page jumps without animation and the keyboard follows: focus moves to the section's heading (F-074).
   function goToSection(id, push) {
     const target = document.getElementById(id);

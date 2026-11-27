@@ -129,10 +129,10 @@ test('findings report: the sections are reachable from the navigation', { skip }
 
 test('choose a direction: switch to B, confirm with a note, and get the message to paste', { skip }, async () => {
   const { page, context } = await open(reports.findings);
-  await page.getByRole('tab', { name: /Instrument/ }).click();
-  const panel = page.getByRole('tabpanel', { name: /Instrument/ });
-  await panel.getByRole('heading', { name: /Instrument/ }).waitFor({ state: 'visible' });
-  await panel.getByRole('button', { name: 'Choose this direction' }).click();
+  // The directions are an index of rows: a radio puts one on view, and each row has its own choose button.
+  await page.getByRole('radio', { name: /Instrument/ }).check();
+  await page.waitForFunction(() => location.hash === '#directions?direction=b');
+  await page.getByRole('button', { name: 'Choose this direction: B · Instrument' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Changes or a mix (optional)').fill('with the typeface of A');
   await dialog.getByRole('button', { name: 'Confirm choice' }).click();

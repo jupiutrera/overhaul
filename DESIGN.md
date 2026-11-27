@@ -253,7 +253,7 @@ Fila de 44 px (56 con táctil), `margin: 0 −8px; padding: 0 8px`, `cursor: poi
 
 12 px bajo el índice. Barra (`.viewer-bar`, fila de la retícula, 8 px debajo): el segmentado Vista en `ctl / text`; en `text`, el nombre «A · Libro mayor» en 600 y la ruta de la muestra en mono `--ink-3`; en `file`, «Abrir en otra pestaña». Bajo 52rem la barra pasa a flex con el enlace a la derecha; en el teléfono la ruta va en su propia línea.
 
-Debajo, `<iframe>` a todo el ancho de la columna, alto `--viewer-h` (`clamp(26rem, 100dvh − 15rem, 64rem)`; 70dvh en el teléfono), borde 1 px `--img-edge`, fondo `--field`, con `title="Libro mayor: Pantalla clave"`. Durante 2,5 s tras cada carga la página recupera el foco si la muestra se lo lleva.
+Debajo, `<iframe>` a todo el ancho de la columna, alto `--viewer-h` (`clamp(26rem, 100dvh − 15rem, 64rem)`; 70dvh en el teléfono), borde 1 px `--img-edge`, fondo `--field`, con `title="Libro mayor: Pantalla"`. La página no le quita el foco a quien entra en la muestra con Tab (F-075). Mientras carga, la línea «Cargando la muestra de B…»; si no carga, «La muestra de B no ha cargado.» con su motivo y, cuando existe, su captura debajo (F-042). No hay botón de reintento: volver a la dirección la pide otra vez.
 
 - Cargando (`.viewer-loading`): si a los 200 ms no ha llegado el evento `load`, una línea dentro del marco, arriba a la izquierda con relleno 12 16, en `--ink-3`: «Cargando la muestra de B…». Se quita con `load`. Sin indicador giratorio.
 - Fallida (`.viewer-failed`): en lugar del marco, borde 1 px `--img-edge` y relleno 32: «La muestra de B no ha cargado.» en 600, qué falta («Falta `directions/b/screen.html` o el navegador la ha bloqueado. Debajo, su captura.»), «Abrir en otra pestaña» y la captura de la muestra si existe (F-042).
@@ -433,6 +433,18 @@ El informe habla como una herramienta que entrega un resultado: frases cortas qu
 | `checklistWorks` | funcionan | work |
 | `checklistFails` | falla / fallan | fails / fail |
 | `shotFailed` | La captura no ha cargado. | The screenshot did not load. |
+| `viewScreen` (cambia) | Pantalla | Screen |
+| `levelBold` (cambia) | Audaz | Bold |
+| `directionOnView` | Dirección en el visor | Direction on view |
+| `thesis` | Tesis | Thesis |
+| `sampleFailedWhy` | Falta {path} o el navegador la ha bloqueado. | {path} is missing or the browser blocked it. |
+| `sampleShotBelow` | Debajo, su captura. | Its screenshot is below. |
+| `sampleShot` | Captura de la muestra {letter}, {name} | Screenshot of sample {letter}, {name} |
+| `sentBefore` | el aviso de que la sesión ya había recibido una decisión (respuesta 409) | the notice that the session had already received a decision (409 reply) |
+| `readyToPaste` | Mensaje listo para pegar: {message} | Message ready to paste: {message} |
+| `charLimit` | Hasta {max} caracteres. | Up to {max} characters. |
+| `charCount` | {n} de {max} caracteres | {n} of {max} characters |
+| `charOver` | Tiene {n} caracteres y el máximo es {max}. Acórtalo. | It has {n} characters and the maximum is {max}. Shorten it. |
 | `stateTitles` | títulos de cada estado de captura, en el manifiesto | titles of each capture state, in the manifest |
 
 ## 11. Desviaciones
@@ -454,3 +466,9 @@ Reglas del manual que este diseño incumple a propósito. Auditores y verificado
 - `.overhaul/directions/c/system.html`: la hoja de sistema, con cada componente de los dos informes en sus variantes y estados, el informe final incluido.
 
 El CSS de esos tres archivos es la especificación exacta de cada componente: los implementadores copian sus valores y sus selectores en lugar de aproximarlos. Lo que este documento dice manda; si un archivo de muestra lo contradice, se corrige la muestra.
+
+## Enmiendas durante la implementación
+
+- **Límite de texto (9.7, 9.16, 9.17).** Los dos cuadros de texto no llevan `maxlength`: la línea bajo el campo dice «Hasta 2000 caracteres.», muestra el recuento desde 1.500 y, pasado el límite, el error «Tiene N caracteres y el máximo es 2000. Acórtalo.» (F-085).
+- **Nota del diálogo de elección (9.16).** El ejemplo de la pista nombra otra letra que la elegida («con la tipografía de B» al elegir A, F-081). Una nota escrita para una dirección se guarda para ella al cerrar el diálogo y no aparece al elegir otra (F-080). Esc cierra el diálogo; un clic fuera no lo cierra mientras haya nota (F-050).
+- **Etiquetas.** «Pantalla clave» pasa a «Pantalla» (F-025) e «Imaginativo» a «Audaz» (F-028).

@@ -185,7 +185,7 @@ El cajón es el mismo `.rail-drawer` con `popover="manual"`; al abrirse recibe `
 
 | Variante | Reposo | Hover | Pulsado | Foco | Deshabilitado |
 |---|---|---|---|---|---|
-| Secundario | Fondo transparente, borde `--edge`, `--ink` | Borde `--ink-3`, fondo `--hover` | Fondo `--press` | 2 px `--focus` a +2 px | Borde discontinuo `--edge`, texto `--ink-3`, `cursor: default` |
+| Secundario | Fondo transparente, borde `--edge`, `--ink` | Borde `--ink-3`, fondo `--hover` | Fondo `--press` | 2 px `--focus` a +2 px | Borde continuo `--glyph-off`, texto `--ink-3`, `cursor: default` (F-017: el estado se dice con el color atenuado, sin cambiar la forma del borde) |
 | Principal (`.btn-primary`) | Fondo y borde `--primary`, texto `--on-primary` | `--primary-hover` | `--primary-active` | 2 px `--focus` a +2 px | Fondo transparente, borde `--edge`, texto `--ink-3` |
 
 - Uno principal por pantalla: «Elegir esta dirección» en la fila de la dirección del visor (las otras dos filas lo llevan secundario) y «Confirmar elección» dentro del diálogo. «Diseñar tres nuevas», «Copiar», «Cancelar», «Cerrar», «Quitar filtros» del estado vacío y «Secciones y filtros» son secundarios.

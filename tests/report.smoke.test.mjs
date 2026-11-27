@@ -116,11 +116,12 @@ async function open(url) {
 
 test('findings report: the sections are reachable from the navigation', { skip }, async () => {
   const { page, context, errors } = await open(reports.findings);
-  for (const [name, id] of [['Directions', 'directions'], ['Findings', 'findings'], ['Summary', 'summary']]) {
-    await page.getByRole('navigation').getByRole('link', { name, exact: true }).click();
+  // The rail names the project once and lists the sections, each link with its count ("Findings 3").
+  await page.getByRole('heading', { level: 1, name: 'Demo' }).waitFor({ state: 'visible' });
+  for (const [name, id] of [['Findings', 'findings'], ['Directions', 'directions']]) {
+    await page.getByRole('navigation').getByRole('link', { name: new RegExp(`^${name}\\b`) }).click();
     await page.waitForFunction((anchor) => location.hash.slice(1).split('?')[0] === anchor, id);
-    // The summary is the masthead, headed by the project name; the other sections are headed by their own.
-    await page.getByRole('heading', { name: id === 'summary' ? 'Demo' : name, exact: true }).first().waitFor({ state: 'visible' });
+    await page.getByRole('heading', { level: 2, name, exact: true }).waitFor({ state: 'visible' });
   }
   assert.deepEqual(errors, []);
   await context.close();
@@ -178,7 +179,7 @@ test('read the findings: filter, search to nothing, clear, and enlarge a screens
 
 test('final report: compare before and after in both modes and sizes', { skip }, async () => {
   const { page, context, errors } = await open(reports.final);
-  await page.getByRole('navigation').getByRole('link', { name: 'Before and after', exact: true }).click();
+  await page.getByRole('navigation').getByRole('link', { name: /^Before and after\b/ }).click();
   await page.getByAltText('Before: Projects').first().waitFor({ state: 'attached' });
   await page.getByAltText('After: Projects').first().waitFor({ state: 'attached' });
   const side = page.getByRole('button', { name: 'Side by side' });

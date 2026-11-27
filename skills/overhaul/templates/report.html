@@ -3,302 +3,477 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 <title>__OVERHAUL_TITLE__</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400..600&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-40%20-60%20900%20840%22%3E%3Cg%20fill%3D%22%238d8d8d%22%3E%3Cpath%20d%3D%22M360%200H210.883L0%20210.883V509.117L210.883%20720H360V565.714H274.79L154.286%20445.21V274.79L274.79%20154.286H360Z%22%2F%3E%3Cpath%20d%3D%22M462.857%200A360%20360%200%200%201%20462.857%20720V565.714A205.714%20205.714%200%200%200%20462.857%20154.286Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
-  /* Type: Atkinson Hyperlegible Next and Mono (Braille Institute, OFL), drawn so that I, l and 1 or O and 0
-     never meet the same shape. A report made of codes like F-014, INP-04 or pages.css:137 needs exactly that.
-     Offline, Segoe UI and Arial take over: measured on report text they set within 1.5 % of the same width,
-     so lines break in the same places. */
+  /* ==== Tokens ==================================================================================
+     A copy of .overhaul/directions/c/tokens.css (DESIGN.md, sections 3 to 8). Nothing is downloaded:
+     the report is opened from disk and paints at once in the system faces. If this block and
+     tokens.css differ, this block is the one to correct. */
+
   :root {
-    color-scheme: light dark;
-    --font: "Atkinson Hyperlegible Next", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
-    --mono: "Atkinson Hyperlegible Mono", "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: dark light;
 
-    /* Scale with ratio 1.2 on 16 px. */
-    --t-s: 0.8333rem;
-    --t-m: 1rem;
-    --t-l: 1.2rem;
-    --t-xl: 1.44rem;
-    --t-2xl: 1.728rem;
-    --t-3xl: 2.0736rem;
-    --t-4xl: 2.4883rem;
-    --t-5xl: 2.986rem;
+    /* ---- Type ------------------------------------------------------------------------------------ */
+    --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+    --font-data: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Roboto Mono", "Liberation Mono", "DejaVu Sans Mono", monospace;
 
-    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
-    --r-0: 2px; --r-1: 4px; --r-2: 6px;
-    --bar: 56px;
-    --subbar: 52px;
-    --control: 36px;
-    --gutter: clamp(16px, 4vw, 48px);
-    --z-sub: 10;
+    /* Scale with ratio 1.125 on 14 px. */
+    --t-s: 0.7778rem;   /* 12.4 px: labels of the rail, hints, column heads */
+    --t-m: 0.875rem;    /* 14 px: every diagnostic line, body text, controls */
+    --t-l: 0.9844rem;   /* 15.75 px: the thesis of the selected direction, the lead of the summary */
+    --t-xl: 1.1074rem;  /* 17.7 px: section headings, dialog titles */
+    --t-2xl: 1.2458rem; /* 19.9 px: the project name */
+    --w-regular: 400;
+    --w-strong: 600;
+    --lh-text: 1.55;
+    --lh-lead: 1.5;
+    --lh-tight: 1.25;
+    --track-head: -0.01em;
+
+    /* ---- Space: 4 px steps, with a 2 px step for the gap between stacked lines --------------------- */
+    --s-0: 2px;
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 24px;
+    --s-6: 32px;
+    --s-7: 48px;
+    --s-8: 64px;
+
+    /* ---- Sizes of lines, controls and marks --------------------------------------------------------- */
+    --row: 24px;
+    --row-dir: 44px;
+    --control: 32px;
+    --textarea-min: 5.5rem;
+    --bar: 52px;
+    --rail-w: 16rem;
+    --drawer-w: 22rem;
+    --main-max: 80rem;
+    --icon-s: 10px;
+    --glyph-s: 12px;
+    --radio: 16px;
+    --mark-h: 14px;
+    --mark-h-bar: 18px;
+    --line-w: 1px;
+    --seam-w: 2px;
+    --focus-w: 2px;
+    --focus-offset: 2px;
+    --knob: 32px;
+    --knob-mark: 18px;
+    --hit: 44px;
+    --progress-h: 4px;
+
+    /* ---- Layers of the page ---------------------------------------------------------------------- */
+    --dialog-w: 36rem;
+    --lightbox-max: 100rem;
+    --viewport-margin: var(--s-6);
+    --viewer-min: 26rem;
+    --viewer-max: 64rem;
+    --viewer-chrome: 15rem;
+    --viewer-h: clamp(var(--viewer-min), calc(100dvh - var(--viewer-chrome)), var(--viewer-max));
+    --viewer-h-phone: 70dvh;
+    --shot-max: 20rem;
+
+    /* ---- The column grid -------------------------------------------------------------------------- */
+    --col-0: 1rem;
+    --col-st: 7.5rem;
+    --col-1: 4.5rem;
+    --col-2: 3rem;
+    --col-3: 7rem;
+    --col-5: 14rem;
+    --col-gap: 12px;
+    --col-file: var(--col-5);
+    --cols-lead: [ctl] var(--col-0) [data sev];
+    --cols-lead-final: [ctl] var(--col-0) [data st] var(--col-st) [sev];
+    --lead-w: calc(var(--col-0) + var(--col-1) + var(--col-2) + var(--col-3) + 4 * var(--col-gap));
+    --lead-w-final: calc(var(--lead-w) + var(--col-st) + var(--col-gap));
+    --measure: 72ch;
+
+    /* ---- Shape, elevation, motion ------------------------------------------------------------------ */
+    --radius: 0;
+    --duration: 0ms;
+    --z-sticky: 10;
     --z-bar: 20;
-    --w-head: 600;
+    --z-skip: 40;
 
-    /* Light: cool paper tinted toward the petrol accent. Petrol only marks what can be acted on. */
-    --bg: oklch(98.3% 0.0035 220);
-    --surface: oklch(96% 0.005 220);
-    --raised: oklch(99.5% 0.002 220);
-    --ink: oklch(24% 0.014 230);
-    --ink-2: oklch(46% 0.014 230);
-    --ink-3: oklch(60% 0.01 230);
-    --line: oklch(24% 0.014 230 / 0.11);
-    --line-2: oklch(24% 0.014 230 / 0.22);
-    --edge: oklch(24% 0.014 230 / 0.5);
-    --hover: oklch(24% 0.014 230 / 0.05);
-    --press: oklch(24% 0.014 230 / 0.1);
-    --accent: oklch(47% 0.085 220);
-    --accent-ink: oklch(41% 0.085 220);
-    --accent-wash: oklch(47% 0.085 220 / 0.09);
-    --on-accent: oklch(98.5% 0.004 220);
-    --selection: oklch(47% 0.085 220 / 0.2);
-    --sev-high: oklch(52% 0.17 28);
-    --sev-medium: oklch(55% 0.115 70);
-    --sev-low: var(--ink-2);
-    --ok: oklch(50% 0.11 152);
-    --scrim: oklch(20% 0.02 230 / 0.55);
+    /* ---- Color: dark, the reference --------------------------------------------------------------- */
+    --bg: oklch(20.5% 0 0);
+    --field: oklch(16.5% 0 0);
+    --raised: oklch(25% 0 0);
+    --sel: oklch(29.5% 0 0);
+    --hover: oklch(100% 0 0 / 0.045);
+    --press: oklch(100% 0 0 / 0.09);
+    --ink: oklch(91% 0 0);
+    --ink-2: oklch(75% 0 0);
+    --ink-3: oklch(64.5% 0 0);
+    --edge: oklch(54% 0 0);
+    --img-edge: oklch(100% 0 0 / 0.1);
+    --glyph-off: oklch(40% 0 0);
+    --stuck-edge: oklch(38% 0 0);
+    --primary: oklch(88% 0 0);
+    --primary-hover: oklch(93% 0 0);
+    --primary-active: oklch(82% 0 0);
+    --on-primary: oklch(20.5% 0 0);
+    --accent: oklch(80% 0.075 215);
+    --accent-hover: oklch(86% 0.06 215);
+    --accent-active: oklch(74% 0.085 216);
+    --seam: var(--accent);
+    --focus: var(--accent);
+    --control-accent: oklch(58% 0.09 216);
+    --danger: oklch(72% 0.13 25);
+    --selection: oklch(80% 0.075 215 / 0.3);
+    --scrim: oklch(0% 0 0 / 0.6);
+    --scroll-thumb: oklch(45% 0 0);
   }
-  @media (prefers-color-scheme: dark) {
-    /* Dark is drawn on its own: graphite that lightens as it rises, text a step below white,
-       a paler and calmer petrol, and headings one weight step lighter. */
+
+  @media (prefers-color-scheme: light) {
     :root {
-      --w-head: 560;
-      --bg: oklch(19.5% 0.008 230);
-      --surface: oklch(22.5% 0.009 230);
-      --raised: oklch(26% 0.01 230);
-      --ink: oklch(91% 0.006 230);
-      --ink-2: oklch(72% 0.01 230);
-      --ink-3: oklch(58% 0.01 230);
-      --line: oklch(91% 0.006 230 / 0.11);
-      --line-2: oklch(91% 0.006 230 / 0.2);
-      --edge: oklch(91% 0.006 230 / 0.4);
-      --hover: oklch(91% 0.006 230 / 0.06);
-      --press: oklch(91% 0.006 230 / 0.11);
-      --accent: oklch(80% 0.075 215);
-      --accent-ink: oklch(87% 0.06 215);
-      --accent-wash: oklch(80% 0.075 215 / 0.13);
-      --on-accent: oklch(20% 0.02 225);
-      --selection: oklch(80% 0.075 215 / 0.28);
-      --sev-high: oklch(74% 0.12 28);
-      --sev-medium: oklch(81% 0.1 78);
-      --ok: oklch(78% 0.1 155);
-      --scrim: oklch(8% 0.01 230 / 0.7);
+      --bg: oklch(97% 0 0);
+      --field: oklch(100% 0 0);
+      --raised: oklch(100% 0 0);
+      --sel: oklch(91.5% 0 0);
+      --hover: oklch(0% 0 0 / 0.045);
+      --press: oklch(0% 0 0 / 0.09);
+      --ink: oklch(23% 0 0);
+      --ink-2: oklch(40% 0 0);
+      --ink-3: oklch(51% 0 0);
+      --edge: oklch(58% 0 0);
+      --img-edge: oklch(0% 0 0 / 0.14);
+      --glyph-off: oklch(82% 0 0);
+      --stuck-edge: oklch(84% 0 0);
+      --primary: oklch(23% 0 0);
+      --primary-hover: oklch(29% 0 0);
+      --primary-active: oklch(17% 0 0);
+      --on-primary: oklch(99% 0 0);
+      --accent: oklch(47% 0.085 220);
+      --accent-hover: oklch(42% 0.075 220);
+      --accent-active: oklch(37% 0.065 220);
+      --control-accent: var(--accent);
+      --danger: oklch(50% 0.17 27);
+      --selection: oklch(47% 0.085 220 / 0.2);
+      --scrim: oklch(15% 0 0 / 0.45);
+      --scroll-thumb: oklch(70% 0 0);
     }
-    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   }
-  @media (pointer: coarse) { :root { --control: 44px; } }
 
+  @media (pointer: coarse) {
+    :root {
+      --row: 44px;
+      --row-dir: 56px;
+      --control: 44px;
+    }
+  }
+
+  /* Values derived from the tokens, not tokens of their own. */
+  :root {
+    /* The narrow bar with the notch or the status bar above it: the inset is added, never subtracted (BAR-02). */
+    --bar-total: calc(var(--bar) + env(safe-area-inset-top));
+    /* The bar above a sample: a control and 8 px above and below it. */
+    --sample-bar: calc(var(--control) + 2 * var(--s-2));
+  }
+
+  /* ==== Base ===================================================================================== */
   *, *::before, *::after { box-sizing: border-box; }
-  html { scrollbar-gutter: stable; scroll-padding-top: calc(var(--bar) + var(--s-4)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
-    scrollbar-color: var(--edge) transparent; }
+  [hidden] { display: none !important; }
+  /* The page colour sits on html too: a body that holds a query container does not hand its background to the canvas. */
+  /* The room above a section after a jump is a scroll-margin on the section, not a scroll-padding on the page:
+     with a padding the browser takes any control in a sticky bar for hidden and scrolls the page each time
+     one gets focus (F-049). */
+  html { background: var(--bg); scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    scrollbar-color: var(--scroll-thumb) transparent; accent-color: var(--control-accent); }
   html:has(dialog[open]) { overflow: hidden; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--t-m)/1.55 var(--font); font-kerning: normal; caret-color: var(--accent); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: var(--w-regular) var(--t-m)/var(--lh-text) var(--font-text);
+    font-kerning: normal; caret-color: var(--accent); }
+  @media (prefers-color-scheme: dark) { body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; } }
   ::selection { background: var(--selection); color: var(--ink); }
-  h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
-  p { margin: 0; text-wrap: pretty; }
-  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  @media (hover: hover) { a:hover { color: var(--accent-ink); text-decoration-thickness: 2px; } }
-  code { font-family: var(--mono); font-size: 0.875em; }
-  p code, dd code { padding: 1px 4px; border-radius: var(--r-0); background: var(--surface); overflow-wrap: anywhere; }
-  kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 1px solid var(--line-2);
-    border-bottom-width: 2px; border-radius: var(--r-1); font: 500 var(--t-s)/1 var(--mono); color: var(--ink-2); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .num { font-variant-numeric: tabular-nums; }
-  .muted { color: var(--ink-2); }
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  h1, h2, h3, h4 { margin: 0; font-weight: var(--w-strong); line-height: var(--lh-tight); text-wrap: balance; }
+  p, dl, dd, ul, ol, figure { margin: 0; }
+  p { text-wrap: pretty; }
+  ul, ol { padding: 0; list-style: none; }
+  code, .data { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+  p code, dd code { overflow-wrap: anywhere; }
+  a { color: var(--accent); text-decoration-line: underline; text-decoration-thickness: var(--line-w); text-underline-offset: 0.2em; }
+  @media (hover: hover) and (pointer: fine) { a:hover { color: var(--accent-hover); text-decoration-thickness: var(--focus-w); } }
+  a:active { color: var(--accent-active); }
+  :focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+  /* A section heading takes focus when its link is followed: it is where the keyboard starts, not a control. */
+  h2[tabindex="-1"]:focus { outline: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+    white-space: nowrap; border: 0; }
   .icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; stroke-linejoin: miter; }
-  .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+  .muted { color: var(--ink-2); }
+  kbd { display: inline-grid; place-items: center; min-width: var(--s-5); height: var(--s-5); padding: 0 var(--s-1);
+    border: var(--line-w) solid var(--edge); border-radius: var(--radius); color: var(--ink-2); font: var(--w-regular) var(--t-s)/1 var(--font-data); }
 
-  /* ---- Controls ---------------------------------------------------------------------------- */
+  /* Skip link: the first stop of the keyboard, out of sight until it has focus. */
+  .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip:focus { position: fixed; top: var(--s-2); left: var(--s-2); z-index: var(--z-skip); display: inline-flex; align-items: center;
+    height: var(--control); padding: 0 var(--s-4); border: var(--line-w) solid var(--edge); background: var(--raised); color: var(--ink); }
+
+  /* A sticky block draws its edge only while content passes under it (BAR-05). The script sets .is-stuck
+     from a one-pixel sentinel placed right before the block. */
+  .stick-mark { display: block; height: var(--line-w); margin-bottom: calc(var(--line-w) * -1); visibility: hidden; }
+
+  /* ---- The seam ---------------------------------------------------------------------------------- */
+  /* 2 px of petrol at the leading edge of what is in hand. A border on a pseudo-element, so forced colours keep it as a line. */
+  .rail-list a { position: relative; }
+  .rail-list a[aria-current="true"]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0;
+    border-inline-start: var(--seam-w) solid var(--seam); pointer-events: none; }
+
+  /* ==== Controls (DESIGN.md 9.4 to 9.11) ========================================================== */
   button { font: inherit; color: inherit; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
   button:disabled { cursor: default; }
+
+  /* Button. */
   .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); height: var(--control);
-    padding: 0 var(--s-4); border: 1px solid var(--edge); border-radius: var(--r-1); background: transparent; font-size: var(--t-m);
-    transition: background-color 120ms ease-out, border-color 120ms ease-out; }
-  @media (hover: hover) { .btn:not(:disabled):hover { background: var(--hover); transition-duration: 0s; } }
+    padding: 0 var(--s-4); border: var(--line-w) solid var(--edge); border-radius: var(--radius); background: transparent; color: var(--ink);
+    font-size: var(--t-m); white-space: nowrap; }
+  @media (hover: hover) and (pointer: fine) { .btn:not(:disabled):hover { border-color: var(--ink-3); background: var(--hover); } }
   .btn:not(:disabled):active { background: var(--press); }
-  .btn:disabled { border-color: var(--line-2); border-style: dashed; color: var(--ink-3); }
-  .btn-primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
-  @media (hover: hover) { .btn-primary:not(:disabled):hover { border-color: var(--accent-ink); background: var(--accent-ink); } }
-  .btn-primary:not(:disabled):active { border-color: var(--accent-ink); background: var(--accent-ink); }
-  .btn-primary:disabled { background: transparent; }
+  .btn:disabled { border-color: var(--glyph-off); color: var(--ink-3); }
+  /* Primary: a block of ink, no hue, so it never echoes the accent of a sample. One per screen. */
+  .btn-primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+  @media (hover: hover) and (pointer: fine) { .btn-primary:not(:disabled):hover { border-color: var(--primary-hover); background: var(--primary-hover); } }
+  .btn-primary:not(:disabled):active { border-color: var(--primary-active); background: var(--primary-active); }
+  .btn-primary:disabled { border-color: var(--edge); background: transparent; color: var(--ink-3); }
   .icon-btn { width: var(--control); padding: 0; }
-  .icon-btn::after { content: ""; position: absolute; inset: -4px; }
-  .linkish { height: var(--control); padding: 0 var(--s-1); border: 1px solid transparent; background: none; color: var(--accent);
-    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; font-size: var(--t-m); }
-  @media (hover: hover) { .linkish:hover { color: var(--accent-ink); text-decoration-thickness: 2px; } }
+  .icon-btn::after { content: ""; position: absolute; inset: calc(var(--s-1) * -1); }
 
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--edge); border-radius: var(--r-1); }
-  .seg button { height: calc(var(--control) - 6px); padding: 0 var(--s-3); border: 0; border-radius: var(--r-0); background: transparent;
-    color: var(--ink-2); font-size: var(--t-m); white-space: nowrap; transition: background-color 120ms ease-out, color 120ms ease-out; }
-  @media (hover: hover) { .seg button:hover { background: var(--hover); color: var(--ink); transition-duration: 0s; } }
-  .seg button[aria-pressed="true"] { background: var(--accent-wash); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
-  .seg button:focus-visible { outline-offset: 0; }
+  /* A button that reads as a link. */
+  .linkish { min-height: var(--row); padding: 0; border: 0; background: none; color: var(--accent); font-size: var(--t-m);
+    text-decoration: underline; text-decoration-thickness: var(--line-w); text-underline-offset: 0.2em; }
+  @media (hover: hover) and (pointer: fine) { .linkish:hover { color: var(--accent-hover); text-decoration-thickness: var(--focus-w); } }
+  .linkish:active { color: var(--accent-active); }
 
-  .field { display: grid; gap: var(--s-1); align-content: start; font-size: var(--t-s); color: var(--ink-2); }
-  .select { position: relative; display: block; }
-  .select select { appearance: none; -webkit-appearance: none; width: 100%; min-width: 8.5rem; max-width: 17rem; height: var(--control);
-    padding: 0 34px 0 var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-1); background: var(--bg); color: var(--ink);
-    font: inherit; font-size: var(--t-m); cursor: pointer; text-overflow: ellipsis; }
-  .select::after { content: ""; position: absolute; top: 50%; right: 14px; width: 7px; height: 7px; border: solid var(--ink-2);
-    border-width: 0 1.5px 1.5px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-  .select select option { background: var(--raised); color: var(--ink); }
-  .search { width: 18rem; max-width: 100%; height: var(--control); padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-1);
-    background: var(--bg); color: var(--ink); font: inherit; font-size: var(--t-m); }
-  .search::placeholder { color: var(--ink-3); }
-  .textarea { display: block; width: 100%; min-height: 5.5rem; padding: var(--s-2) var(--s-3); border: 1px solid var(--edge); border-radius: var(--r-1);
-    background: var(--bg); color: var(--ink); font: inherit; font-size: var(--t-m); line-height: 1.45; resize: vertical; }
-  .textarea[aria-invalid="true"] { border-color: var(--sev-high); }
-  .field-error { color: var(--sev-high); font-weight: 600; }
-  .field-error[hidden] { display: none; }
+  /* Segmented control: one frame, segments split by a 1 px edge. */
+  .seg { display: inline-flex; flex-wrap: wrap; justify-self: start; max-width: 100%; border: var(--line-w) solid var(--edge); }
+  .seg button { position: relative; height: calc(var(--control) - 2 * var(--line-w)); padding: 0 var(--s-3); border: 0; border-radius: var(--radius);
+    background: transparent; color: var(--ink-2); font-size: var(--t-m); white-space: nowrap; }
+  .seg button + button { border-left: var(--line-w) solid var(--edge); }
+  @media (hover: hover) and (pointer: fine) { .seg button:hover { background: var(--hover); color: var(--ink); } }
+  .seg button:active { background: var(--press); }
+  /* Selected: a filled step, full ink and an inner outline. The outline is a real outline, so it stays in forced colours. */
+  .seg button[aria-pressed="true"] { background: var(--sel); color: var(--ink); outline: var(--line-w) solid var(--ink-2);
+    outline-offset: calc((var(--line-w) + var(--s-0)) * -1); }
+  .seg button:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: calc(var(--focus-w) * -1); }
+  /* With a coarse pointer each segment reaches over the frame of the group, so the target is the full 44 px (BTN-14). */
+  @media (pointer: coarse) { .seg button::after { content: ""; position: absolute; inset-block: calc(var(--line-w) * -1); inset-inline: 0; } }
+
+  /* Field, search and textarea. */
+  .field { display: grid; gap: var(--s-1); align-content: start; }
+  .label { color: var(--ink-2); font-size: var(--t-s); }
+  .hint { color: var(--ink-3); font-size: var(--t-s); }
+  .input, .textarea { width: 100%; border: var(--line-w) solid var(--edge); border-radius: var(--radius); background: var(--field); color: var(--ink);
+    font: inherit; font-size: var(--t-m); }
+  .input { height: var(--control); padding: 0 var(--s-2); }
+  .textarea { display: block; min-height: var(--textarea-min); padding: var(--s-1) var(--s-2); line-height: var(--lh-text); resize: vertical; }
+  .input::placeholder, .textarea::placeholder { color: var(--ink-3); opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .input:hover, .textarea:hover { border-color: var(--ink-3); } }
+  .input:focus-visible, .textarea:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: calc(var(--line-w) * -1); }
+  .input[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--danger); }
+  .textarea[readonly] { color: var(--ink-2); }
+  /* The error line keeps its height when empty, so showing it never moves what is below. */
+  .field-error { min-height: calc(var(--t-s) * var(--lh-text)); color: var(--danger); font-size: var(--t-s); font-weight: var(--w-strong); }
   .search::-webkit-search-cancel-button { cursor: pointer; }
 
-  /* ---- Top bar ----------------------------------------------------------------------------- */
-  .bar { position: sticky; top: 0; z-index: var(--z-bar); height: var(--bar); background: var(--bg); border-bottom: 1px solid transparent;
-    padding-top: env(safe-area-inset-top); transition: border-color 120ms ease-out; }
-  .bar.is-stuck { border-bottom-color: var(--line-2); }
-  .bar-inner { display: flex; align-items: center; gap: var(--s-5); max-width: 1440px; height: 100%; margin: 0 auto;
-    padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
-  .brand { display: block; flex: none; width: 120px; height: 18px; overflow: hidden; color: var(--ink); }
-  .brand svg { display: block; height: 18px; width: auto; fill: currentColor; }
-  .bar-context { min-width: 0; padding-left: var(--s-5); border-left: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--t-s);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar-context strong { color: var(--ink); font-weight: 600; }
-  .bar-nav { display: flex; margin-left: auto; min-width: 0; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .bar-nav::-webkit-scrollbar { display: none; }
-  .bar-nav a { display: flex; align-items: center; flex: none; height: 100%; padding: 0 var(--s-3); color: var(--ink-2); text-decoration: none;
-    white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; transition: color 120ms ease-out; }
-  @media (hover: hover) { .bar-nav a:hover { color: var(--ink); transition-duration: 0s; } }
-  .bar-nav a[aria-current="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
-  .bar-nav a:focus-visible { outline-offset: -4px; }
-  @media (max-width: 60rem) { .bar-context { display: none; } }
-  @media (max-width: 34rem) {
-    .bar-inner { gap: var(--s-3); }
-    .brand { width: 21px; }
-    .bar-nav a { padding: 0 var(--s-2); }
-  }
+  /* Native select: five options or more. The browser draws the arrow. */
+  .select { height: var(--control); padding: 0 var(--s-2); border: var(--line-w) solid var(--edge); border-radius: var(--radius);
+    background: var(--field); color: var(--ink); font: inherit; font-size: var(--t-m); cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { .select:hover { border-color: var(--ink-3); } }
+  .select:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: calc(var(--line-w) * -1); }
+  /* iOS zooms into any field set under 16 px; on touch screens fields take the root size. */
+  @media (pointer: coarse) { .input, .textarea, .select { font-size: 1rem; } }
 
-  /* ---- Page -------------------------------------------------------------------------------- */
-  main { max-width: 1440px; margin: 0 auto; padding: 0 max(var(--gutter), env(safe-area-inset-right)) var(--s-9) max(var(--gutter), env(safe-area-inset-left)); }
-  .section { margin-top: var(--s-9); }
-  .section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-4) var(--s-6);
-    padding-top: var(--s-4); margin-bottom: var(--s-6); border-top: 2px solid var(--ink); }
-  .section-head h2 { font-size: var(--t-2xl); font-weight: var(--w-head); line-height: 1.15; letter-spacing: -0.015em; }
-  .section-head p { margin-top: var(--s-2); max-width: 62ch; color: var(--ink-2); }
-  @media (max-width: 40rem) {
-    .section { margin-top: var(--s-8); }
-    .section-head h2 { font-size: var(--t-xl); }
-  }
+  /* A native radio or checkbox with its label; the whole label is the target, --row tall (44 px on touch). */
+  .choice { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--row); color: var(--ink-2); cursor: pointer; user-select: none; }
+  .choice input { flex: none; width: var(--radio); height: var(--radio); margin: 0; cursor: pointer; }
+  .choice:has(input:checked) { color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) { .choice:hover { color: var(--ink); } }
 
-  /* ---- Masthead ---------------------------------------------------------------------------- */
-  .masthead { padding-top: var(--s-8); }
-  .masthead-top { display: grid; gap: var(--s-5) var(--s-7); align-items: end; }
-  @media (min-width: 56rem) { .masthead-top { grid-template-columns: minmax(0, 1fr) auto; } }
-  .masthead h1 { font-size: clamp(var(--t-3xl), 1.5rem + 2.4vw, var(--t-5xl)); font-weight: var(--w-head); line-height: 1.02; letter-spacing: -0.03em;
-    overflow-wrap: anywhere; }
-  .masthead .kind { margin-top: var(--s-2); font-size: var(--t-l); color: var(--ink-2); }
-  .meta { display: grid; grid-template-columns: max-content minmax(0, auto); gap: var(--s-1) var(--s-4); margin: 0; font-size: var(--t-s); }
-  .meta dt { color: var(--ink-2); }
-  .meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-  .tally { display: flex; flex-wrap: wrap; margin-top: var(--s-6); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-  .tally a { display: grid; align-content: start; gap: var(--s-1); min-width: 7rem; padding: var(--s-3) var(--s-7) var(--s-3) 0; color: inherit;
-    text-decoration: none; }
-  .tally a + a { padding-left: var(--s-5); border-left: 1px solid var(--line); }
-  .tally-num { color: var(--ink); font-size: var(--t-xl); font-weight: var(--w-head); line-height: 1.2; letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums; }
-  .tally-label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--t-s); }
-  @media (hover: hover) { .tally a:hover .tally-label { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; } }
-  .tally a:focus-visible { outline-offset: -2px; }
-  @media (max-width: 40rem) {
-    .tally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tally a, .tally a + a { min-width: 0; padding: var(--s-3) var(--s-3) var(--s-3) 0; border-left: 0; }
-    .tally a:nth-child(even) { padding-left: var(--s-3); border-left: 1px solid var(--line); }
-    .tally a:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  }
-  .summary-text { margin-top: var(--s-6); max-width: 68ch; }
-  .summary-text p + p { margin-top: var(--s-4); }
-  .summary-text p:first-child { font-size: var(--t-l); line-height: 1.5; }
-
-  /* Severity is drawn as one, two or three bars as well as named, so it never depends on color. */
-  .sev { display: inline-flex; align-items: center; gap: 6px; }
-  .sev-glyph rect { fill: var(--line-2); }
+  /* Severity: one, two or three lit bars and the word. No hue: the weight of the word and the bars carry it. */
+  .sev { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .sev-glyph { flex: none; width: var(--glyph-s); height: var(--glyph-s); }
+  .sev-glyph rect { fill: var(--glyph-off); }
   .sev-glyph rect.on { fill: currentColor; }
-  .sev-high { color: var(--sev-high); } .sev-medium { color: var(--sev-medium); } .sev-low { color: var(--sev-low); }
-  .st { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-  .st-pass, .st-resolved { color: var(--ok); }
-  .st-fail, .st-open { color: var(--sev-high); }
-  .st-deferred { color: var(--sev-medium); }
-  .st-notrun, .st-wontfix { color: var(--ink-2); font-weight: 400; }
+  .sev-high { color: var(--ink); font-weight: var(--w-strong); }
+  .sev-medium { color: var(--ink); }
+  .sev-low { color: var(--ink-2); }
 
-  /* ---- Directions carousel ----------------------------------------------------------------- */
+  /* Status of a finding or a check: glyph and word, no hue. What still needs the reader is the strongest. */
+  .st { display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+  .st .icon { width: var(--glyph-s); height: var(--glyph-s); }
+  .st-open, .st-fail { color: var(--ink); font-weight: var(--w-strong); }
+  .st-deferred { color: var(--ink); }
+  .st-resolved, .st-pass { color: var(--ink-2); }
+  .st-wontfix, .st-notrun { color: var(--ink-3); }
+
+  /* ==== Page ===================================================================================== */
+  .app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); min-height: 100dvh; }
+  /* The main column is the container the lines fold against, so the fold follows the column, not the window. */
+  main { container: main / inline-size; width: 100%; min-width: 0; max-width: var(--main-max); padding: var(--s-5) var(--s-6) var(--s-8); }
+  /* Every row of the main column draws the same named columns. The template is declared on each row, so
+     --cols-lead (the final report adds st) and --col-file (auto when the column is narrow) resolve there. */
+  .grid { display: grid; column-gap: var(--col-gap);
+    grid-template-columns: var(--cols-lead) var(--col-1) [id] var(--col-2) [rule] var(--col-3) [text] minmax(0, 1fr) [file] var(--col-file) [end]; }
+  .final { --cols-lead: var(--cols-lead-final); --lead-w: var(--lead-w-final); }
+
+  /* ---- Rail ------------------------------------------------------------------------------------ */
+  .rail { position: sticky; top: 0; height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--s-5) var(--s-4) var(--s-6) var(--s-5); scrollbar-width: thin; }
+  .rail-id { display: grid; gap: var(--s-3); justify-items: start; }
+  .brand { display: block; color: var(--ink-3); }
+  .brand svg { display: block; width: auto; height: var(--mark-h); fill: currentColor; }
+  .brand .brand-sym { display: none; }
+  .rail h1 { font-size: var(--t-2xl); letter-spacing: var(--track-head); overflow-wrap: anywhere; }
+  .rail-open { display: none; }
+  .rail-drawer { display: grid; align-content: start; gap: var(--s-5); }
+  /* On a wide screen the drawer is the rail itself: undo the popover's default box. */
+  .rail-drawer[popover] { position: static; inset: auto; width: auto; height: auto; max-width: none; max-height: none;
+    margin: var(--s-2) 0 0; padding: 0; border: 0; overflow: visible; color: inherit; background: none; }
+  .drawer-head { display: none; }
+  .rail-about { display: grid; gap: var(--s-1); }
+  .rail-kind { color: var(--ink-2); }
+  .rail-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 var(--s-3); font-size: var(--t-s); }
+  .rail-meta dt { color: var(--ink-3); }
+  .rail-meta dd { min-width: 0; color: var(--ink-2); font-family: var(--font-data); font-size: var(--t-s); overflow-wrap: anywhere; }
+  .rail-meta dd.text { font-family: var(--font-text); }
+  /* Search and filters (the next task fills them): a <search> with one .rail-group per filter. */
+  .rail-search { display: grid; gap: var(--s-4); }
+  .rail-group { display: grid; gap: var(--s-0); }
+  .rail-label { color: var(--ink-3); font-size: var(--t-s); }
+  /* A rail item: what it is, and its count in mono on the right. */
+  .rail-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-3);
+    min-height: var(--row); margin: 0 calc(var(--s-2) * -1); padding: 0 var(--s-2); color: var(--ink-2); text-decoration: none; }
+  .rail-list .what { display: flex; align-items: center; gap: var(--s-2); min-width: 0; overflow-wrap: anywhere; }
+  .rail-list .n { color: var(--ink-3); font-family: var(--font-data); font-variant-numeric: tabular-nums; text-align: right; }
+  .rail-list .sev, .rail-list .st { color: inherit; font-weight: inherit; }
+  @media (hover: hover) and (pointer: fine) { .rail-list a:hover { background: var(--hover); color: var(--ink); } }
+  .rail-list a:active { background: var(--press); }
+  .rail-list a:focus-visible { outline-offset: calc(var(--focus-w) * -1); }
+  /* Current section or active filter: full ink and the seam at the leading edge, no fill. */
+  .rail-list a[aria-current="true"] { color: var(--ink); }
+  .rail-list a[aria-current="true"] .n { color: var(--ink-2); }
+
+  /* ---- Sections ---------------------------------------------------------------------------------- */
+  .section { scroll-margin-top: var(--s-7); }
+  .section + .section { margin-top: var(--s-8); }
+  .sec-head { align-items: baseline; row-gap: var(--s-1); padding-bottom: var(--s-3); }
+  .sec-head :is(h2, h3) { grid-column: ctl / text; font-size: var(--t-xl); letter-spacing: var(--track-head); }
+  .sec-aside { grid-column: text / end; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); max-width: var(--measure);
+    color: var(--ink-2); }
+  /* Under the count, one line about the active status filter: with «Aplazado» it says why they stayed. */
+  .sec-note { flex-basis: 100%; }
+  /* A section whose data could not be drawn says so in its place; the others and the rail carry on. */
+  .section-error { padding-block: var(--s-3); }
+  .section-error p { grid-column: text / end; max-width: var(--measure); font-weight: var(--w-strong); overflow-wrap: anywhere; }
+
+  /* ---- Main column under 52rem (60rem in the final report): the file column turns to auto ------------- */
+  @container main (max-width: 52rem) {
+    .grid { --col-file: auto; }
+  }
+  @container main (max-width: 60rem) {
+    .final .grid { --col-file: auto; }
+  }
+  /* ---- Main column under 34rem, a phone: heads and messages in one column ----------------------- */
+  @container main (max-width: 34rem) {
+    .sec-head, .section-error { grid-template-columns: minmax(0, 1fr); }
+    .sec-head :is(h2, h3), .sec-aside, .section-error p { grid-column: 1; }
+  }
+
+  /* ---- Narrow window: the rail becomes a bar that opens the same contents as a drawer --------------- */
+  @media (max-width: 63.99rem) {
+    .section { scroll-margin-top: calc(var(--bar-total) + var(--s-7)); }
+    /* What takes focus in the main column stops clear of the bar; what is itself stuck needs no room. */
+    main :focus { scroll-margin-top: calc(var(--bar-total) + var(--s-2)); }
+    main :is(.carousel-bar, [data-stick]) :focus { scroll-margin-top: 0; }
+    .app { display: block; }
+    .rail { z-index: var(--z-bar); height: var(--bar-total); overflow: visible; background: var(--bg);
+      padding: env(safe-area-inset-top) max(var(--s-4), env(safe-area-inset-right)) 0 max(var(--s-4), env(safe-area-inset-left)); }
+    .rail.is-stuck { box-shadow: 0 var(--line-w) 0 var(--stuck-edge); }
+    .rail-id { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); height: var(--bar); }
+    .brand .brand-full { display: none; }
+    .brand .brand-sym { display: block; height: var(--mark-h-bar); }
+    .rail h1 { overflow: hidden; font-size: var(--t-l); text-overflow: ellipsis; white-space: nowrap; }
+    .rail-open { display: inline-flex; }
+    .rail-drawer:not(:popover-open) { display: none; }
+    .rail-drawer:popover-open { position: fixed; inset: 0 auto 0 0; width: min(var(--drawer-w), calc(100vw - var(--s-7))); height: 100dvh; margin: 0;
+      padding: env(safe-area-inset-top) var(--s-4) var(--s-6) max(var(--s-5), env(safe-area-inset-left)); overflow-y: auto; overscroll-behavior: contain;
+      border-inline-end: var(--line-w) solid var(--img-edge); background: var(--raised); }
+    .rail-drawer::backdrop { background: var(--scrim); }
+    .drawer-head { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+      height: var(--bar); background: var(--raised); }
+    .drawer-head p { font-weight: var(--w-strong); }
+    main { padding: var(--s-4) max(var(--s-4), env(safe-area-inset-right)) var(--s-8) max(var(--s-4), env(safe-area-inset-left)); }
+  }
+
+  /* ==== Blocks that later tasks rebuild, moved onto the tokens as they are ======================= */
+
+  /* ---- Directions carousel ----------------------------------------------------------------------- */
   .carousel { position: relative; }
-  .carousel-bar { position: sticky; top: var(--bar); z-index: var(--z-sub); display: flex; align-items: stretch; gap: var(--s-4);
-    height: var(--subbar); margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); background: var(--bg); }
-  .carousel-bar::after { content: ""; position: absolute; right: var(--gutter); bottom: 0; left: var(--gutter); height: 1px; background: var(--line-2);
-    pointer-events: none; }
-  .dir-tabs { position: relative; z-index: 1; }
-  .dir-tabs { display: flex; min-width: 0; }
+  .carousel-bar { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; align-items: stretch; gap: var(--s-4); height: var(--bar);
+    background: var(--bg); }
+  .carousel-bar::after { content: ""; position: absolute; inset: auto 0 0; height: var(--line-w); background: var(--img-edge); pointer-events: none; }
+  .dir-tabs { position: relative; z-index: var(--z-sticky); display: flex; min-width: 0; }
   .dir-tab { display: inline-flex; align-items: center; gap: var(--s-3); padding: 0 var(--s-4) 0 0; margin-right: var(--s-4); border: 0;
-    background: none; color: var(--ink-2); box-shadow: inset 0 -2px 0 transparent; white-space: nowrap; transition: color 120ms ease-out; }
+    background: none; color: var(--ink-2); box-shadow: inset 0 calc(var(--seam-w) * -1) 0 transparent; white-space: nowrap; }
   .dir-tab:last-child { margin-right: 0; }
-  @media (hover: hover) { .dir-tab:hover { color: var(--ink); transition-duration: 0s; } }
-  .dir-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
-  .dir-tab:focus-visible { outline-offset: -2px; }
-  .dir-letter { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--edge); border-radius: var(--r-1);
-    font: 600 var(--t-s)/1 var(--mono); }
+  @media (hover: hover) and (pointer: fine) { .dir-tab:hover { color: var(--ink); } }
+  .dir-tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 calc(var(--seam-w) * -1) 0 var(--seam); }
+  .dir-tab:focus-visible { outline-offset: calc(var(--focus-w) * -1); }
+  .dir-letter { display: inline-grid; place-items: center; width: var(--s-5); height: var(--s-5); border: var(--line-w) solid var(--edge);
+    font: var(--w-strong) var(--t-s)/1 var(--font-data); }
   .dir-tab[aria-selected="true"] .dir-letter { background: var(--ink); border-color: var(--ink); color: var(--bg); }
   .pager { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; flex: none; }
-  .dir-pos { min-width: 4.5em; margin-right: var(--s-2); color: var(--ink-2); font-size: var(--t-s); text-align: right; font-variant-numeric: tabular-nums; }
+  .dir-pos { min-width: var(--col-1); margin-right: var(--s-2); color: var(--ink-2); font-size: var(--t-s); text-align: right; font-variant-numeric: tabular-nums; }
   .keys-hint { display: none; align-items: center; gap: var(--s-1); margin-right: var(--s-4); color: var(--ink-2); font-size: var(--t-s); white-space: nowrap; }
   @media (hover: hover) and (pointer: fine) and (min-width: 72rem) { .keys-hint { display: inline-flex; } }
   @media (max-width: 44rem) {
     .dir-tab { padding: 0 var(--s-2); margin-right: var(--s-1); }
     .dir-tab-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .dir-letter { width: 30px; height: 30px; }
+    .dir-letter { width: var(--control); height: var(--control); }
   }
+  @media (max-width: 63.99rem) { .carousel-bar { top: var(--bar-total); } }
 
   .track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; column-gap: var(--s-7); align-items: start;
     overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
   .track::-webkit-scrollbar { display: none; }
   .slide { min-width: 0; padding-top: var(--s-6); scroll-snap-align: start; scroll-snap-stop: always; }
   .slide-head { display: grid; gap: var(--s-4) var(--s-7); margin-bottom: var(--s-6); }
-  @media (min-width: 64rem) { .slide-head { grid-template-columns: minmax(15rem, 4fr) minmax(0, 7fr); } }
-  .slide-title { display: flex; align-items: baseline; gap: 0.35em; font-size: clamp(var(--t-2xl), 1.4rem + 1.4vw, var(--t-4xl));
-    font-weight: var(--w-head); line-height: 1.05; letter-spacing: -0.025em; }
-  .slide-letter { color: var(--ink-3); font-weight: 500; }
-  .chosen { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s-3); color: var(--ok); font-size: var(--t-s); font-weight: 600; }
-  .thesis { max-width: 62ch; font-size: var(--t-l); line-height: 1.5; }
+  @media (min-width: 64rem) { .slide-head { grid-template-columns: minmax(var(--col-5), 4fr) minmax(0, 7fr); } }
+  .slide-title { display: flex; align-items: baseline; gap: var(--s-2); font-size: var(--t-xl); line-height: var(--lh-tight); letter-spacing: var(--track-head); }
+  .slide-letter { color: var(--ink-3); font-family: var(--font-data); font-weight: var(--w-regular); }
+  .chosen { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); color: var(--ink); font-weight: var(--w-strong); }
+  .thesis { max-width: var(--measure); font-size: var(--t-l); line-height: var(--lh-lead); }
   .slide-actions { margin-top: var(--s-4); }
 
   /* The answer to the direction gate: one button per direction, and a form to ask for three new ones. */
-  .retry { display: grid; gap: var(--s-4) var(--s-7); margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--line-2); }
-  @media (min-width: 64rem) { .retry { grid-template-columns: minmax(15rem, 4fr) minmax(0, 7fr); } }
-  .retry[hidden] { display: none; }
-  .retry h3 { font-size: var(--t-l); font-weight: var(--w-head); line-height: 1.2; }
-  .retry-text p { margin-top: var(--s-2); max-width: 44ch; color: var(--ink-2); }
-  .retry-fields { display: grid; gap: var(--s-4); max-width: 44rem; }
-  .decision-status { display: grid; gap: var(--s-3); max-width: 44rem; margin-top: var(--s-6); padding: var(--s-4); border: 1px solid var(--line-2);
-    border-radius: var(--r-2); background: var(--surface); }
-  .decision-status[hidden] { display: none; }
-  .decision-status .sent { display: flex; align-items: baseline; gap: var(--s-2); color: var(--ok); font-weight: 600; }
+  .retry { display: grid; gap: var(--s-4) var(--s-7); margin-top: var(--s-7); }
+  @media (min-width: 64rem) { .retry { grid-template-columns: minmax(var(--col-5), 4fr) minmax(0, 7fr); } }
+  .retry h3 { font-size: var(--t-m); }
+  .retry-text p { margin-top: var(--s-2); max-width: var(--measure); color: var(--ink-2); }
+  .retry-fields { display: grid; gap: var(--s-4); justify-items: start; max-width: var(--measure); }
+  .retry-fields .field { width: 100%; }
+  .decision-status { display: grid; gap: var(--s-2); max-width: var(--measure); margin-top: var(--s-3); padding: var(--s-3) 0 var(--s-4); }
+  .decision-status .sent { display: flex; align-items: baseline; gap: var(--s-2); font-weight: var(--w-strong); }
   .decision-status .sent .icon { align-self: center; }
-  .decision-status .textarea { min-height: 4.5rem; background: var(--raised); }
-  .decide-dialog .dialog-bar { padding: var(--s-3) var(--s-4); }
-  .decide-dialog .dialog-bar p { font-size: var(--t-m); }
-  .decide-form { display: grid; gap: var(--s-4); width: min(36rem, 90vw); padding: var(--s-4); }
+  .decide-dialog .dialog-bar { padding: var(--s-4) var(--s-5) 0; }
+  .decide-dialog .dialog-bar p { color: var(--ink); font-size: var(--t-xl); letter-spacing: var(--track-head); }
+  .decide-form { display: grid; gap: var(--s-4); width: min(var(--dialog-w), calc(100vw - var(--viewport-margin))); padding: var(--s-4) var(--s-5) var(--s-5); }
   .decide-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
 
-  .sample { overflow: hidden; border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--surface); }
-  .sample-bar { display: flex; align-items: center; gap: var(--s-3); height: 48px; padding: 0 var(--s-2); border-bottom: 1px solid var(--line-2); }
-  .sample-path { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-2); font: var(--t-s) var(--mono); text-align: center;
+  .sample { border: var(--line-w) solid var(--img-edge); background: var(--field); }
+  .sample-bar { display: flex; align-items: center; gap: var(--s-3); height: var(--sample-bar); padding: 0 var(--s-2);
+    border-bottom: var(--line-w) solid var(--img-edge); background: var(--bg); }
+  .sample-path { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-3); font-family: var(--font-data); font-size: var(--t-s); text-align: center;
     text-overflow: ellipsis; white-space: nowrap; }
-  .sample-open { display: inline-flex; align-items: center; gap: 6px; flex: none; height: var(--control); padding: 0 var(--s-2); font-size: var(--t-s); }
-  .sample-view { position: relative; height: clamp(26rem, calc(100vh - var(--bar) - var(--subbar) - 48px - var(--s-6)), 64rem);
-    height: clamp(26rem, calc(100dvh - var(--bar) - var(--subbar) - 48px - var(--s-6)), 64rem); background: var(--bg); }
-  .sample-view iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+  .sample-open { display: inline-flex; align-items: center; gap: var(--s-1); flex: none; min-height: var(--control); padding: 0 var(--s-2); }
+  .sample-view { position: relative; height: var(--viewer-h); background: var(--field); }
+  .sample-view iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--field); }
   .sample-view img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
   .sample-empty { display: grid; place-content: center; height: 100%; padding: var(--s-6); color: var(--ink-2); text-align: center; }
   @media (max-width: 44rem) {
@@ -307,147 +482,168 @@
     .sample-open-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .sample-open { position: relative; width: var(--control); justify-content: center; }
   }
+  @container main (max-width: 34rem) { .sample-view { height: var(--viewer-h-phone); } }
 
-  .notes { margin: var(--s-6) 0 0; columns: 3 19rem; column-gap: var(--s-6); }
-  .note { padding: var(--s-3) 0 var(--s-5); border-top: 1px solid var(--line-2); break-inside: avoid; }
-  .note dt { margin-bottom: var(--s-1); color: var(--ink-2); font-size: var(--t-s); font-weight: 600; }
-  .note dd { margin: 0; max-width: 65ch; }
+  .notes { margin: var(--s-6) 0 0; columns: 3 var(--col-5); column-gap: var(--s-6); }
+  .note { padding: var(--s-3) 0 var(--s-5); border-top: var(--line-w) solid var(--img-edge); break-inside: avoid; }
+  .note dt { margin-bottom: var(--s-1); color: var(--ink-2); font-size: var(--t-s); font-weight: var(--w-strong); }
+  .note dd { margin: 0; max-width: var(--measure); }
 
-  /* ---- Findings ---------------------------------------------------------------------------- */
+  /* ---- Findings ---------------------------------------------------------------------------------- */
   .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-4); padding: var(--s-3) 0 var(--s-4); background: var(--bg); }
   @media (min-width: 64rem) {
-    .filters { position: sticky; top: var(--bar); z-index: var(--z-sub); margin: 0 calc(var(--gutter) * -1); padding-inline: var(--gutter);
-      border-bottom: 1px solid transparent; transition: border-color 120ms ease-out; }
-    .filters.is-stuck { border-bottom-color: var(--line-2); }
+    .filters { position: sticky; top: 0; z-index: var(--z-sticky); }
+    .filters.is-stuck { box-shadow: 0 var(--line-w) 0 var(--stuck-edge); }
   }
-  .filters-end { display: flex; align-items: center; gap: var(--s-3); height: var(--control); margin-left: auto; }
-  .shown { color: var(--ink-2); font-size: var(--t-s); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .filters .select { min-width: var(--col-3); max-width: var(--col-5); }
+  .filters .search { width: var(--col-5); max-width: 100%; }
   @media (max-width: 40rem) {
-    .filters .field { flex: 1 1 9rem; }
+    .filters .field { flex: 1 1 var(--col-3); }
     .filters .field-search { flex-basis: 100%; }
-    .select select, .search { width: 100%; max-width: none; }
-    .filters-end { margin-left: 0; }
+    .filters .select, .filters .search { width: 100%; max-width: none; }
   }
 
   .group { margin-top: var(--s-7); }
   .group:first-child { margin-top: var(--s-5); }
-  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--ink); }
-  .group-head h3 { font-size: var(--t-xl); font-weight: var(--w-head); line-height: 1.2; letter-spacing: -0.01em; }
-  .group-head code { color: var(--ink-2); font-size: var(--t-s); }
-  .group-count { margin-left: auto; color: var(--ink-2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); padding-bottom: var(--s-3);
+    border-bottom: var(--line-w) solid var(--ink); }
+  .group-head h3 { font-size: var(--t-m); }
+  .group-head code { color: var(--ink-3); }
+  .group-count { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
-  .finding { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-5) 0; border-bottom: 1px solid var(--line);
-    content-visibility: auto; contain-intrinsic-size: auto 280px; }
-  @media (min-width: 50rem) { .finding { grid-template-columns: 8.5rem minmax(0, 1fr) 13rem; gap: var(--s-5); } }
+  .finding { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-5) 0; border-bottom: var(--line-w) solid var(--img-edge); }
+  @media (min-width: 50rem) { .finding { grid-template-columns: var(--col-3) minmax(0, 1fr) var(--col-5); gap: var(--s-5); } }
   .f-meta { display: flex; flex-wrap: wrap; align-content: start; gap: var(--s-1) var(--s-4); color: var(--ink-2); font-size: var(--t-s); }
-  @media (min-width: 50rem) { .f-meta { flex-direction: column; gap: 6px; } }
-  .f-id { color: var(--ink); font: 500 var(--t-s) var(--mono); }
+  @media (min-width: 50rem) { .f-meta { flex-direction: column; gap: var(--s-1); } }
+  .f-id { color: var(--ink); font-family: var(--font-data); }
   .f-body { min-width: 0; }
   .f-body > * + * { margin-top: var(--s-2); }
-  .finding h4 { font-size: var(--t-l); font-weight: var(--w-head); line-height: 1.3; letter-spacing: -0.005em; }
+  .finding h4 { font-size: var(--t-l); line-height: var(--lh-tight); }
   .f-rules { color: var(--ink-2); font-size: var(--t-s); }
   .f-rules code { color: var(--ink); }
-  .f-body p { max-width: 72ch; }
-  .f-label { color: var(--ink-2); font-weight: 600; }
-  .f-file { color: var(--ink-2); font: var(--t-s) var(--mono); overflow-wrap: anywhere; }
-  .f-shot { display: block; align-self: start; width: 100%; max-width: 24rem; padding: 0; overflow: hidden; border: 1px solid var(--line-2);
-    border-radius: var(--r-1); background: var(--surface); cursor: zoom-in; transition: border-color 120ms ease-out; }
-  @media (hover: hover) { .f-shot:hover { border-color: var(--edge); transition-duration: 0s; } }
-  .f-shot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; }
-  .empty { padding: var(--s-7) 0; color: var(--ink-2); }
+  .f-body p { max-width: var(--measure); }
+  .f-label { color: var(--ink-2); font-weight: var(--w-strong); }
+  .f-file { color: var(--ink-2); font-family: var(--font-data); font-size: var(--t-s); overflow-wrap: anywhere; }
+  .f-shot { display: block; align-self: start; width: 100%; max-width: var(--shot-max); padding: 0; overflow: hidden;
+    border: var(--line-w) solid var(--img-edge); border-radius: var(--radius); background: var(--field); cursor: zoom-in; }
+  @media (hover: hover) and (pointer: fine) { .f-shot:hover { border-color: var(--ink-3); } }
+  .f-shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; }
+  .empty { padding: var(--s-6) 0; color: var(--ink-2); }
   .empty .linkish { margin-left: var(--s-2); }
 
-  /* ---- Before and after -------------------------------------------------------------------- */
+  /* ---- Before and after -------------------------------------------------------------------------- */
   .route-block { margin-top: var(--s-7); }
   .route-block:first-of-type { margin-top: 0; }
-  .route-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--ink); }
-  .route-head h3 { font-size: var(--t-xl); font-weight: var(--w-head); line-height: 1.2; letter-spacing: -0.01em; }
-  .route-head code { color: var(--ink-2); font-size: var(--t-s); }
+  .route-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); padding-bottom: var(--s-3);
+    border-bottom: var(--line-w) solid var(--ink); }
+  .route-head h3 { font-size: var(--t-m); }
+  .route-head code { color: var(--ink-3); }
   .dims { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); margin: var(--s-4) 0; }
   .stage { --scale: 1; }
   .ba, .ba-side { --vw: 1440; position: relative; width: calc(var(--vw) * var(--scale) * 1px); max-width: 100%; }
-  .ba-side { width: calc((var(--vw) * var(--scale) * 2 + 16) * 1px); }
-  .ba-scroll { max-height: min(78vh, 1100px); max-height: min(78dvh, 1100px); overflow-x: hidden; overflow-y: auto;
-    border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--surface); }
+  /* Side by side: two captures and the gap between them, the same gap the script reads back to scale them. */
+  .ba-side { width: calc(var(--vw) * var(--scale) * 2px + var(--s-4)); }
+  .ba-scroll { max-height: var(--viewer-h); overflow-x: hidden; overflow-y: auto; border: var(--line-w) solid var(--img-edge); background: var(--field); }
   .ba-canvas { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .ba-layer { grid-area: 1 / 1; overflow: hidden; background: var(--surface); }
+  .ba-layer { grid-area: 1 / 1; overflow: hidden; background: var(--field); }
   .ba-after { clip-path: inset(0 0 0 var(--pos, 50%)); }
   .ba img, .ba-side img { display: block; width: calc(var(--w, 1440) * var(--scale) * 1px); max-width: none; height: auto;
     user-select: none; -webkit-user-drag: none; }
   .ba-compare .ba-scroll { cursor: col-resize; }
-  .ba-ends, .ba-side-head { display: flex; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-2); color: var(--ink-2);
+  .ba-ends, .ba-side-head { display: flex; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-1); color: var(--ink-2);
     font-size: var(--t-s); }
-  .ba-view { position: relative; }
-  .ba-handle { position: absolute; top: 1px; bottom: 1px; left: var(--pos, 50%); z-index: 2; display: grid; place-items: center; width: 44px;
-    margin-left: -22px; cursor: col-resize; touch-action: none; }
-  .ba-handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: 21px; width: 2px; background: var(--accent); }
-  .ba-knob { position: relative; display: grid; place-items: center; width: 28px; height: 44px; border-radius: var(--r-1); background: var(--accent);
-    color: var(--on-accent); box-shadow: 0 1px 3px oklch(15% 0.02 230 / 0.25); }
+  .ba-view { position: relative; isolation: isolate; }
+  .ba-handle { position: absolute; top: var(--line-w); bottom: var(--line-w); left: var(--pos, 50%); z-index: var(--z-sticky); display: grid; place-items: center;
+    width: var(--hit); margin-left: calc(var(--hit) / -2); cursor: col-resize; touch-action: none; }
+  .ba-handle::before { content: ""; position: absolute; inset-block: 0; left: calc(50% - var(--seam-w) / 2); width: var(--seam-w); background: var(--seam); }
+  .ba-knob { position: relative; display: grid; place-items: center; width: var(--knob); height: var(--knob); border: var(--line-w) solid var(--edge);
+    background: var(--raised); color: var(--ink); }
   .ba-handle:focus-visible { outline: none; }
-  .ba-handle:focus-visible .ba-knob { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ba-side-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .ba-side-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .ba-handle:focus-visible .ba-knob { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+  .ba-side-head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+  .ba-side-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
   .ba-side-grid > div { overflow: hidden; }
-  .ba-side-grid > div + div { box-shadow: -9px 0 0 -8px var(--line-2); }
   .missing { margin-bottom: var(--s-3); color: var(--ink-2); }
 
-  /* ---- Checks, checklist, changes ---------------------------------------------------------- */
-  .table-wrap { max-width: 60rem; overflow-x: auto; }
+  /* ---- Checks, checklist, changes, summary --------------------------------------------------------- */
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: var(--s-3) var(--s-5) var(--s-3) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  thead th { border-bottom-color: var(--line-2); color: var(--ink-2); font-size: var(--t-s); font-weight: 600; }
-  tbody th { color: var(--ink); font-weight: 400; }
+  th, td { padding: var(--s-3) var(--s-5) var(--s-3) 0; border-bottom: var(--line-w) solid var(--img-edge); text-align: left; vertical-align: top; }
+  thead th { color: var(--ink-3); font-size: var(--t-s); font-weight: var(--w-regular); }
+  tbody th { color: var(--ink); font-weight: var(--w-regular); }
   td:last-child, th:last-child { padding-right: 0; }
 
-  .progress { margin-bottom: var(--s-3); color: var(--ink-2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
-  .checklist { max-width: 60rem; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); }
-  .check-item { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--s-3) var(--s-4); align-items: start; min-height: 48px;
-    padding: var(--s-3) 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-  .check-item input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+  .progress { margin-bottom: var(--s-3); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .checklist { border-top: var(--line-w) solid var(--img-edge); }
+  .check-item { display: grid; grid-template-columns: var(--radio) minmax(0, 1fr) auto; gap: var(--s-3) var(--s-4); align-items: start; min-height: var(--s-7);
+    padding: var(--s-3) 0; border-bottom: var(--line-w) solid var(--img-edge); cursor: pointer; }
+  .check-item input { width: var(--radio); height: var(--radio); margin: var(--s-1) 0 0; cursor: pointer; }
   .check-item:has(input:checked) .check-text { color: var(--ink-2); }
-  .check-route { padding-top: 2px; color: var(--ink-2); font-size: var(--t-s); text-align: right; white-space: nowrap; }
+  .check-route { color: var(--ink-3); text-align: right; white-space: nowrap; }
   @media (max-width: 40rem) {
-    .check-item { grid-template-columns: 20px minmax(0, 1fr); }
-    .check-route { grid-column: 2; padding-top: 0; text-align: left; }
+    .check-item { grid-template-columns: var(--radio) minmax(0, 1fr); }
+    .check-route { grid-column: 2; text-align: left; }
   }
 
-  .changes { max-width: 72rem; margin: 0; }
-  .change { display: grid; gap: var(--s-1) var(--s-6); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
-  .change:first-child { border-top-color: var(--line-2); }
-  @media (min-width: 56rem) { .change { grid-template-columns: 17rem minmax(0, 1fr); } }
-  .change dt { font-weight: 600; }
-  .change dd { margin: 0; max-width: 65ch; color: var(--ink-2); }
+  .change { display: grid; gap: var(--s-1) var(--s-6); padding: var(--s-4) 0; border-top: var(--line-w) solid var(--img-edge); }
+  @media (min-width: 56rem) { .change { grid-template-columns: var(--col-5) minmax(0, 1fr); } }
+  .change dt { font-weight: var(--w-strong); }
+  .change dd { max-width: var(--measure); color: var(--ink-2); }
 
-  /* ---- Lightbox ---------------------------------------------------------------------------- */
-  dialog { width: fit-content; max-width: min(96vw, 1600px); max-height: 94vh; max-height: 94dvh; padding: 0; overflow: hidden;
-    border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--raised); color: var(--ink);
-    box-shadow: 0 24px 64px -12px oklch(15% 0.02 230 / 0.4); }
+  .summary-text { max-width: var(--measure); }
+  .summary-text p + p { margin-top: var(--s-4); }
+  .summary-text p:first-child { font-size: var(--t-l); line-height: var(--lh-lead); }
+
+  /* ---- Dialogs ------------------------------------------------------------------------------------ */
+  dialog { max-width: min(var(--lightbox-max), calc(100vw - var(--viewport-margin))); max-height: calc(100dvh - var(--viewport-margin)); padding: 0;
+    overflow: hidden; border: var(--line-w) solid var(--img-edge); border-radius: var(--radius); background: var(--raised); color: var(--ink); }
+  dialog:modal { overscroll-behavior: contain; }
   dialog::backdrop { background: var(--scrim); }
   dialog[open] { display: flex; flex-direction: column; }
-  .dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-width: min(36rem, 90vw);
-    padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); border-bottom: 1px solid var(--line-2); }
-  .dialog-bar p { min-width: 0; overflow: hidden; color: var(--ink-2); font-size: var(--t-s); text-overflow: ellipsis; white-space: nowrap; }
-  .dialog-bar p strong { color: var(--ink); font-weight: 600; }
-  .dialog-body { min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--surface); }
+  .dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+    min-width: min(var(--dialog-w), calc(100vw - var(--viewport-margin))); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); }
+  .dialog-bar p { min-width: 0; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+  .dialog-bar p strong { color: var(--ink); font-weight: var(--w-strong); }
+  .dialog-body { min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--bg); }
   .dialog-body img { display: block; max-width: 100%; height: auto; }
 
-  @media (prefers-reduced-motion: no-preference) {
-    dialog[open] { animation: dialog-in 180ms cubic-bezier(0.2, 0, 0, 1); }
-    dialog[open]::backdrop { animation: fade-in 180ms ease-out; }
+  /* ==== Forced colours: what is selected, the seam and severity survive without the palette (PAGE-19) == */
+  @media (forced-colors: active) {
+    .rail-list a[aria-current="true"], .seg button[aria-pressed="true"], .dir-tab[aria-selected="true"] {
+      forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
+    .rail-list a[aria-current="true"]::before { border-color: HighlightText; }
+    .rail-list a[aria-current="true"] .n { color: HighlightText; }
+    .seg button[aria-pressed="true"] { outline-color: HighlightText; }
+    .dir-tab[aria-selected="true"] .dir-letter { border-color: HighlightText; background: HighlightText; color: Highlight; }
+    .sev-glyph rect { fill: GrayText; }
+    .sev-glyph rect.on { fill: CanvasText; }
+    .rail-list a[aria-current="true"] .sev-glyph rect.on { fill: HighlightText; }
+    .btn-primary { border-color: ButtonText; }
+    .f-shot, .sample, .ba-scroll { border-color: CanvasText; }
+    .ba-handle::before { background: CanvasText; }
+    .ba-knob { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
   }
-  @keyframes dialog-in { from { opacity: 0; transform: scale(0.96); } }
-  @keyframes fade-in { from { opacity: 0; } }
 </style>
 </head>
 <body>
-<header class="bar" id="bar">
-  <div class="bar-inner">
-    <span class="brand"><svg viewBox="0 0 4783 720" width="120" height="18" aria-hidden="true" focusable="false"><path d="M360 0H210.883L0 210.883V509.117L210.883 720H360V565.714H274.79L154.286 445.21V274.79L274.79 154.286H360Z"/><path d="M462.857 0A360 360 0 0 1 462.857 720V565.714A205.714 205.714 0 0 0 462.857 154.286Z"/><path d="M1230.1 720Q1182.1 720 1137.1 704.5Q1092.1 689 1056.1 657.5Q1020.1 626 998.6 576.5Q977.1 527 977.1 460Q977.1 393 998.6 344Q1020.1 295 1056.1 263Q1092.1 231 1137.1 216Q1182.1 201 1230.1 201Q1278.1 201 1322.6 216Q1367.1 231 1403.1 263Q1439.1 295 1460.6 344Q1482.1 393 1482.1 460Q1482.1 527 1460.6 576.5Q1439.1 626 1403.1 657.5Q1367.1 689 1322.6 704.5Q1278.1 720 1230.1 720ZM1230.1 621Q1263.1 621 1291.6 605Q1320.1 589 1337.6 553.5Q1355.1 518 1355.1 460Q1355.1 403 1337.6 367.5Q1320.1 332 1291.6 315.5Q1263.1 299 1230.1 299Q1197.1 299 1168.1 315.5Q1139.1 332 1121.6 367.5Q1104.1 403 1104.1 460Q1104.1 518 1121.6 553.5Q1139.1 589 1168.1 605Q1197.1 621 1230.1 621Z M1688.1 708 1511.1 212H1639.1L1756.1 571L1872.1 212H2000.1L1822.1 708Z M2274.1 720Q2195.1 720 2136.6 687Q2078.1 654 2046.1 595.5Q2014.1 537 2014.1 459Q2014.1 380 2049.1 322Q2084.1 264 2141.6 232.5Q2199.1 201 2270.1 201Q2330.1 201 2377.1 223.5Q2424.1 246 2456.1 286Q2488.1 326 2503.1 379Q2518.1 432 2514.1 493H2137.1Q2142.1 529 2155.6 554Q2169.1 579 2188.1 593.5Q2207.1 608 2229.1 614.5Q2251.1 621 2272.1 621Q2310.1 621 2336.6 609.5Q2363.1 598 2379.1 579L2482.1 614Q2448.1 665 2393.6 692.5Q2339.1 720 2274.1 720ZM2137.1 411H2395.1Q2394.1 378 2378.1 352Q2362.1 326 2335.1 311Q2308.1 296 2272.1 296Q2242.1 296 2213.6 307Q2185.1 318 2164.6 343Q2144.1 368 2137.1 411Z M2572.1 708V212H2667.1L2694.1 303Q2710.1 268 2734.1 245Q2758.1 222 2790.1 210.5Q2822.1 199 2861.1 201V324Q2803.1 320 2766.1 335.5Q2729.1 351 2712.1 385.5Q2695.1 420 2695.1 474V708Z M2928.1 708V0H3051.1V282Q3063.1 261 3084.6 242.5Q3106.1 224 3136.6 212.5Q3167.1 201 3207.1 201Q3269.1 201 3305.1 225Q3341.1 249 3356.6 293.5Q3372.1 338 3372.1 401V708H3250.1V433Q3250.1 397 3244.6 366.5Q3239.1 336 3220.1 317.5Q3201.1 299 3160.1 299Q3106.1 299 3078.6 336.5Q3051.1 374 3051.1 447V708Z M3628.1 720Q3581.1 720 3542.1 702.5Q3503.1 685 3479.6 653Q3456.1 621 3456.1 576Q3456.1 517 3497.6 481Q3539.1 445 3615.1 425.5Q3691.1 406 3794.1 397V384Q3794.1 338 3769.1 313Q3744.1 288 3694.1 288Q3657.1 288 3631.1 305Q3605.1 322 3597.1 355L3489.1 318Q3512.1 265 3566.6 233Q3621.1 201 3697.1 201Q3803.1 201 3856.6 249Q3910.1 297 3910.1 405V517Q3910.1 553 3912.6 588.5Q3915.1 624 3919.1 654.5Q3923.1 685 3928.1 708H3815.1L3796.1 645Q3771.1 683 3729.1 701.5Q3687.1 720 3628.1 720ZM3669.1 632Q3704.1 632 3732.1 620.5Q3760.1 609 3777.1 581Q3794.1 553 3794.1 504V477Q3695.1 485 3640.6 505.5Q3586.1 526 3586.1 569Q3586.1 597 3608.6 614.5Q3631.1 632 3669.1 632Z M4188.1 720Q4125.1 720 4088.6 695.5Q4052.1 671 4036.6 625.5Q4021.1 580 4021.1 518V212H4144.1V486Q4144.1 522 4149.1 553Q4154.1 584 4172.6 602.5Q4191.1 621 4232.1 621Q4285.1 621 4310.6 586Q4336.1 551 4336.1 478V212H4459.1V708H4357.1L4336.1 637Q4315.1 674 4281.1 697Q4247.1 720 4188.1 720Z M4703.1 708Q4649.1 708 4617.1 697.5Q4585.1 687 4572.1 659Q4559.1 631 4559.1 578V0H4681.1V551Q4681.1 584 4693.1 595Q4705.1 606 4743.1 606H4782.1V708Z"/></svg><span class="sr-only">overhaul</span></span>
-    <span class="bar-context" id="bar-context"></span>
-    <nav class="bar-nav" id="bar-nav"></nav>
+<a class="skip" id="skip" href="#findings"></a>
+<i class="stick-mark" id="top-mark" aria-hidden="true"></i>
+<div class="app">
+<header class="rail" id="rail" data-stick="top-mark">
+  <div class="rail-id">
+    <span class="brand" aria-hidden="true"><svg class="brand-full" viewBox="0 0 4783 720" width="93" height="14" focusable="false"><path d="M360 0H210.883L0 210.883V509.117L210.883 720H360V565.714H274.79L154.286 445.21V274.79L274.79 154.286H360Z"/><path d="M462.857 0A360 360 0 0 1 462.857 720V565.714A205.714 205.714 0 0 0 462.857 154.286Z"/><path d="M1230.1 720Q1182.1 720 1137.1 704.5Q1092.1 689 1056.1 657.5Q1020.1 626 998.6 576.5Q977.1 527 977.1 460Q977.1 393 998.6 344Q1020.1 295 1056.1 263Q1092.1 231 1137.1 216Q1182.1 201 1230.1 201Q1278.1 201 1322.6 216Q1367.1 231 1403.1 263Q1439.1 295 1460.6 344Q1482.1 393 1482.1 460Q1482.1 527 1460.6 576.5Q1439.1 626 1403.1 657.5Q1367.1 689 1322.6 704.5Q1278.1 720 1230.1 720ZM1230.1 621Q1263.1 621 1291.6 605Q1320.1 589 1337.6 553.5Q1355.1 518 1355.1 460Q1355.1 403 1337.6 367.5Q1320.1 332 1291.6 315.5Q1263.1 299 1230.1 299Q1197.1 299 1168.1 315.5Q1139.1 332 1121.6 367.5Q1104.1 403 1104.1 460Q1104.1 518 1121.6 553.5Q1139.1 589 1168.1 605Q1197.1 621 1230.1 621Z M1688.1 708 1511.1 212H1639.1L1756.1 571L1872.1 212H2000.1L1822.1 708Z M2274.1 720Q2195.1 720 2136.6 687Q2078.1 654 2046.1 595.5Q2014.1 537 2014.1 459Q2014.1 380 2049.1 322Q2084.1 264 2141.6 232.5Q2199.1 201 2270.1 201Q2330.1 201 2377.1 223.5Q2424.1 246 2456.1 286Q2488.1 326 2503.1 379Q2518.1 432 2514.1 493H2137.1Q2142.1 529 2155.6 554Q2169.1 579 2188.1 593.5Q2207.1 608 2229.1 614.5Q2251.1 621 2272.1 621Q2310.1 621 2336.6 609.5Q2363.1 598 2379.1 579L2482.1 614Q2448.1 665 2393.6 692.5Q2339.1 720 2274.1 720ZM2137.1 411H2395.1Q2394.1 378 2378.1 352Q2362.1 326 2335.1 311Q2308.1 296 2272.1 296Q2242.1 296 2213.6 307Q2185.1 318 2164.6 343Q2144.1 368 2137.1 411Z M2572.1 708V212H2667.1L2694.1 303Q2710.1 268 2734.1 245Q2758.1 222 2790.1 210.5Q2822.1 199 2861.1 201V324Q2803.1 320 2766.1 335.5Q2729.1 351 2712.1 385.5Q2695.1 420 2695.1 474V708Z M2928.1 708V0H3051.1V282Q3063.1 261 3084.6 242.5Q3106.1 224 3136.6 212.5Q3167.1 201 3207.1 201Q3269.1 201 3305.1 225Q3341.1 249 3356.6 293.5Q3372.1 338 3372.1 401V708H3250.1V433Q3250.1 397 3244.6 366.5Q3239.1 336 3220.1 317.5Q3201.1 299 3160.1 299Q3106.1 299 3078.6 336.5Q3051.1 374 3051.1 447V708Z M3628.1 720Q3581.1 720 3542.1 702.5Q3503.1 685 3479.6 653Q3456.1 621 3456.1 576Q3456.1 517 3497.6 481Q3539.1 445 3615.1 425.5Q3691.1 406 3794.1 397V384Q3794.1 338 3769.1 313Q3744.1 288 3694.1 288Q3657.1 288 3631.1 305Q3605.1 322 3597.1 355L3489.1 318Q3512.1 265 3566.6 233Q3621.1 201 3697.1 201Q3803.1 201 3856.6 249Q3910.1 297 3910.1 405V517Q3910.1 553 3912.6 588.5Q3915.1 624 3919.1 654.5Q3923.1 685 3928.1 708H3815.1L3796.1 645Q3771.1 683 3729.1 701.5Q3687.1 720 3628.1 720ZM3669.1 632Q3704.1 632 3732.1 620.5Q3760.1 609 3777.1 581Q3794.1 553 3794.1 504V477Q3695.1 485 3640.6 505.5Q3586.1 526 3586.1 569Q3586.1 597 3608.6 614.5Q3631.1 632 3669.1 632Z M4188.1 720Q4125.1 720 4088.6 695.5Q4052.1 671 4036.6 625.5Q4021.1 580 4021.1 518V212H4144.1V486Q4144.1 522 4149.1 553Q4154.1 584 4172.6 602.5Q4191.1 621 4232.1 621Q4285.1 621 4310.6 586Q4336.1 551 4336.1 478V212H4459.1V708H4357.1L4336.1 637Q4315.1 674 4281.1 697Q4247.1 720 4188.1 720Z M4703.1 708Q4649.1 708 4617.1 697.5Q4585.1 687 4572.1 659Q4559.1 631 4559.1 578V0H4681.1V551Q4681.1 584 4693.1 595Q4705.1 606 4743.1 606H4782.1V708Z"/></svg><svg class="brand-sym" viewBox="0 0 823 720" width="21" height="18" focusable="false"><path d="M360 0H210.883L0 210.883V509.117L210.883 720H360V565.714H274.79L154.286 445.21V274.79L274.79 154.286H360Z"/><path d="M462.857 0A360 360 0 0 1 462.857 720V565.714A205.714 205.714 0 0 0 462.857 154.286Z"/></svg></span><span class="sr-only">overhaul</span>
+    <h1 id="rail-title"></h1>
+    <button class="btn rail-open" id="rail-open" type="button" aria-expanded="false" aria-controls="rail-drawer"></button>
+  </div>
+  <div class="rail-drawer" id="rail-drawer" popover="manual">
+    <div class="drawer-head"><p id="drawer-title"></p><button class="btn" id="rail-close" type="button"></button></div>
+    <div class="rail-about"><p class="rail-kind" id="rail-kind"></p><dl class="rail-meta" id="rail-meta"></dl></div>
+    <nav id="bar-nav"><ul class="rail-list" id="rail-sections"></ul></nav>
+    <!-- Next task: «Buscar hallazgos» and the filters go here, as <search class="rail-search"> with one .rail-group per filter. -->
   </div>
 </header>
 <main id="main"></main>
+</div>
 <dialog id="lightbox" aria-labelledby="lightbox-title">
   <div class="dialog-bar"><p id="lightbox-title"></p><button id="lightbox-close" class="btn" type="button"></button></div>
   <div class="dialog-body" id="lightbox-body"></div>
@@ -457,11 +653,28 @@
 (() => {
   'use strict';
   const D = JSON.parse(document.getElementById('data').textContent);
-  const L = D.labels;
+  const L = D.labels || {};
   const main = document.getElementById('main');
   const isFinal = D.kind === 'final';
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const scrollBehavior = () => (reducedMotion.matches ? 'auto' : 'smooth');
+  document.body.classList.toggle('final', isFinal);
+
+  // ---- Shape of the data ----------------------------------------------------------------------------
+  // Agents write these fields. A list that arrives as something else counts as empty and the console
+  // names it, so one malformed field cannot blank the report (F-006).
+  function asList(value, name) {
+    if (Array.isArray(value)) return value;
+    if (value !== undefined && value !== null) console.warn(`overhaul report: ${name} is not a list and is left out.`);
+    return [];
+  }
+  D.project = D.project && typeof D.project === 'object' ? D.project : {};
+  D.final = D.final && typeof D.final === 'object' ? D.final : {};
+  D.shots = D.shots && typeof D.shots === 'object' ? D.shots : {};
+  D.findings = asList(D.findings, 'findings');
+  D.directions = asList(D.directions, 'directions');
+  D.routes = asList(D.routes, 'routes');
+  D.checks = asList(D.checks, 'checks');
+  D.shots.before = asList(D.shots.before, 'shots.before');
+  D.shots.after = asList(D.shots.after, 'shots.after');
 
   // ---- Helpers --------------------------------------------------------------------------------
   // Tiny element builder: h('div', {class: 'x', onclick: fn}, child, 'text', [more]).
@@ -498,6 +711,7 @@
     svg.append(path);
     return svg;
   }
+  // Severity glyph: three bars of 3 px, 4, 8 and 12 px tall, 1.5 px apart; high lights three, low one.
   function sevGlyph(severity) {
     const level = { high: 3, medium: 2, low: 1 }[severity] || 0;
     const svg = document.createElementNS(SVG, 'svg');
@@ -512,12 +726,13 @@
   }
   const statusIcon = { pass: 'check', resolved: 'check', fail: 'cross', open: 'cross', deferred: 'dash', wontfix: 'dash', notrun: 'dash' };
   const label = (key) => L[key] || key;
-  const routeInfo = (id) => D.routes.find((r) => r.id === id) || {};
+  const routeInfo = (id) => D.routes.find((r) => r && r.id === id) || {};
   const routeTitle = (id) => routeInfo(id).title || id || L.allPages;
   const routePath = (id) => routeInfo(id).path || '';
-  const routeRank = (id) => (id ? (D.routes.findIndex((r) => r.id === id) + 1 || D.routes.length + 1) : 0);
+  const routeRank = (id) => (id ? (D.routes.findIndex((r) => r && r.id === id) + 1 || D.routes.length + 1) : 0);
   // Backticks in findings mark code: `.btn` becomes <code>.btn</code>.
-  const rich = (text) => String(text).split(/`([^`]+)`/).map((part, i) => (i % 2 ? h('code', {}, part) : part));
+  const rich = (text) => String(text ?? '').split(/`([^`]+)`/).map((part, i) => (i % 2 ? h('code', {}, part) : part));
+  const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (whole, key) => (key in values ? values[key] : whole));
   function formatDate(iso) {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
     if (!m) return iso;
@@ -526,7 +741,31 @@
         .format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
     } catch { return iso; }
   }
+  // Counts take the plural form of the report's language: «1 hallazgo», «12 hallazgos».
+  let plurals = null;
+  try { plurals = new Intl.PluralRules(document.documentElement.lang || undefined); } catch { plurals = null; }
+  const findingsCount = (n) => `${n} ${plurals && plurals.select(n) === 'one' ? L.findingWord || L.findingsWord : L.findingsWord}`;
   const letterOf = (d, i) => (/^[a-z]$/i.test(String(d.id)) ? String(d.id).toUpperCase() : String.fromCharCode(65 + i));
+
+  // The segmented control (DESIGN.md 9.6): a group of buttons with one pressed. The helper keeps
+  // aria-pressed by itself; callers only hear the new value. With a visible name it returns the field
+  // (the name above the group); without one the group carries the name in aria-label.
+  let segments = 0;
+  function segmented({ name, options, value, onChange, visibleName = true }) {
+    let current = value;
+    const nameId = `seg-${segments += 1}`;
+    const buttons = options.map(([optionValue, text]) => h('button', {
+      type: 'button', 'data-value': optionValue, 'aria-pressed': String(optionValue === current),
+      onclick: () => {
+        if (optionValue === current) return;
+        current = optionValue;
+        buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(options[i][0] === current)));
+        onChange(current);
+      },
+    }, text));
+    const group = h('div', { class: 'seg', role: 'group', 'aria-labelledby': visibleName ? nameId : null, 'aria-label': visibleName ? null : name }, buttons);
+    return visibleName ? h('div', { class: 'field' }, h('span', { class: 'label', id: nameId }, name), group) : group;
+  }
 
   // ---- URL fragment -----------------------------------------------------------------------------
   // One fragment carries the whole view: "#<section>?direction=b&severity=high&q=…". The part before
@@ -565,57 +804,42 @@
   }
 
   // ---- Sections -----------------------------------------------------------------------------------
+  // Each section opens with its head (DESIGN.md 9.12): the h2 in ctl / text, the aside in text / end.
+  // The heading takes focus when a link leads to the section (F-074). The rail lists the sections in
+  // this order, each with its count.
   const sections = [];
-  function section(id, title, intro, aside, ...body) {
-    sections.push({ id, title });
+  function section(id, title, { aside, count } = {}, ...body) {
+    sections.push({ id, title, count: count ?? '', countEl: null });
     const el = h('section', { class: 'section', id, 'aria-labelledby': `${id}-h` },
-      h('header', { class: 'section-head' }, h('div', {}, h('h2', { id: `${id}-h` }, title), intro && h('p', {}, intro)), aside), body);
+      h('div', { class: 'sec-head grid' }, h('h2', { id: `${id}-h`, tabindex: '-1' }, title),
+        aside !== undefined && aside !== null && h('div', { class: 'sec-aside' }, aside)),
+      body);
     main.append(el);
     return el;
   }
-  // Border under a sticky bar only while content is scrolling beneath it.
-  function markWhenStuck(el, sentinel) {
-    new IntersectionObserver(([entry]) => {
-      el.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight / 2);
-    }, { rootMargin: `-${(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 56) + 1}px 0px 0px 0px` }).observe(sentinel);
+  function setCount(id, count) {
+    const entry = sections.find((s) => s.id === id);
+    if (!entry) return;
+    entry.count = count;
+    if (entry.countEl) entry.countEl.textContent = count;
+  }
+  // A section that fails to draw leaves a line in its place with the error, and the rest goes on.
+  function compose(id, title, build) {
+    try {
+      build();
+    } catch (error) {
+      console.error(error);
+      const el = document.getElementById(id) || section(id, title);
+      el.append(h('div', { class: 'grid section-error' },
+        h('p', {}, fill(L.sectionFailed || '{section}: {error}', { section: title, error: (error && error.message) || String(error) }))));
+    }
   }
 
-  // ---- Summary ----------------------------------------------------------------------------------
-  let findingsApi = null;
+  // ---- Summary (final report) -------------------------------------------------------------------
   function summary() {
-    const kindTitle = isFinal ? L.titleFinal : D.directions.length ? L.titleFindings : L.titleAudit;
-    const count = (fn) => D.findings.filter(fn).length;
-    const key = isFinal ? 'status' : 'severity';
-    const values = isFinal ? ['resolved', 'open', 'deferred'] : ['high', 'medium', 'low'];
-    const chosen = D.directions.find((d) => d.id === D.chosenDirection) || (isFinal && D.chosenDirection ? { name: D.chosenDirection } : null);
-    const link = (filters, ...content) => {
-      const params = new URLSearchParams(view.params);
-      for (const k of ['status', 'severity', 'kind', 'route', 'q']) params.delete(k);
-      for (const [k, v] of Object.entries(filters)) params.set(k, v);
-      const q = params.toString();
-      return h('a', { href: `#findings${q ? `?${q}` : ''}`, onclick: (event) => {
-        if (!findingsApi) return;
-        event.preventDefault();
-        findingsApi.show(filters);
-      } }, content);
-    };
-    sections.push({ id: 'summary', title: L.navSummary });
-    const meta = [
-      D.project.date && [L.metaDate, h('time', { datetime: D.project.date }, formatDate(D.project.date))],
-      D.project.branch && [L.metaBranch, h('code', {}, D.project.branch)],
-      chosen && [L.chosenDirection, chosen.name],
-    ].filter(Boolean);
-    main.append(h('section', { class: 'masthead', id: 'summary', 'aria-labelledby': 'summary-h' },
-      h('div', { class: 'masthead-top' },
-        h('div', {}, h('h1', { id: 'summary-h' }, D.project.name), h('p', { class: 'kind' }, kindTitle)),
-        meta.length && h('dl', { class: 'meta' }, meta.map(([term, value]) => [h('dt', {}, term), h('dd', {}, value)]))),
-      h('nav', { class: 'tally', 'aria-label': L.navFindings },
-        link({}, h('span', { class: 'tally-label' }, L.navFindings), h('span', { class: 'tally-num' }, D.findings.length)),
-        values.map((value) => link({ [key]: value },
-          h('span', { class: `tally-label${key === 'severity' ? ` sev sev-${value}` : ` st st-${value}`}` },
-            key === 'severity' ? sevGlyph(value) : icon(statusIcon[value], 14), label(value)),
-          h('span', { class: 'tally-num' }, count((f) => (key === 'status' ? f.status || 'open' : f.severity) === value))))),
-      D.final.summary && D.final.summary.length > 0 && h('div', { class: 'summary-text' }, D.final.summary.map((text) => h('p', {}, rich(text))))));
+    const paragraphs = typeof D.final.summary === 'string' ? [D.final.summary] : asList(D.final.summary, 'final.json summary');
+    if (!paragraphs.length) return;
+    section('summary', L.navSummary, {}, h('div', { class: 'summary-text' }, paragraphs.map((text) => h('p', {}, rich(text)))));
   }
 
   // ---- Directions -------------------------------------------------------------------------------
@@ -634,10 +858,9 @@
   // The buttons that answer the direction gate. Served by decide.mjs, the page posts the answer to the
   // waiting session. Opened as a file it has nobody to post to, so it hands over a message to paste.
   const liveToken = location.protocol === 'http:' ? (/^\/([a-f0-9]{32})\//.exec(location.pathname) || [])[1] : null;
-  const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (whole, key) => (key in values ? values[key] : whole));
   const LEVELS = [['conservative', L.levelConservative], ['balanced', L.levelBalanced], ['bold', L.levelBold]];
 
-  function decision(list) {
+  function decision() {
     const controls = [];
     const status = h('div', { class: 'decision-status', role: 'status', tabindex: '-1', hidden: true });
     let sent = false;
@@ -645,7 +868,7 @@
     function show(...content) {
       status.replaceChildren(...content);
       status.hidden = false;
-      status.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+      status.scrollIntoView({ block: 'center' });
       status.focus({ preventScroll: true });
     }
     // No session is listening: the same answer as a message for the conversation.
@@ -661,6 +884,8 @@
       if (sent) return;
       if (!liveToken) { handOver(message, L.pasteIntro); return; }
       const text = button.textContent;
+      // Sending: the button keeps its width while it says «Enviando».
+      button.style.minWidth = `${button.offsetWidth}px`;
       button.disabled = true;
       button.textContent = L.sending;
       try {
@@ -669,11 +894,13 @@
       } catch {
         button.disabled = false;
         button.textContent = text;
+        button.style.minWidth = '';
         handOver(message, L.pasteLost);
         return;
       }
       sent = true;
       button.textContent = text;
+      button.style.minWidth = '';
       controls.forEach((control) => { control.disabled = true; });
       retry.hidden = true;
       show(h('p', { class: 'sent' }, icon('check', 14), h('span', {}, done)));
@@ -697,7 +924,8 @@
           fill(L.msgChoose, { letter, name: d.name }) + (changes ? `\n${fill(L.msgChooseNote, { note: changes })}` : ''),
           fill(L.sentChoose, { letter, name: d.name }), chooseTrigger);
       } },
-        h('div', { class: 'field' }, h('label', { for: 'choose-note' }, L.chooseNote), note, h('p', { id: 'choose-note-hint' }, L.chooseNoteHint)),
+        h('div', { class: 'field' }, h('label', { class: 'label', for: 'choose-note' }, L.chooseNote), note,
+          h('p', { class: 'hint', id: 'choose-note-hint' }, L.chooseNoteHint)),
         h('div', { class: 'decide-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => dialog.close() }, L.cancel), confirm)));
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => { if (chooseTrigger && chooseTrigger.isConnected && !chooseTrigger.disabled) chooseTrigger.focus(); });
@@ -718,30 +946,30 @@
     // None of them: a line on where to go, and three new directions are designed.
     let level = D.imagination || 'balanced';
     const steer = h('textarea', { class: 'textarea', id: 'retry-steer', rows: '3', maxlength: '2000', 'aria-describedby': 'retry-steer-hint retry-steer-error' });
-    const steerError = h('p', { class: 'field-error', id: 'retry-steer-error', hidden: true }, L.retrySteerMissing);
-    steer.addEventListener('input', () => { if (steer.value.trim()) { steer.removeAttribute('aria-invalid'); steerError.hidden = true; } });
-    const levelButtons = LEVELS.map(([value, text]) => h('button', { type: 'button', 'data-level': value, 'aria-pressed': String(value === level),
-      onclick: () => { level = value; levelButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level))); } }, text));
-    const again = h('button', { class: 'btn btn-primary', type: 'submit' }, L.retryButton);
+    const steerError = h('p', { class: 'field-error', id: 'retry-steer-error' });
+    steer.addEventListener('input', () => { if (steer.value.trim()) { steer.removeAttribute('aria-invalid'); steerError.textContent = ''; } });
+    const levelControl = segmented({ name: L.retryLevel, options: LEVELS, value: level, onChange: (value) => { level = value; } });
+    const again = h('button', { class: 'btn', type: 'submit' }, L.retryButton);
     const retry = h('form', { class: 'retry', 'aria-labelledby': 'retry-h', novalidate: true, onsubmit: (event) => {
       event.preventDefault();
       const where = steer.value.trim();
       if (!where) {
         steer.setAttribute('aria-invalid', 'true');
-        steerError.hidden = false;
+        steerError.textContent = L.retrySteerMissing;
         steer.focus();
         return;
       }
       const moved = level !== (D.imagination || 'balanced');
+      const levelName = (LEVELS.find(([value]) => value === level) || [level, level])[1];
       submit({ action: 'retry', steer: where, imagination: level },
-        fill(L.msgRetry, { steer: where }) + (moved ? `\n${fill(L.msgRetryLevel, { level: LEVELS.find(([value]) => value === level)[1] })}` : ''),
+        fill(L.msgRetry, { steer: where }) + (moved ? `\n${fill(L.msgRetryLevel, { level: levelName })}` : ''),
         L.sentRetry, again);
     } },
       h('div', { class: 'retry-text' }, h('h3', { id: 'retry-h' }, L.retryTitle), h('p', {}, L.retryIntro)),
       h('div', { class: 'retry-fields' },
-        h('div', { class: 'field' }, h('label', { for: 'retry-steer' }, L.retrySteer), steer, h('p', { id: 'retry-steer-hint' }, L.retrySteerHint), steerError),
-        h('div', { class: 'field' }, h('span', { id: 'retry-level' }, L.retryLevel),
-          h('div', {}, h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'retry-level' }, levelButtons))),
+        h('div', { class: 'field' }, h('label', { class: 'label', for: 'retry-steer' }, L.retrySteer), steer,
+          h('p', { class: 'hint', id: 'retry-steer-hint' }, L.retrySteerHint), steerError),
+        levelControl,
         h('div', {}, again)));
 
     return { chooseButton, status, retry };
@@ -752,7 +980,7 @@
     if (!list.length) return;
     const n = list.length;
     // The gate is open until a direction is recorded as chosen.
-    const gate = D.chosenDirection ? null : decision(list);
+    const gate = D.chosenDirection ? null : decision();
     const fromParams = () => Math.max(0, list.findIndex((d) => String(d.id) === view.params.get('direction')));
     let index = fromParams();
     let pending = null;
@@ -783,11 +1011,13 @@
       const path = h('code', { class: 'sample-path' });
       const open = h('a', { class: 'sample-open', target: '_blank', rel: 'noopener' }, h('span', { class: 'sample-open-text' }, L.openNewTab), icon('external'));
       const modes = [['screen', L.viewScreen, d.screen], ['system', L.viewSystem, d.system]].filter(([, , src]) => src);
-      const buttons = modes.map(([value, text]) => h('button', { type: 'button', 'data-mode': value, onclick: () => { mode = value; render(); } }, text));
+      const viewControl = modes.length > 1
+        ? segmented({ name: `${L.viewLabel}: ${d.name}`, visibleName: false, options: modes.map(([value, text]) => [value, text]), value: mode,
+          onChange: (value) => { mode = value; render(); } })
+        : h('span', {});
       let frame = null;
       function render() {
         const src = mode === 'system' ? d.system : d.screen;
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
         if (!src) {
           host.replaceChildren(d.shot ? h('img', { src: d.shot, alt: d.name, loading: 'lazy' }) : h('p', { class: 'sample-empty' }, L.missingSample));
           return;
@@ -800,6 +1030,8 @@
         frame.title = `${d.name}: ${mode === 'system' ? L.viewSystem : L.viewScreen}`;
         if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
       }
+      const notes = (typeof d.notes === 'string' ? [{ label: '', text: d.notes }] : asList(d.notes, `directions/${d.id} notes`))
+        .map((note) => (note && typeof note === 'object' ? note : { label: '', text: String(note) }));
       const slide = h('article', { class: 'slide', id: `slide-${d.id}`, role: 'tabpanel', 'aria-labelledby': `tab-${d.id}`, 'aria-roledescription': L.slide },
         h('header', { class: 'slide-head' },
           h('div', {},
@@ -808,11 +1040,9 @@
             gate && gate.chooseButton(d, i)),
           d.thesis && h('p', { class: 'thesis' }, d.thesis)),
         h('div', { class: 'sample' },
-          (d.screen || d.system) && h('div', { class: 'sample-bar' },
-            buttons.length > 1 ? h('div', { class: 'seg', role: 'group', 'aria-label': `${L.viewLabel}: ${d.name}` }, buttons) : h('span', {}),
-            path, open),
+          (d.screen || d.system) && h('div', { class: 'sample-bar' }, viewControl, path, open),
           host),
-        d.notes && d.notes.length > 0 && h('dl', { class: 'notes' }, d.notes.map((note) => h('div', { class: 'note' }, h('dt', {}, note.label), h('dd', {}, rich(note.text))))));
+        notes.length > 0 && h('dl', { class: 'notes' }, notes.map((note) => h('div', { class: 'note' }, h('dt', {}, note.label || ''), h('dd', {}, rich(note.text))))));
       render();
       return { slide, render };
     });
@@ -856,7 +1086,8 @@
         writeHash('directions', false);
       }
     }
-    function go(i, { instant = false } = {}) {
+    // Every move is immediate: nothing in the report animates (DESIGN.md 8).
+    function go(i) {
       i = Math.max(0, Math.min(n - 1, i));
       slides[i].slide.inert = false;
       const left = slides[i].slide.offsetLeft;
@@ -866,7 +1097,7 @@
       index = i;
       reflect();
       announcer.textContent = `${list[i].name}, ${i + 1} ${L.ofWord} ${n}`;
-      track.scrollTo({ left, behavior: instant ? 'auto' : scrollBehavior() });
+      track.scrollTo({ left, behavior: 'auto' });
     }
     let settleTimer;
     track.addEventListener('scroll', () => {
@@ -888,7 +1119,7 @@
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       const target = event.target;
-      if (target.closest && target.closest('input, select, textarea, [contenteditable="true"], dialog, [role="slider"]')) return;
+      if (target.closest && target.closest('input, select, textarea, [contenteditable="true"], dialog, [role="slider"], [popover]')) return;
       const rect = track.getBoundingClientRect();
       const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
       if (!carousel.contains(target) && visible < window.innerHeight * 0.35) return;
@@ -904,8 +1135,8 @@
       observer.disconnect();
     }, { rootMargin: '600px 0px' }).observe(carousel);
 
-    appliers.push(() => go(fromParams(), { instant: true }));
-    section('directions', L.navDirections, gate ? L.directionsIntro : L.directionsChosen, null, carousel, gate && [gate.status, gate.retry]);
+    appliers.push(() => go(fromParams()));
+    section('directions', L.navDirections, { aside: gate ? L.directionsIntro : L.directionsChosen, count: n }, carousel, gate && [gate.status, gate.retry]);
     reflect();
     slides.forEach((s, j) => { s.slide.inert = j !== index; });
     requestAnimationFrame(place);
@@ -916,6 +1147,7 @@
     const filterKeys = isFinal ? ['status', 'severity', 'kind', 'route'] : ['severity', 'kind', 'route'];
     const keys = [...filterKeys, 'q'];
     const valueOf = (f, key) => (key === 'status' ? f.status || 'open' : key === 'route' ? f.route || '' : String(f[key] ?? ''));
+    const alsoOf = (f) => (Array.isArray(f.alsoRules) ? f.alsoRules.filter(Boolean) : []);
     const known = {
       status: ['open', 'resolved', 'deferred', 'wontfix'],
       severity: ['high', 'medium', 'low'],
@@ -928,23 +1160,27 @@
     readParams();
 
     const list = h('div', {});
-    const shown = h('span', { class: 'shown', role: 'status' });
+    // The head of the section says how many are on show; «Quitar filtros» appears with any filter on.
+    const shown = h('span', { role: 'status' });
     const selects = {};
     const controls = filterKeys.map((key) => {
-      selects[key] = h('select', { id: `filter-${key}`, onchange: (event) => { active[key] = event.target.value; draw(); commit(false); } },
+      selects[key] = h('select', { class: 'select', id: `filter-${key}`, onchange: (event) => { active[key] = event.target.value; draw(); commit(false); } },
         h('option', { value: '' }, L.all),
         known[key].filter((value) => tallyOf(key, value) > 0 || active[key] === value)
           .map((value) => h('option', { value }, `${key === 'route' ? routeTitle(value) : label(value)} (${tallyOf(key, value)})`)));
-      return h('div', { class: 'field' }, h('label', { for: `filter-${key}` }, label(key)), h('span', { class: 'select' }, selects[key]));
+      return h('div', { class: 'field' }, h('label', { class: 'label', for: `filter-${key}` }, label(key)), selects[key]);
     });
     let timer;
-    const search = h('input', { id: 'filter-q', class: 'search', type: 'search', autocomplete: 'off', spellcheck: 'false', oninput: (event) => {
-      clearTimeout(timer);
-      // 250 ms debounce: long enough to skip per-keystroke redraws, short enough to feel live.
-      timer = setTimeout(() => { active.q = event.target.value.trim(); draw(); commit(false); }, 250);
-    } });
+    const search = h('input', { id: 'filter-q', class: 'input search', type: 'search', autocomplete: 'off', spellcheck: 'false',
+      placeholder: L.searchPlaceholder, oninput: (event) => {
+        clearTimeout(timer);
+        // 250 ms debounce: long enough to skip per-keystroke redraws, short enough to feel live.
+        timer = setTimeout(() => { active.q = event.target.value.trim(); draw(); commit(false); }, 250);
+      } });
     const clearAll = () => { for (const key of keys) active[key] = ''; syncControls(); draw(); commit(false); search.focus(); };
     const clear = h('button', { class: 'linkish', type: 'button', onclick: clearAll }, L.clearFilters);
+    // With Estado = Aplazado, one line says why they stayed.
+    const deferredNote = isFinal ? h('p', { class: 'sec-note', hidden: true }, L.deferredIntro) : null;
     function syncControls() {
       for (const key of filterKeys) selects[key].value = active[key];
       search.value = active.q;
@@ -957,13 +1193,13 @@
     function row(f) {
       const shot = f.evidence && f.evidence.shot;
       const status = f.status || 'open';
-      const also = (f.alsoRules || []).filter(Boolean);
+      const also = alsoOf(f);
       return h('article', { class: 'finding', 'aria-labelledby': `${f.id}-t` },
         h('div', { class: 'f-meta' },
           h('span', { class: 'f-id' }, f.id),
           h('span', { class: `sev sev-${f.severity}` }, sevGlyph(f.severity), h('span', {}, `${label(f.severity)}`), h('span', { class: 'sr-only' }, ` (${L.severity})`)),
           h('span', {}, label(f.kind)),
-          isFinal && h('span', { class: `st st-${status}` }, icon(statusIcon[status] || 'dash', 14), label(status)),
+          isFinal && h('span', { class: `st st-${status}` }, icon(statusIcon[status] || 'dash', 12), label(status)),
           f.needsBackend && h('span', {}, L.needsBackend)),
         h('div', { class: 'f-body' },
           h('h4', { id: `${f.id}-t` }, rich(f.title || '')),
@@ -984,9 +1220,10 @@
       const q = active.q.toLowerCase();
       const visible = D.findings.filter((f) =>
         filterKeys.every((key) => !active[key] || valueOf(f, key) === active[key]) &&
-        (!q || [f.id, f.rule, ...(f.alsoRules || []), f.title, f.detail, f.fix, f.file].some((text) => String(text || '').toLowerCase().includes(q))));
-      shown.textContent = `${visible.length} ${L.ofWord} ${D.findings.length} ${L.findingsWord}`;
+        (!q || [f.id, f.rule, ...alsoOf(f), f.title, f.detail, f.fix, f.file].some((text) => String(text || '').toLowerCase().includes(q))));
+      shown.textContent = `${visible.length} ${L.ofWord} ${findingsCount(D.findings.length)}`;
       clear.hidden = !Object.values(active).some(Boolean);
+      if (deferredNote) deferredNote.hidden = active.status !== 'deferred';
       if (!visible.length) {
         list.replaceChildren(D.findings.length
           ? h('p', { class: 'empty' }, L.noResults, h('button', { class: 'linkish', type: 'button', onclick: clearAll }, L.clearFilters))
@@ -1002,28 +1239,17 @@
       list.replaceChildren(...[...groups].map(([route, items]) =>
         h('section', { class: 'group', 'aria-label': routeTitle(route) },
           h('header', { class: 'group-head' }, h('h3', {}, routeTitle(route)), routePath(route) && h('code', {}, routePath(route)),
-            h('span', { class: 'group-count' }, `${items.length} ${L.findingsWord}`)),
+            h('span', { class: 'group-count' }, findingsCount(items.length))),
           items.sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3) || String(a.id).localeCompare(String(b.id))).map(row))));
     }
 
-    findingsApi = {
-      show(filters) {
-        for (const key of keys) active[key] = filters[key] || '';
-        syncControls();
-        draw();
-        commit(true);
-        document.getElementById('findings').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-      },
-    };
     appliers.push(() => { readParams(); syncControls(); draw(); });
     syncControls();
     draw();
-    const sentinel = h('div', { 'aria-hidden': 'true' });
-    const filters = h('div', { class: 'filters' }, controls,
-      h('div', { class: 'field field-search' }, h('label', { for: 'filter-q' }, L.search), search),
-      h('div', { class: 'filters-end' }, shown, clear));
-    section('findings', L.navFindings, null, null, sentinel, filters, list);
-    markWhenStuck(filters, sentinel);
+    const filters = h('div', { class: 'filters', 'data-stick': '' }, controls,
+      h('div', { class: 'field field-search' }, h('label', { class: 'label', for: 'filter-q' }, L.search), search));
+    section('findings', L.navFindings, { aside: [shown, clear, deferredNote], count: D.findings.length },
+      h('i', { class: 'stick-mark', 'aria-hidden': 'true' }), filters, list);
   }
 
   // ---- Before and after -------------------------------------------------------------------------
@@ -1049,18 +1275,21 @@
       let vw = 1440;
       const stage = h('div', { class: 'stage' });
       const controls = ['viewport', 'theme', 'state'].filter((dim) => dims[dim].length > 1).map((dim) =>
-        h('div', { class: 'field' }, h('span', { id: `${route}-${dim}` }, label(dim)),
-          h('div', { class: 'seg', role: 'group', 'aria-labelledby': `${route}-${dim}` },
-            dims[dim].map((value) => h('button', { type: 'button', 'data-dim': dim, 'data-value': value, onclick: () => { pick[dim] = value; draw(); } }, label(value))))));
+        segmented({ name: label(dim), options: dims[dim].map((value) => [value, label(value)]), value: pick[dim],
+          onChange: (value) => { pick[dim] = value; draw(); } }));
       const wrap = h('section', { class: 'route-block', 'aria-labelledby': `${route}-ba-h` },
         h('header', { class: 'route-head' }, h('h3', { id: `${route}-ba-h` }, routeTitle(route)), routePath(route) && h('code', {}, routePath(route))),
         controls.length > 0 && h('div', { class: 'dims' }, controls), stage);
       const image = (shot, alt) => h('img', { src: shot.src, alt, loading: 'lazy', decoding: 'async', draggable: 'false',
         width: shot.width || undefined, height: shot.height || undefined, style: `--w: ${shot.width || shot.viewportWidth || 1440}` });
 
+      // Both sides are drawn at the scale that fits a column. Side by side, the gap between the two
+      // columns is read from the grid itself, so the stylesheet alone decides it (F-010).
       function fit() {
         const width = stage.clientWidth;
-        const column = mode === 'side' ? (width - 16) / 2 : width;
+        const grid = mode === 'side' ? stage.querySelector('.ba-side-grid') : null;
+        const gap = grid ? parseFloat(getComputedStyle(grid).columnGap) || 0 : 0;
+        const column = grid ? (width - gap) / 2 : width;
         stage.style.setProperty('--scale', String(Math.min(1, column / vw)));
       }
       new ResizeObserver(fit).observe(stage);
@@ -1101,7 +1330,6 @@
       }
 
       function draw() {
-        wrap.querySelectorAll('button[data-dim]').forEach((b) => b.setAttribute('aria-pressed', String(pick[b.dataset.dim] === b.dataset.value)));
         const key = `${route}/${pick.state}.${pick.viewport}.${pick.theme}`;
         const a = before.get(key);
         const b = after.get(key);
@@ -1142,16 +1370,10 @@
       return wrap;
     }
 
-    const modeButtons = [['slider', L.compareSlider], ['side', L.compareSide]].map(([value, text]) =>
-      h('button', { type: 'button', 'data-mode': value, 'aria-pressed': String(value === mode), onclick: () => {
-        mode = value;
-        modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-        blocks.forEach((draw) => draw());
-      } }, text));
-    section('before-after', L.navBeforeAfter, null,
-      h('div', { class: 'field' }, h('span', { id: 'compare-mode' }, L.compareMode),
-        h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'compare-mode' }, modeButtons)),
-      routes.map(block));
+    const compareControl = segmented({ name: L.compareMode, options: [['slider', L.compareSlider], ['side', L.compareSide]], value: mode,
+      onChange: (value) => { mode = value; blocks.forEach((draw) => draw()); } });
+    const routeBlocks = routes.map(block);
+    section('before-after', L.navBeforeAfter, { aside: compareControl, count: routeBlocks.length }, routeBlocks);
   }
 
   // ---- Checks, checklist, changes ---------------------------------------------------------------
@@ -1159,24 +1381,27 @@
     if (!D.checks.length) return;
     const cell = (value) => {
       const key = value === 'pass' ? 'pass' : value === 'fail' ? 'fail' : 'notrun';
-      return h('td', {}, h('span', { class: `st st-${key}` }, icon(statusIcon[key], 14), key === 'pass' ? L.pass : key === 'fail' ? L.fail : L.notRun));
+      return h('td', {}, h('span', { class: `st st-${key}` }, icon(statusIcon[key], 12), key === 'pass' ? L.pass : key === 'fail' ? L.fail : L.notRun));
     };
-    section('checks', L.navChecks, null, null, h('div', { class: 'table-wrap' }, h('table', {},
+    section('checks', L.navChecks, { count: D.checks.length }, h('div', { class: 'table-wrap' }, h('table', {},
       h('thead', {}, h('tr', {}, [L.check, L.before, L.after, L.note].map((text) => h('th', { scope: 'col' }, text)))),
-      h('tbody', {}, D.checks.map((c) => h('tr', {}, h('th', { scope: 'row', style: 'font-weight: 400' }, c.name), cell(c.before), cell(c.after),
+      h('tbody', {}, D.checks.map((c) => h('tr', {}, h('th', { scope: 'row' }, c.name), cell(c.before), cell(c.after),
         h('td', { class: 'muted' }, c.note || '')))))));
   }
 
   function checklist() {
-    const items = D.final.checklist || [];
+    const items = asList(D.final.checklist, 'final.json checklist');
     if (!items.length) return;
     const storeKey = `overhaul-checklist:${D.project.name}:${D.project.date || ''}`;
     let done = {};
     try { done = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch { done = {}; }
     const progress = h('p', { class: 'progress', role: 'status' });
-    const update = () => { progress.textContent = `${items.filter((item) => done[item.id]).length} ${L.ofWord} ${items.length} ${L.checklistProgress}`; };
-    update();
-    section('checklist', L.navChecklist, L.checklistIntro, null, progress, h('ul', { class: 'checklist' }, items.map((item) =>
+    const ticked = () => items.filter((item) => done[item.id]).length;
+    const update = () => {
+      progress.textContent = `${ticked()} ${L.ofWord} ${items.length} ${L.checklistProgress}`;
+      setCount('checklist', `${ticked()}/${items.length}`);
+    };
+    section('checklist', L.navChecklist, { aside: L.checklistIntro, count: `${ticked()}/${items.length}` }, progress, h('ul', { class: 'checklist' }, items.map((item) =>
       h('li', {}, h('label', { class: 'check-item' },
         h('input', { type: 'checkbox', checked: Boolean(done[item.id]), onchange: (event) => {
           done[item.id] = event.target.checked;
@@ -1185,58 +1410,164 @@
         } }),
         h('span', { class: 'check-text' }, rich(item.text)),
         item.route ? h('span', { class: 'check-route' }, routeTitle(item.route)) : h('span', {}))))));
+    update();
   }
 
   function changes() {
-    const items = D.final.changes || [];
+    const items = asList(D.final.changes, 'final.json changes');
     if (!items.length) return;
-    section('changes', L.navChanges, null, null, h('dl', { class: 'changes' }, items.map((c) =>
+    section('changes', L.navChanges, { count: items.length }, h('dl', { class: 'changes' }, items.map((c) =>
       h('div', { class: 'change' }, h('dt', {}, c.title), h('dd', {}, c.detail ? rich(c.detail) : '')))));
   }
 
   // ---- Compose ----------------------------------------------------------------------------------
-  summary();
-  if (D.kind === 'findings') { directions(); findings(); }
-  else { beforeAfter(); checks(); checklist(); findings(); changes(); }
+  // The final report tells the run first and keeps the findings as the archive at the end (F-065).
+  if (isFinal) {
+    compose('summary', L.navSummary, summary);
+    compose('changes', L.navChanges, changes);
+    compose('before-after', L.navBeforeAfter, beforeAfter);
+    compose('checks', L.navChecks, checks);
+    compose('checklist', L.navChecklist, checklist);
+    compose('findings', L.navFindings, findings);
+  } else {
+    if (D.directions.length) compose('directions', L.navDirections, directions);
+    compose('findings', L.navFindings, findings);
+  }
 
-  // Bar: project context and section links, the current one marked.
-  const barContext = document.getElementById('bar-context');
-  barContext.append(h('strong', {}, D.project.name), ` · ${isFinal ? L.titleFinal : D.directions.length ? L.titleFindings : L.titleAudit}`);
+  // ---- Rail -------------------------------------------------------------------------------------
+  // Identity of the run, the sections with their counts and, on a narrow window, the bar that opens
+  // all of it as a drawer (DESIGN.md 9.1 to 9.3).
+  const kindTitle = isFinal ? L.titleFinal : D.directions.length ? L.titleFindings : L.titleAudit;
+  document.getElementById('rail-title').textContent = D.project.name || '';
+  document.getElementById('rail-kind').textContent = kindTitle;
+  const meta = [];
+  if (D.project.branch) meta.push([L.metaBranch, h('dd', {}, D.project.branch)]);
+  if (D.project.date) meta.push([L.metaDate, h('dd', {}, h('time', { datetime: D.project.date }, formatDate(D.project.date)))]);
+  if (isFinal && D.chosenDirection) {
+    const at = D.directions.findIndex((d) => d && d.id === D.chosenDirection);
+    const chosen = at >= 0 ? `${letterOf(D.directions[at], at)} · ${D.directions[at].name}` : String(D.chosenDirection);
+    meta.push([L.metaDirection, h('dd', { class: 'text' }, chosen)]);
+  }
+  const metaList = document.getElementById('rail-meta');
+  metaList.append(...meta.flatMap(([term, value]) => [h('dt', {}, term), value]));
+  metaList.hidden = meta.length === 0;
+
   const nav = document.getElementById('bar-nav');
   nav.setAttribute('aria-label', L.navLabel);
-  const links = sections.map(({ id, title }) => h('a', { href: `#${id}`, 'data-section': id }, title));
-  nav.append(...links);
+  const links = sections.map((entry) => {
+    entry.countEl = h('span', { class: 'n' }, entry.count);
+    return h('a', { href: `#${entry.id}`, 'data-section': entry.id, 'aria-current': 'false' }, h('span', { class: 'what' }, entry.title), entry.countEl);
+  });
+  document.getElementById('rail-sections').append(...links.map((link) => h('li', {}, link)));
   function markCurrent(id) {
-    links.forEach((link) => {
-      const on = link.dataset.section === id;
-      link.setAttribute('aria-current', String(on));
-      if (on && nav.scrollWidth > nav.clientWidth) {
-        const left = link.offsetLeft - nav.offsetLeft;
-        if (left < nav.scrollLeft || left + link.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = left - 16;
-      }
-    });
+    links.forEach((link) => link.setAttribute('aria-current', String(link.dataset.section === id)));
   }
+  // A section marks its link once it crosses a band near the top of the window.
   const spy = new IntersectionObserver((entries) => {
     for (const entry of entries) if (entry.isIntersecting) markCurrent(entry.target.id);
   }, { rootMargin: '-20% 0px -70% 0px' });
-  sections.forEach(({ id }) => spy.observe(document.getElementById(id)));
-  markCurrent(sections[0].id);
+  sections.forEach(({ id }) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+  if (sections.length) markCurrent(sections[0].id);
 
-  const barEl = document.getElementById('bar');
-  const top = h('div', { 'aria-hidden': 'true', style: 'position: absolute; top: 0; height: 1px; width: 1px' });
-  document.body.prepend(top);
-  new IntersectionObserver(([entry]) => barEl.classList.toggle('is-stuck', !entry.isIntersecting)).observe(top);
+  // Skip link: to the directions when the run has them, to the findings otherwise.
+  const skip = document.getElementById('skip');
+  const skipTo = !isFinal && D.directions.length ? 'directions' : 'findings';
+  skip.textContent = skipTo === 'directions' ? L.skipDirections : L.skipFindings;
+  skip.setAttribute('href', `#${skipTo}`);
 
-  // In-page links keep the carousel and filter parameters, and add a history entry so "back" returns.
+  // ---- Sticky blocks show an edge only while content passes under them (BAR-05) --------------------
+  // The root reaches far below the window, so a jump from below the fold to above the top still crosses
+  // the observed edge and is reported.
+  let stuckWatchers = [];
+  function watchStuck() {
+    stuckWatchers.forEach((io) => io.disconnect());
+    stuckWatchers = [...document.querySelectorAll('[data-stick]')].map((block) => {
+      const sentinel = block.dataset.stick ? document.getElementById(block.dataset.stick) : block.previousElementSibling;
+      if (!sentinel) return null;
+      const top = Math.ceil(parseFloat(getComputedStyle(block).top) || 0);
+      const io = new IntersectionObserver(([entry]) => {
+        block.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top < entry.rootBounds.top);
+      }, { rootMargin: `${-top - 1}px 0px 100000px 0px` });
+      io.observe(sentinel);
+      return io;
+    }).filter(Boolean);
+  }
+
+  // ---- Narrow window: the rail's contents open as a drawer from the bar ------------------------------
+  // The same element is the rail on a wide window and the drawer on a narrow one, so it is a manual
+  // popover made modal by hand (guide navigation-drawer, sidebar variant). It opens and closes in one
+  // frame: nothing slides.
+  const drawer = document.getElementById('rail-drawer');
+  const openButton = document.getElementById('rail-open');
+  const closeButton = document.getElementById('rail-close');
+  const railId = document.querySelector('.rail-id');
+  openButton.textContent = L.sectionsAndFilters;
+  closeButton.textContent = L.close;
+  document.getElementById('drawer-title').textContent = L.sectionsAndFilters;
+  const wide = matchMedia('(min-width: 64rem)');
+  const drawerOpen = () => drawer.hasAttribute('aria-modal');
+  function openDrawer() {
+    if (drawerOpen()) return;
+    drawer.showPopover();
+    main.inert = true;
+    railId.inert = true;
+    skip.inert = true;
+    drawer.setAttribute('aria-modal', 'true');
+    openButton.setAttribute('aria-expanded', 'true');
+    closeButton.focus();
+  }
+  function closeDrawer(restoreFocus = true) {
+    if (!drawerOpen()) return;
+    drawer.hidePopover();
+    main.inert = false;
+    railId.inert = false;
+    skip.inert = false;
+    drawer.removeAttribute('aria-modal');
+    openButton.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) openButton.focus({ preventScroll: true });
+  }
+  function setMode() {
+    if (wide.matches) {
+      closeDrawer(false);
+      drawer.removeAttribute('role');
+      drawer.removeAttribute('aria-label');
+    } else {
+      drawer.setAttribute('role', 'dialog');
+      drawer.setAttribute('aria-label', L.sectionsAndFilters);
+    }
+    watchStuck();
+  }
+  openButton.addEventListener('click', openDrawer);
+  closeButton.addEventListener('click', () => closeDrawer());
+  // A click outside the drawer, which fills the window's height on the left, closes it.
+  document.addEventListener('click', (event) => {
+    if (!drawerOpen() || openButton.contains(event.target)) return;
+    if (event.clientX > drawer.getBoundingClientRect().right) closeDrawer();
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && drawerOpen()) closeDrawer(); });
+  wide.addEventListener('change', setMode);
+  setMode();
+
+  // ---- Going to a section ---------------------------------------------------------------------------
+  // In-page links keep the carousel and filter parameters and add a history entry, so "back" returns.
+  // The page jumps without animation and the keyboard follows: focus moves to the section's heading (F-074).
+  function goToSection(id, push) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    writeHash(id, push);
+    closeDrawer(false);
+    target.scrollIntoView({ block: 'start' });
+    const heading = target.querySelector('h2');
+    if (heading) heading.focus({ preventScroll: true });
+    markCurrent(id);
+  }
   document.addEventListener('click', (event) => {
     const link = event.target.closest && event.target.closest('a[href^="#"]');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const id = link.getAttribute('href').slice(1).split('?')[0];
-    const target = id && document.getElementById(id);
-    if (!target || !sections.some((s) => s.id === id)) return;
+    if (!sections.some((s) => s.id === id)) return;
     event.preventDefault();
-    writeHash(id, true);
-    target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    goToSection(id, true);
   });
   window.addEventListener('popstate', () => {
     readHash();
@@ -1247,16 +1578,24 @@
 
   // Open where the link points, unless this is a reload: then the browser restores the scroll position.
   const navigation = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  if (view.anchor && !(navigation && (navigation.type === 'reload' || navigation.type === 'back_forward'))) {
+  const restored = Boolean(navigation && (navigation.type === 'reload' || navigation.type === 'back_forward'));
+  if (view.anchor && !restored) {
     const target = document.getElementById(view.anchor);
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
-
-  // No transitions while the system switches between light and dark.
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    document.documentElement.classList.add('theme-switching');
-    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('theme-switching')));
-  });
+  // After a reload the browser puts the page back where it was but starts the keyboard at the top of the
+  // document, so the first Tab would carry the reader away. The keyboard starts instead at the heading of
+  // the section on screen, without moving the page (F-049).
+  if (restored) {
+    window.addEventListener('load', () => requestAnimationFrame(() => {
+      if (window.scrollY < 1 || (document.activeElement && document.activeElement !== document.body)) return;
+      const band = window.innerHeight * 0.2;
+      const current = sections.map(({ id }) => document.getElementById(id))
+        .filter((el) => el && el.getBoundingClientRect().top <= band).pop();
+      const heading = current && current.querySelector('h2');
+      if (heading) heading.focus({ preventScroll: true });
+    }), { once: true });
+  }
 })();
 </script>
 </body>

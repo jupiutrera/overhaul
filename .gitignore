@@ -5,3 +5,4 @@ test-results/
 playwright-report/
 *.log
 .testrun/
+evals/results/

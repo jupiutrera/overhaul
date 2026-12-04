@@ -83,7 +83,7 @@ A change here reaches every agent, so it needs evidence that it works and what i
 
 An audit of the fixture uses millions of tokens. If you cannot afford two runs, say so in the pull request and describe what you checked instead; a maintainer can run the comparison.
 
-The evals in `evals/` check when the skill should start and when it should stay out of the way, for instance that a request to make one button bigger does not start a redesign. Run them with `claude plugin eval` after changing `SKILL.md` or the plugin's description.
+The evals in `evals/` check when the skill should start and when it should stay out of the way, for instance that a request to make one button bigger does not start a redesign. Run them with `claude plugin eval .` after changing `SKILL.md` or the plugin's description.
 
 ## Scripts and the report template
 

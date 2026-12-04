@@ -12,13 +12,13 @@ All notable changes to overhaul are recorded here. The format follows [Keep a Ch
 
 - Smoke tests that drive the report's flows in Chromium: choosing a direction, asking for new ones, filtering findings, comparing before and after, and ticking the verification list.
 - A development `package.json`, so that `npm test` and `npm run test:smoke` run from the repository root.
-- Continuous integration on GitHub Actions for both test suites.
+- CI also runs on macOS, runs the report's smoke tests, and checks that the manifests parse and that every label exists in both languages.
 - Contributor documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue forms for bugs, features and rules, and a pull request template.
 - `scripts/media/record.mjs`, which records the GIFs of the README from a real run.
 
-## [0.1.0]
+## [0.1.0] - 2026-11-27
 
-The first version, built and tested between 23 and 26 November 2026. It has not been tagged yet.
+The first version, built and tested between 23 and 27 November 2026.
 
 ### Added
 
@@ -30,7 +30,8 @@ The first version, built and tested between 23 and 26 November 2026. It has not 
 - Kit scripts: deterministic capture, probes with and without JavaScript, sweeps, pixel diff, merging and consolidation of findings, prior findings for re-audits, picking the sample screen, building the reports, and `decide.mjs`, which takes the choice of direction from the report page.
 - `platform.mjs`, which looks up current web platform practice in Google Chrome's modern-web-guidance before an agent writes interface code.
 - Fixtures with planted flaws, `score.mjs` to score a run against them, and `usage.mjs` to count what the agents of a run used.
-- Evals for when the skill should start and when it should not.
+- Evals for when the skill should start and when it should not, with their results and the fixture scores in the README: 79 of 82 planted flaws caught in the app and 34 of 37 in the landing page.
+- CI for the workflow and script tests on Linux and Windows, and builds of the two fixtures.
 - The brand: the mark, the wordmark and the colours in `docs/brand.md`.
 
 ### Changed

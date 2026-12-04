@@ -22,7 +22,7 @@ Open everything in this list in one message.
 
 1. `.overhaul/kit/reference/rules/README.md`: rule format, severity, evidence.
 2. Every file in `rules`.
-3. `.overhaul/kit/reference/probe.md`: `probe.mjs`, its step vocabulary and the recipes for runtime rules.
+3. `.overhaul/kit/reference/probe.md` and `.overhaul/kit/reference/probe-recipes.md`: `probe.mjs`, its step vocabulary and the recipes for runtime rules.
 4. `.overhaul/kit/reference/finding.md`: the shape of what you write.
 
 ## How to work
@@ -37,7 +37,7 @@ Open everything in this list in one message.
    - someone who stresses it: reload in the middle, the back button, two tabs, a double submit, a very long paste;
    - someone on a phone with one hand and a slow connection: reach, interruption and return.
    A list or dashboard calls for the expert and the keyboard user; a form for the first-timer, the keyboard user and the phone user; a landing for the first-timer, the stress tester and the phone user.
-5. **Read the source** in `route.files` to give each finding its file and line, and to see what screenshots cannot show.
+5. **Read the source** in `route.files` to give each finding its file and line, and to see what screenshots cannot show. Run `node .overhaul/kit/scripts/pick.mjs outline --files <route.files, separated by commas>` first: it gives each file's size and its blocks with line ranges. Read a file whole only when it is under about 300 lines; otherwise read the blocks you need with an offset and a limit, and use `grep -n` to find a selector or a string. Every line you read is read again on each call you make after it.
 
 Keep scratch files in `.overhaul/tmp/<auditor>/`.
 

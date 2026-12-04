@@ -188,6 +188,77 @@ test('pick: prints the findings and the shots asked for, and says what it did no
   assert.ok(none.stdout.includes('routes captured: projects, settings'));
 });
 
+const runIn = (cwd, script, args) => spawnSync(process.execPath, [path.join(scripts, script), ...args], { cwd, encoding: 'utf8' });
+
+test('pick evidence: prints each cited file once around the cited lines, and flags what does not exist', () => {
+  const app = path.dirname(newState());
+  const long = Array.from({ length: 200 }, (_, i) => `line ${i + 1}`).join('\n');
+  fs.mkdirSync(path.join(app, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(app, 'src', 'Page.tsx'), long);
+  fs.writeFileSync(path.join(app, 'src', 'small.css'), 'a {}\nb {}\n');
+  const raw = path.join(app, '.overhaul', 'audit', 'round-0', 'route-x.raw.json');
+  writeJson(raw, {
+    findings: [
+      finding({ file: 'src/Page.tsx', line: 50, title: 'First' }),
+      finding({ file: 'src/Page.tsx', line: 55, title: 'Second, overlapping' }),
+      finding({ file: 'src/Page.tsx', line: 150, title: 'Third, apart' }),
+      finding({ file: 'src/Page.tsx', line: 999, title: 'Past the end' }),
+      finding({ file: 'src/Gone.tsx', line: 3, title: 'Missing file' }),
+      finding({ file: 'src/small.css', line: 1, title: 'Small file' }),
+      finding({ file: undefined, line: undefined, title: 'No file', evidence: { shot: 'shots/a.png' } }),
+    ],
+  });
+  const result = runIn(app, 'pick.mjs', ['evidence', '--input', raw, '--context', '3']);
+  assert.equal(result.status, 0, result.stderr);
+  const out = result.stdout;
+  assert.equal(out.match(/=== src\/Page\.tsx/g).length, 1, 'a file cited several times is printed once');
+  assert.match(out, />1 +50\| line 50/);
+  assert.match(out, />2 +55\| line 55/);
+  assert.match(out, / 52\| line 52/, 'overlapping windows are merged');
+  assert.doesNotMatch(out, /\| line 60\n/, 'lines outside every window are left out');
+  assert.match(out, />3 +150\| line 150/);
+  assert.match(out, /LINE DOES NOT EXIST, the file has 200 lines/);
+  assert.match(out, /src\/Gone\.tsx: FILE NOT FOUND/);
+  assert.match(out, /no file cited  shot shots\/a\.png/);
+  assert.match(out, /=== src\/small\.css \(2 lines\)\n>6 +1\| a \{\}\n +2\| b \{\}/, 'a file the windows mostly cover is printed whole');
+
+  writeJson(path.join(app, '.overhaul', 'findings.json'), { findings: [{ id: 'F-007', ...finding({ file: 'src/Page.tsx', line: 10 }) }] });
+  const byId = runIn(app, 'pick.mjs', ['evidence', '--state', '.overhaul', '--ids', 'F-007', '--context', '1']);
+  assert.equal(byId.status, 0, byId.stderr);
+  assert.match(byId.stdout, />F-007 +10\| line 10/);
+  assert.equal(runIn(app, 'pick.mjs', ['evidence']).status, 2);
+});
+
+test('pick outline: gives the size of each file and its blocks with line ranges', () => {
+  const app = path.dirname(newState());
+  fs.mkdirSync(path.join(app, 'src'), { recursive: true });
+  const component = [
+    "import { useState } from 'react'",
+    "import './x.css'",
+    '',
+    'function helper(a: number) {',
+    '  return a * 2',
+    '}',
+    '',
+    'export default function Page() {',
+    '  const [open, setOpen] = useState(false)',
+    '  return <main>{open}</main>',
+    '}',
+  ].join('\n');
+  fs.writeFileSync(path.join(app, 'src', 'Page.tsx'), component);
+  fs.writeFileSync(path.join(app, 'src', 'big.css'), Array.from({ length: 300 }, (_, i) => `.r${i} {\n  color: red;\n}`).join('\n'));
+  const result = runIn(app, 'pick.mjs', ['outline', '--files', 'src/Page.tsx,src/big.css,src/none.ts']);
+  assert.equal(result.status, 1, 'a missing file makes the exit code 1');
+  const out = result.stdout;
+  assert.match(out, /src\/Page\.tsx: 11 lines/);
+  assert.match(out, / 4-7 +function helper/);
+  assert.match(out, / 8-11 +export default function Page/);
+  assert.match(out, /src\/none\.ts: FILE NOT FOUND/);
+  const cssLines = out.split('src/big.css')[1].split('\n\n')[0].trim().split('\n').slice(1);
+  assert.ok(cssLines.length <= 60, `a long stylesheet is grouped (${cssLines.length} lines)`);
+  assert.match(out, /\(\+\d+ more\)/);
+});
+
 test('build-report: writes the findings report without merged findings', () => {
   const state = newState();
   writeJson(path.join(state, 'state.json'), { project: 'Demo <app>', language: 'es', mode: 'audit', reportDate: '2025-01-15' });
@@ -372,4 +443,119 @@ test('decide: refuses to start with nothing to choose', () => {
   const result = run('decide.mjs', ['--state', state]);
   assert.equal(result.status, 2);
   assert.match(result.stderr, /nothing to choose/);
+});
+
+test('args audit: writes each auditor its parameters and prints short args; a re-audit adds prior and leaves out what is closed', () => {
+  const state = newState();
+  writeJson(path.join(state, 'audit', 'plan.json'), {
+    appDir: '.', language: 'es', baseUrl: 'http://x', auth: null, mutations: 'forbidden', context: 'A long description of the product.',
+    shots: '.overhaul/shots/baseline', design: null, verifyModel: 'sonnet', verifyEffort: 'low', agentTypes: { auditor: 'overhaul:auditor' },
+    auditors: [
+      { id: 'route-projects', brief: 'audit-route', model: 'opus', params: { route: { id: 'projects', files: ['src/P.tsx'] }, rules: ['rules/app/01-anti-slop.md'] } },
+      { id: 'family-forms', brief: 'audit-family', model: 'sonnet', effort: 'medium', params: { family: { id: 'forms' } } },
+      { id: 'code', brief: 'audit-code', model: 'opus', params: { files: ['src'] } },
+    ],
+  });
+  const round0 = run('args.mjs', ['audit', '--state', state, '--round', '0']);
+  assert.equal(round0.status, 0, round0.stderr);
+  const printed = JSON.parse(round0.stdout.trim().split('\n').pop());
+  assert.equal(printed.paramsFromFiles, true);
+  assert.deepEqual(printed.auditors.map((a) => Object.keys(a).sort().join(',')), ['brief,id,model', 'brief,effort,id,model', 'brief,id,model']);
+  assert.ok(!round0.stdout.includes('A long description'), 'the context stays in the parameter files');
+  const params = JSON.parse(fs.readFileSync(path.join(state, 'audit', 'round-0', 'route-projects.params.json'), 'utf8'));
+  assert.equal(params.context, 'A long description of the product.');
+  assert.equal(params.route.id, 'projects');
+  assert.match(params.output, /round-0\/route-projects\.raw\.json$/);
+  assert.equal(params.appDir, undefined);
+
+  const refused = run('args.mjs', ['audit', '--state', state, '--round', '1']);
+  assert.equal(refused.status, 2, 'a re-audit needs the prior files');
+  assert.match(refused.stderr, /run prior\.mjs --round 1 first/);
+
+  const round1Dir = path.join(state, 'audit', 'round-1');
+  writeJson(path.join(round1Dir, 'route-projects.prior.json'), [{ id: 'F-001', status: 'resolved' }]);
+  writeJson(path.join(round1Dir, 'family-forms.prior.json'), [{ id: 'F-002', status: 'open' }]);
+  writeJson(path.join(round1Dir, 'code.prior.json'), [{ id: 'F-003', status: 'resolved' }]);
+  const round1 = run('args.mjs', ['audit', '--state', state, '--round', '1']);
+  assert.equal(round1.status, 0, round1.stderr);
+  const args1 = JSON.parse(round1.stdout.trim().split('\n').pop());
+  assert.deepEqual(args1.auditors.map((a) => a.id), ['route-projects', 'family-forms'], 'round 1 drops only a code auditor with nothing open');
+  assert.equal(args1.design, 'DESIGN.md');
+  assert.match(args1.shots, /shots\/after$/);
+  const params1 = JSON.parse(fs.readFileSync(path.join(round1Dir, 'route-projects.params.json'), 'utf8'));
+  assert.match(params1.prior, /round-1\/route-projects\.prior\.json$/);
+
+  const round2Dir = path.join(state, 'audit', 'round-2');
+  for (const name of ['route-projects', 'family-forms', 'code']) fs.mkdirSync(round2Dir, { recursive: true }), fs.copyFileSync(path.join(round1Dir, `${name}.prior.json`), path.join(round2Dir, `${name}.prior.json`));
+  const args2 = JSON.parse(run('args.mjs', ['audit', '--state', state, '--round', '2']).stdout.trim().split('\n').pop());
+  assert.deepEqual(args2.auditors.map((a) => a.id), ['family-forms'], 'round 2 keeps only auditors with something open');
+
+  const only = run('args.mjs', ['audit', '--state', state, '--round', '0', '--only', 'nope']);
+  assert.equal(only.status, 2);
+});
+
+test('findings: apply takes the statuses from the verdicts and set changes the ones named', () => {
+  const state = newState();
+  writeJson(path.join(state, 'findings.json'), {
+    findings: ['F-001', 'F-002', 'F-003', 'F-004'].map((id) => ({ id, rule: 'X', severity: 'high', kind: 'visual', title: id, status: 'open' })),
+  });
+  writeJson(path.join(state, 'tasks.json'), { waves: [{ id: 'W1', tasks: [{ id: 'T-1', status: 'pending' }, { id: 'T-2', status: 'pending' }, { id: 'T-3', status: 'pending' }] }] });
+  writeJson(path.join(state, 'tasks', 'T-1.verdict.json'), { task: 'T-1', pass: true, findings: [{ id: 'F-001', status: 'resolved', note: '' }] });
+  writeJson(path.join(state, 'tasks', 'T-1.result.json'), { task: 'T-1', findings: [{ id: 'F-001', status: 'open' }] });
+  writeJson(path.join(state, 'tasks', 'T-2.verdict.json'), { task: 'T-2', pass: false, findings: [{ id: 'F-002', status: 'open', note: 'Still centered.' }, { id: 'F-999', status: 'resolved' }] });
+  writeJson(path.join(state, 'tasks', 'T-3.result.json'), { task: 'T-3', findings: [{ id: 'F-003', status: 'resolved' }] });
+
+  const applied = run('findings.mjs', ['apply', '--state', state, '--wave', 'W1']);
+  assert.equal(applied.status, 1, 'an unknown finding is reported');
+  assert.match(applied.stdout, /unknown finding F-999/);
+  const findings = readFindings(state);
+  assert.equal(findings[0].status, 'resolved', 'the verdict wins over the result');
+  assert.equal(findings[1].statusNote, 'Still centered.');
+  assert.equal(findings[2].status, 'resolved', 'a task with no verdict falls back to its result');
+  assert.match(applied.stdout, /F-003 open -> resolved \(T-3 result, not verified\)/);
+  const tasks = JSON.parse(fs.readFileSync(path.join(state, 'tasks.json'), 'utf8')).waves[0].tasks;
+  assert.deepEqual(tasks.map((t) => t.status), ['done', 'needs-integrator', 'pending']);
+
+  assert.equal(run('findings.mjs', ['set', '--state', state, '--ids', 'F-004', '--status', 'deferred']).status, 2, 'deferred needs a reason');
+  const set = run('findings.mjs', ['set', '--state', state, '--ids', 'F-004,F-404', '--status', 'deferred', '--note', 'Needs an API field.']);
+  assert.equal(set.status, 1);
+  assert.equal(readFindings(state)[3].deferredReason, 'Needs an API field.');
+  assert.match(set.stdout, /not found: F-404/);
+});
+
+test('state: get, set, advance and check change one field at a time', () => {
+  const state = newState();
+  writeJson(path.join(state, 'state.json'), { phase: 'audit', done: ['setup'], app: { baseUrl: 'http://x' }, checks: [{ name: 'Build', before: 'pass', after: null, note: '' }] });
+  const read = () => JSON.parse(fs.readFileSync(path.join(state, 'state.json'), 'utf8'));
+  assert.equal(run('state.mjs', ['get', '--state', state, '--key', 'app.baseUrl']).stdout.trim(), 'http://x');
+  const set = run('state.mjs', ['set', '--state', state, 'reauditRounds=1', 'runs.reaudit1=wf_abc', 'direction.name=Quiet ledger', 'flag=true']);
+  assert.equal(set.status, 0, set.stderr);
+  const s = read();
+  assert.equal(s.reauditRounds, 1);
+  assert.equal(s.runs.reaudit1, 'wf_abc');
+  assert.equal(s.direction.name, 'Quiet ledger');
+  assert.equal(s.flag, true);
+  assert.equal(run('state.mjs', ['set', '--state', state, 'phase=report']).status, 2, 'the phase moves only with advance');
+  assert.equal(run('state.mjs', ['advance', '--state', state, '--to', 'direction']).status, 0);
+  assert.deepEqual([read().phase, read().done], ['direction', ['setup', 'audit']]);
+  assert.equal(run('state.mjs', ['advance', '--state', state, '--to', 'nowhere']).status, 2);
+  run('state.mjs', ['check', '--state', state, '--name', 'Build', '--after', 'pass']);
+  run('state.mjs', ['check', '--state', state, '--name', 'Lint', '--before', 'fail', '--note', '3 errors at baseline']);
+  assert.deepEqual(read().checks, [{ name: 'Build', before: 'pass', after: 'pass', note: '' }, { name: 'Lint', before: 'fail', after: null, note: '3 errors at baseline' }]);
+});
+
+test('pick summary: one line per task, then the shared requests by file', () => {
+  const state = newState();
+  writeJson(path.join(state, 'tasks.json'), { waves: [{ id: 'W1', tasks: [{ id: 'T-1', title: 'Projects', status: 'done' }, { id: 'T-2', title: 'Settings', status: 'pending' }] }] });
+  writeJson(path.join(state, 'tasks', 'T-1.result.json'), { task: 'T-1', changed: ['a', 'b'], findings: [], sharedRequests: [{ file: 'src/Button.tsx', change: 'Quiet variant', why: 'Row actions' }], notes: 'Renamed Save' });
+  writeJson(path.join(state, 'tasks', 'T-1.verdict.json'), { task: 'T-1', pass: false, findings: [{ id: 'F-1', status: 'open', note: 'Still centered.' }], defects: [{ severity: 'medium', detail: 'Overflow at 390 px', file: 'x.css' }, { severity: 'low', detail: 'minor' }] });
+  const result = run('pick.mjs', ['summary', '--state', state, '--wave', 'W1']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /T-1 FAIL \[done\] changed 2 files; open findings F-1; defects 0h 1m 1l  Projects/);
+  assert.match(result.stdout, /F-1: Still centered\./);
+  assert.match(result.stdout, /defect medium: Overflow at 390 px \(x\.css\)/);
+  assert.doesNotMatch(result.stdout, /minor/, 'low defects are counted, not listed');
+  assert.match(result.stdout, /T-2 no result \[pending\]/);
+  assert.match(result.stdout, /src\/Button\.tsx: Quiet variant \(T-1, Row actions\)/);
+  assert.match(result.stdout, /T-1: Renamed Save/);
 });

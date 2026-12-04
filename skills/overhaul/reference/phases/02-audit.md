@@ -16,13 +16,11 @@ Three kinds of auditor look at the project from different sides. Route auditors 
 
    Rule files for a route: for `app`, `rules/app/01-anti-slop.md`, `rules/app/26-first-screen-scroll.md` and `rules/writing.md`; for `landing`, those three plus every file in `rules/landing/`. The first-screen section belongs to no family: it asks what a screen shows before scrolling, and only an auditor looking at the whole screen can answer that. Family auditors receive the files listed in their family. All paths are relative to `.overhaul/kit/reference/`.
 
-2. **Run the fan-out.** With the Workflow tool:
+2. **Run the fan-out.** Write the plan once to `.overhaul/audit/plan.json`, in this shape:
 
    ```
-   scriptPath: ".overhaul/kit/workflows/audit.js"
-   args: {
+   {
      "appDir": "<state.app.dir>",
-     "round": 0,
      "language": "<state.language>",
      "baseUrl": "<state.app.baseUrl>",
      "auth": ".overhaul/auth.json" or null,
@@ -39,9 +37,15 @@ Three kinds of auditor look at the project from different sides. Route auditors 
 
    An auditor carries `effort` only when `state.json` names a level for its role; leave the key out otherwise.
 
+   Then prepare the round:
+   ```
+   node .overhaul/kit/scripts/args.mjs audit --state .overhaul --round 0
+   ```
+   It writes each auditor's parameters to `.overhaul/audit/round-0/<id>.params.json` and prints the Workflow args on its last line: the shared values and, per auditor, only its id, brief, model and effort. Call the Workflow tool with `scriptPath: ".overhaul/kit/workflows/audit.js"` and those args as they are. The plan's parameters never pass through your context again, and the re-audit rounds are prepared from the same plan.
+
    Each auditor writes `.overhaul/audit/round-0/<id>.raw.json`; a verifier then tries to refute every finding and writes the survivors to `<id>.verified.json`.
 
-   The result lists the auditors that did not finish under `failed`. Run the workflow once more with only those auditors in `args.auditors` and everything else unchanged. Start a new run for this instead of resuming the first one: resuming replays from the first failed call and would repeat auditors that already finished.
+   The result lists the auditors that did not finish under `failed`. Run the workflow once more with the args `args.mjs audit --round 0 --only <their ids>` prints. Start a new run for this instead of resuming the first one: resuming replays from the first failed call and would repeat auditors that already finished.
 
 3. **Merge.**
    ```
@@ -60,7 +64,7 @@ Three kinds of auditor look at the project from different sides. Route auditors 
    When the digest is too long to hold in view at once (several hundred lines), do it one route at a time.
 
 5. **Review the result yourself.** Verification by agents is not the last check.
-   - Check every high-severity finding against its screenshot or its source line; `node .overhaul/kit/scripts/pick.mjs findings --severity high` prints them. Check a sample of the rest, taking ids from the digest. Delete what is wrong. Do not load `findings.json` whole: what you read stays in your context for the rest of the run.
+   - Check every high-severity finding against its source line or its screenshot; `node .overhaul/kit/scripts/pick.mjs findings --severity high` prints them, and `pick.mjs evidence --state .overhaul --ids <ids>` prints the cited lines. Open a screenshot only for a finding with no source line. Check a sample of the rest, taking ids from the digest. Delete what is wrong. Do not load `findings.json` whole: what you read stays in your context for the rest of the run.
    - Check coverage: every route has findings or you can say why it is clean; every family that was launched reported something or you can say why not. An auditor that returned nothing on a visibly flawed screen did not do its job; run it again.
    - Look for what no auditor is positioned to see: inconsistency between routes (the same component looking different on two screens), and problems of the product as a whole (navigation that does not match the tasks, a screen with no clear purpose). Add those findings yourself with `rule` set to the closest rule or `null`.
    - Collect the `keep` lists from the route auditors' verified files into `inventory.json`, under each route as `keep`. They go to the designers and to every task that touches that route.
@@ -70,7 +74,7 @@ Three kinds of auditor look at the project from different sides. Route auditors 
 
 ## Mode endings
 
-- `audit`: write the labels file if the user's language is not English, build the findings report (no directions), open it, summarize it for the user, set `phase` to `finished`, and stop.
+- `audit`: write the labels file if the user's language is not English, build the findings report (no directions), open it, summarize it for the user, run `node .overhaul/kit/scripts/state.mjs advance --to finished`, and stop.
 - `review` and `redesign`: continue to the direction phase.
 
 ## Manual orchestration
@@ -95,4 +99,4 @@ When all have finished, launch one verifier per auditor that wrote findings, aga
 - `findings.json` exists and you have checked every high-severity finding.
 - Every launched auditor has a verified file, or the gap is noted in `state.json`.
 
-Then set `phase` to `direction`.
+Then move the phase on with `node .overhaul/kit/scripts/state.mjs advance --to direction`, and offer to continue in a fresh session (SKILL.md, "Your own context").

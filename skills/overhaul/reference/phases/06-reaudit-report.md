@@ -6,11 +6,12 @@ Goal: catch what the implementation introduced or missed, fix it within a fixed 
 
 At most two rounds. The limit exists because every correction can introduce something new; past two rounds the run costs more than it returns, and what remains is better judged by the user.
 
-1. **Run the auditors again** on the new state, with the same auditor list as the first audit. Leave out the code auditor when no code finding was open. Use the audit workflow with these changes to its `args`:
-   - `"round": 1`
-   - `"shots": ".overhaul/shots/after"`
-   - `"design": "DESIGN.md"`
-   - in each auditor's `params`, add `"prior"`: the path of the file that lists the earlier findings in its scope. Write those files first with `node .overhaul/kit/scripts/prior.mjs --state .overhaul --round 1`; it produces `.overhaul/audit/round-1/<auditor id>.prior.json` for every route, family and the code auditor.
+1. **Run the auditors again** on the new state, with the same plan as the first audit:
+   ```
+   node .overhaul/kit/scripts/prior.mjs --state .overhaul --round 1
+   node .overhaul/kit/scripts/args.mjs audit --state .overhaul --round 1
+   ```
+   `prior.mjs` writes, for every route, family and the code auditor, the earlier findings in its scope (`.overhaul/audit/round-1/<auditor id>.prior.json`). `args.mjs` then prepares the round from `.overhaul/audit/plan.json`: `round` 1, `shots` `.overhaul/shots/after`, `design` `DESIGN.md`, each auditor's `prior` file, and no code auditor when no code finding is open. Call the audit workflow with the args it prints.
 
    With `design` and `prior` present, the auditor briefs switch to re-audit behavior: report only new findings of high or medium severity, and report on each prior finding as resolved or still open.
 
@@ -18,13 +19,13 @@ At most two rounds. The limit exists because every correction can introduce some
 
 3. **Fix** every open finding of high or medium severity. Up to about five, fix them yourself. More than that, group them by the files they touch and give each group to its own hard-tier agent on the `implement-task` brief: the groups in shared files first, one after another, then the route groups through the implementation workflow. Several short agents cost less than one that owns the whole UI layer, because each call an agent makes reads its whole conversation again. Then run the checks and capture `.overhaul/shots/after` again.
 
-4. **Second round only if the first one found high or medium findings,** and only for the auditors that have something left to check. Run `prior.mjs` with `--round 2`: its last line names the auditors with an open finding in their scope, which are the ones whose area the corrections touched. Launch those with `"round": 2` and leave the rest out. A regression the corrections caused in an area that came out clean is not looked for again, so say in the report which auditors ran in each round. After it, fix what is quick and stop. Whatever is still open stays open in the report with its evidence. Record the number of rounds in `state.json` under `reauditRounds`.
+4. **Second round only if the first one found high or medium findings,** and only for the auditors that have something left to check. Run `prior.mjs` and then `args.mjs audit` with `--round 2`: the args include only the auditors with an open finding in their scope, which are the ones whose area the corrections touched. A regression the corrections caused in an area that came out clean is not looked for again, so say in the report which auditors ran in each round. After it, fix what is quick and stop. Whatever is still open stays open in the report with its evidence. Record the number of rounds with `node .overhaul/kit/scripts/state.mjs set reauditRounds=<n>`.
 
 ## Report
 
    After the last correction, bring `DESIGN.md` up to date with every value and behavior the corrections changed, under a section "Amendments after the re-audit", and correct the reference samples' token file if it now differs. The committed contract describes the product that ships, not the plan it started from.
 
-5. **Final checks.** Run build, typecheck, lint, tests and smoke tests one last time and write each result to `state.json` under `checks[].after`.
+5. **Final checks.** Run build, typecheck, lint, tests and smoke tests one last time and record each result with `node .overhaul/kit/scripts/state.mjs check --name <check> --after pass|fail`.
 
 6. **Write `.overhaul/final.json`** in the user's language (shape in `.overhaul/kit/reference/state.md`):
    - `summary`: what changed and why, then what is still open. Two short paragraphs with numbers.
@@ -41,7 +42,7 @@ At most two rounds. The limit exists because every correction can introduce some
 
 8. **Hand over.** Tell the user: the report path, the branch name, how many findings were resolved, how many are open or deferred, and which checks pass. Ask them to go through the verification list in the report and tell you what fails.
 9. **Fix what they report.** Make targeted fixes, run the checks, capture the affected routes again into `.overhaul/shots/after` with `--only`, rebuild the report, and ask again.
-10. **Close.** When the user confirms, set `phase` to `finished`. Remind them once that the branch is theirs to review and merge, and that `.overhaul/` can be deleted once they have what they need from the report.
+10. **Close.** When the user confirms, run `node .overhaul/kit/scripts/state.mjs advance --to finished`. Remind them once that the branch is theirs to review and merge, and that `.overhaul/` can be deleted once they have what they need from the report.
 
 ## Done when
 

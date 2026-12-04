@@ -116,4 +116,4 @@ Then three critics in one message with brief `critique-direction` and parameters
 - The user has chosen, and `state.json` records it.
 - `DESIGN.md` exists at the app root and states every token and component decision later agents will need.
 
-Then set `phase` to `foundations`.
+Then move the phase on with `node .overhaul/kit/scripts/state.mjs advance --to foundations`, and offer to continue in a fresh session (SKILL.md, "Your own context").

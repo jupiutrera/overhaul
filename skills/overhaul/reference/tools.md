@@ -12,7 +12,10 @@ Run every script with Node from the directory that holds the app's `package.json
 - [merge-findings.mjs](#merge-findingsmjs): merge auditor output into `findings.json`
 - [consolidate.mjs](#consolidatemjs): group findings that share one cause
 - [prior.mjs](#priormjs): earlier findings for each auditor of a re-audit
-- [pick.mjs](#pickmjs): a few findings or screenshots as short text
+- [pick.mjs](#pickmjs): findings, screenshots, evidence lines, file outlines and task summaries as short text
+- [args.mjs](#argsmjs): the args of an audit round from the auditor plan
+- [findings.mjs](#findingsmjs): finding statuses from verdicts, or set by hand
+- [state.mjs](#statemjs): read and change `state.json` one field at a time
 - [build-report.mjs](#build-reportmjs): HTML reports
 - [decide.mjs](#decidemjs): the direction gate on the report page
 - [platform.mjs](#platformmjs): what the web platform offers today
@@ -122,7 +125,7 @@ The primary stays open, takes the highest severity of the group and lists the me
 node .overhaul/kit/scripts/prior.mjs --state .overhaul --round 1
 ```
 
-Writes `.overhaul/audit/round-<n>/<auditor id>.prior.json` for every route, every rule family and the code auditor: the open and resolved findings each one has to re-check. Pass the path as `prior` in the auditor's parameters. Its last line, `with open findings: …`, names the auditors that still have an open finding in their scope; the second re-audit round launches only those.
+Writes `.overhaul/audit/round-<n>/<auditor id>.prior.json` for every route, every rule family and the code auditor: the open and resolved findings each one has to re-check. `args.mjs` passes each file to its auditor as `prior`. Its last line, `with open findings: …`, names the auditors that still have an open finding in their scope; the second re-audit round launches only those.
 
 ## pick.mjs
 
@@ -131,14 +134,54 @@ node .overhaul/kit/scripts/pick.mjs findings --state .overhaul --ids F-021,F-022
 node .overhaul/kit/scripts/pick.mjs findings --state .overhaul --route projects
 node .overhaul/kit/scripts/pick.mjs findings --state .overhaul --severity high
 node .overhaul/kit/scripts/pick.mjs shots --dir .overhaul/shots/baseline --route projects
+node .overhaul/kit/scripts/pick.mjs evidence --input .overhaul/audit/round-0/route-projects.raw.json
+node .overhaul/kit/scripts/pick.mjs evidence --state .overhaul --ids F-021,F-022 --context 20
+node .overhaul/kit/scripts/pick.mjs outline --files src/pages/Projects.tsx,src/pages/Projects.css
+node .overhaul/kit/scripts/pick.mjs summary --state .overhaul --wave W1
 ```
 
-Prints what an agent needs from the two files that are too large to load whole. It needs no browser.
+Prints, as short text, what an agent would otherwise load whole. It needs no browser.
 
 - `findings` prints each finding as a few lines: id, severity, kind, rules, status, route, family and effort, then title, place, detail, fix and evidence. `--ids` prints those ids whatever their status. `--route` and `--severity` print open findings; add `--status all` or a status name for the others. Exit code 1 means an id was not found or nothing matched.
 - `shots` prints one line per screenshot of the route, from the capture index: its path, whether it is a full page or the viewport, and what went wrong in it (a failed shot, horizontal overflow, console errors, uncaught exceptions, failed requests). Several routes can be given, separated by commas; without `--route` it lists every shot.
+- `evidence` lists the findings of an auditor's file (`--input`) or the ids given, each with the place it cites, then prints every cited file once with the lines around each cited line (`--context`, 12 by default); a line marked `>3` is the one finding 3 cites. Windows that overlap are merged, and a file they mostly cover is printed whole. A file or a line that does not exist is said so. Paths are relative to the current directory.
+- `outline` prints each file's length and estimated tokens, and its top-level blocks (functions, components, classes, CSS rules and at-rules, the sections of a Vue or Svelte file) with their line ranges, grouped so it never runs past about 60 lines. Read the blocks you need with an offset and a limit.
+- `summary` prints one line per task of a wave (or of `--tasks`) from its result and verdict files: pass or fail, the files changed, the findings left open with the reason, the defects of high and medium severity; then the shared requests sorted by file and the implementers' notes.
 
 Use it yourself when you check a handful of findings; `findings.json` on a real project runs to hundreds of kilobytes, and what you load stays in your context for the rest of the run.
+
+## args.mjs
+
+```
+node .overhaul/kit/scripts/args.mjs audit --state .overhaul --round 0
+node .overhaul/kit/scripts/args.mjs audit --state .overhaul --round 1
+node .overhaul/kit/scripts/args.mjs audit --state .overhaul --round 0 --only route-projects,family-forms
+```
+
+Reads the auditor plan, `.overhaul/audit/plan.json` (the round-0 args, every auditor with its `params`), writes each auditor's full parameters to `.overhaul/audit/round-<n>/<id>.params.json`, and prints on its last line the args for the audit workflow: the shared values, `paramsFromFiles: true`, and per auditor only `id`, `brief`, `model` and `effort`. Pass that line to the Workflow tool as it is.
+
+From round 1 on it sets `shots` to `.overhaul/shots/after` and `design` to `DESIGN.md` (`--shots` and `--design` change them) and gives each auditor its `prior` file, which `prior.mjs` must have written. It leaves out the auditors whose prior file has nothing open: in round 1 only the code auditor, in round 2 any of them. `--only` keeps the auditors named, to run again those that failed.
+
+## findings.mjs
+
+```
+node .overhaul/kit/scripts/findings.mjs apply --state .overhaul --wave W1
+node .overhaul/kit/scripts/findings.mjs apply --state .overhaul --tasks T-07,T-08
+node .overhaul/kit/scripts/findings.mjs set --state .overhaul --ids F-012,F-013 --status deferred --note "Needs a new API field."
+```
+
+`apply` gives each finding of a task the status its verdict reports (`resolved` or `open`, with the note), and the task the status `done` when the verdict passed or `needs-integrator` when it did not. A task with no verdict falls back to its result file, said as such in the output. `set` gives the findings named one status: `open`, `resolved`, `deferred` or `wontfix`; `deferred` needs `--note`, which becomes the `deferredReason`. Both print one line per finding changed; exit code 1 means an id, a task or a file was not found.
+
+## state.mjs
+
+```
+node .overhaul/kit/scripts/state.mjs get --key app.baseUrl
+node .overhaul/kit/scripts/state.mjs set reauditRounds=1 "direction.name=Quiet ledger"
+node .overhaul/kit/scripts/state.mjs advance --to direction
+node .overhaul/kit/scripts/state.mjs check --name Build --after pass --note "…"
+```
+
+Changes `state.json` one field at a time. `set` takes `key=value` pairs with dotted keys; a value that reads as JSON is stored as such, anything else as text. `phase` changes only through `advance`, which also appends the phase that ended to `done`. `check` records a check's `before`, `after` (`pass`, `fail` or `null`) and `note`, adding the check when it is new. `--state` defaults to `.overhaul`.
 
 ## build-report.mjs
 

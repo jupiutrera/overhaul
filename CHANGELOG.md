@@ -6,6 +6,10 @@ All notable changes to overhaul are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
+- The integrator offers a fresh session at the end of each phase: `/clear` and `/overhaul` resume from `state.json` with a small context. In a measured run the main session read 148 million tokens, two thirds of what all the subagents read, because its context grew past 700,000 tokens.
+- Verifiers read the lines a finding cites instead of whole files, and route auditors, the code auditor and implementers read a large file by its outline. Source files were 41 to 54 % of what subagents re-read in two measured runs.
+- An audit round is prepared by `args.mjs` from a plan written once: each auditor reads its parameters from a file, so the integrator no longer writes them into the Workflow call, and the re-audit rounds no longer need a hand-built copy of the args.
+- The recipes for runtime rules moved from `probe.md` to `probe-recipes.md`, which only the auditors read.
 - The findings and final reports follow a new design contract, direction C "Diagnóstico", in `DESIGN.md`: each finding is one diagnostic line on named columns, the filters live in the rail, the directions are an index instead of a carousel, and the report downloads nothing to draw itself.
 
 ### Added
@@ -15,6 +19,8 @@ All notable changes to overhaul are recorded here. The format follows [Keep a Ch
 - CI also runs on macOS, runs the report's smoke tests, and checks that the manifests parse and that every label exists in both languages.
 - Contributor documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue forms for bugs, features and rules, and a pull request template.
 - `scripts/media/record.mjs`, which records the GIFs of the README from a real run.
+- `fixtures/usage.mjs` counts the main session as well as the subagents, and `--breakdown` shows what filled each role's context: kit, state, source files, screenshots, command output or the model's own writing.
+- Kit scripts `args.mjs` (audit round args from the plan), `findings.mjs` (statuses from verdicts, or set by hand) and `state.mjs` (one field of `state.json` at a time), and `pick.mjs` commands `evidence` (the lines each finding cites), `outline` (a file's blocks with their line ranges) and `summary` (one line per task of a wave).
 
 ## [0.1.0] - 2026-11-27
 

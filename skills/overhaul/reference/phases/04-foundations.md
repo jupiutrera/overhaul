@@ -55,4 +55,4 @@ In a project with global stylesheets, the foundations style every component of t
 - Tokens, shared components and primitives are committed.
 - The user approved the pilot and estimate B.
 
-Then set `phase` to `implement`.
+Then move the phase on with `node .overhaul/kit/scripts/state.mjs advance --to implement`, and offer to continue in a fresh session (SKILL.md, "Your own context").

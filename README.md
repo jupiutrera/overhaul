@@ -317,7 +317,7 @@ It reports how many planted flaws were caught, which were missed, and which find
 node fixtures/usage.mjs ~/.claude/projects/<project>/<session id>
 ```
 
-It prints, per role, the calls made, the context at the start and at its largest, cache reads and writes, and output.
+It prints, per role and for the main session, the calls made, the context at the start and at its largest, cache reads and writes, and output. With `--breakdown` it also shows what filled each role's context: the kit's briefs and rules, state files, source files, screenshots, command output, or what the model wrote itself.
 
 ## Contributing
 

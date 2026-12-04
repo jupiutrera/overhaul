@@ -103,6 +103,16 @@ test('audit: rejects an empty auditor list', async () => {
   await assert.rejects(run('audit.js', { round: 0, auditors: [] }, () => null), /non-empty array/);
 });
 
+test('audit: with paramsFromFiles the prompt names the parameters file instead of carrying them', async () => {
+  const args = { ...auditArgs([{ id: 'route-a', brief: 'audit-route', model: 'opus' }]), round: 1, paramsFromFiles: true }
+  const r = await run('audit.js', args, (label) => (label === 'audit:route-a' ? { file: 'f', findings: 1 } : { file: 'v', kept: 1, dropped: 0 }))
+  const audit = r.calls.find((c) => c.label === 'audit:route-a')
+  assert.match(audit.prompt, /audit-route\.md and \.overhaul\/audit\/round-1\/route-a\.params\.json, in one message/)
+  assert.doesNotMatch(audit.prompt, /Parameters:/)
+  const verify = r.calls.find((c) => c.label === 'verify:route-a')
+  assert.match(verify.prompt, /"input": "\.overhaul\/audit\/round-1\/route-a\.raw\.json"/, 'the verifier still gets its parameters inline')
+})
+
 test('audit: mutations default to forbidden', async () => {
   const args = auditArgs([auditor('a', 'audit-route', 'opus')]);
   delete args.mutations;

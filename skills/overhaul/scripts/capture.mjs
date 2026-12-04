@@ -76,6 +76,8 @@ async function takeShot({ viewport, theme, route, state }) {
   const file = path.join(outDir, route.id, `${state.id}.${viewport.id}.${theme.id}.png`);
   const shot = {
     key, route: route.id, path: route.path, state: state.id, viewport: viewport.id, theme: theme.id,
+    // The report names the state with this, and falls back to a readable form of its id.
+    stateTitle: state.title || null,
     surface: route.surface || 'app', file: path.relative(outDir, file).split(path.sep).join('/'),
     viewportWidth: viewport.width, viewportHeight: viewport.height, fullPage: state.fullPage !== false, ok: true,
   };

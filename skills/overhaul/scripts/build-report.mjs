@@ -50,6 +50,8 @@ function loadShots(set) {
     .filter((shot) => shot.ok)
     .map((shot) => ({
       key: shot.key, route: shot.route, state: shot.state, viewport: shot.viewport, theme: shot.theme,
+      // What the state shows, in the reader's words, when the capture manifest gives it (states[].title).
+      stateTitle: shot.stateTitle || null,
       src: rel(path.join(dir, shot.file)),
       width: (shot.fullPage === false ? shot.viewportWidth : shot.pageWidth || shot.viewportWidth) || null,
       height: shot.fullPage === false ? shot.viewportHeight || null : shot.pageHeight || null,
@@ -74,12 +76,25 @@ function loadDirections() {
         id: direction.id || entry.name,
         name: direction.name || entry.name,
         thesis: direction.thesis || '',
-        notes: direction.notes || [],
+        notes: listOf(direction.notes, 'notes', `directions/${entry.name}/direction.json`),
         screen: link('screen.html'),
         system: link('system.html'),
         shot: link('screen.png'),
       };
     });
+}
+
+// The report reads these fields as lists. A file written with another shape is reported here, where the
+// agent that wrote it sees the message, and the report gets an empty list instead of a value it cannot draw.
+function listOf(value, field, file) {
+  if (value === undefined || value === null) return [];
+  if (Array.isArray(value)) return value;
+  console.error(`overhaul: warning — "${field}" in ${file} is not a list; the report shows none.`);
+  return [];
+}
+const finalFile = args.kind === 'final' ? optionalJson(path.join(stateDir, 'final.json'), {}) : {};
+for (const field of ['summary', 'changes', 'checklist']) {
+  if (field in finalFile) finalFile[field] = listOf(finalFile[field], field, 'final.json');
 }
 
 const data = {
@@ -101,8 +116,8 @@ const data = {
   directions: loadDirections(),
   chosenDirection: (state.direction && state.direction.id) || null,
   shots: { before: loadShots('baseline'), after: args.kind === 'final' ? loadShots('after') : [] },
-  checks: state.checks || [],
-  final: args.kind === 'final' ? optionalJson(path.join(stateDir, 'final.json'), {}) : {},
+  checks: listOf(state.checks, 'checks', 'state.json'),
+  final: finalFile,
 };
 
 if (args.kind === 'findings' && state.mode === 'redesign' && data.directions.length === 0) {

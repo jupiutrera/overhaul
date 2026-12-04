@@ -1,0 +1,24 @@
+{
+  "name": "overhaul-dev",
+  "private": true,
+  "description": "Development tooling for the overhaul Claude Code plugin. The plugin itself has no runtime dependencies.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jupiutrera/overhaul.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/workflows.test.mjs tests/scripts.test.mjs",
+    "test:smoke": "node --test tests/report.smoke.test.mjs",
+    "test:all": "node --test tests/workflows.test.mjs tests/scripts.test.mjs tests/report.smoke.test.mjs",
+    "score": "node fixtures/score.mjs",
+    "usage": "node fixtures/usage.mjs",
+    "media": "node scripts/media/record.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

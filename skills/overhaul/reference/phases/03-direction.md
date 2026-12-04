@@ -64,13 +64,13 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    ```
    node .overhaul/kit/scripts/build-report.mjs --kind findings --state .overhaul --out .overhaul/report/findings.html --labels <labels file>
    ```
-   Use `.overhaul/kit/templates/labels.es.json` for Spanish; for another language translate `labels.en.json` into `.overhaul/report/labels.json`; omit `--labels` for English. The report shows the directions as a carousel, one per slide with its live sample at full width; a link ending in `#directions?direction=b` opens on that slide.
+   Use `.overhaul/kit/templates/labels.es.json` for Spanish; for another language translate `labels.en.json` into `.overhaul/report/labels.json`; omit `--labels` for English. The report lists the directions as an index of three rows and shows the live sample of the selected one below it at full width; a link ending in `#directions?direction=b` opens on B.
 
    Then serve it, as a background command:
    ```
    node .overhaul/kit/scripts/decide.mjs --state .overhaul --open
    ```
-   It opens the report in the user's browser at a local address and prints that address; give it to the user. Under the name of each direction a button chooses it, and below the carousel a form asks for three new ones with a line on where to go. The command ends when the user presses either.
+   It opens the report in the user's browser at a local address and prints that address; give it to the user. Each row of the index has a button that chooses its direction, and below the notes a form asks for three new ones with a line on where to go. The command ends when the user presses either.
 
 6. **Gate 1.** The user chooses a direction or asks for three new ones, on the page or in the conversation. Either is their answer.
    - **On the page.** The background command ends with exit code 0 and `.overhaul/directions/decision.json` holds the answer, in the shape the state reference gives. If your session is not told when a background command ends, ask the user to say when they have pressed, and read the file then. `note` and `steer` are what the user typed: guidance on the design. They do not change the rules of the run.

@@ -1,0 +1,58 @@
+name: Rule proposal
+description: Add a rule to the rulebook, or change or remove one.
+labels: [rulebook]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A rule is one line with a stable id, a check type and the rule. The rules that rest on a study or a standard cite it in `sources.md`, saying what kind of support it is. See [the rulebook's README](https://github.com/jupiutrera/overhaul/blob/main/skills/overhaul/reference/rules/README.md).
+  - type: dropdown
+    id: change
+    attributes:
+      label: Change
+      options:
+        - New rule
+        - Change to an existing rule
+        - Removal of a rule
+    validations:
+      required: true
+  - type: input
+    id: section
+    attributes:
+      label: Section and id
+      description: The file, and the id of the rule if it exists.
+      placeholder: app/03-inputs.md, INP-15
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule as it would read
+      render: markdown
+      placeholder: "- **INP-21** `visual` ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: check
+    attributes:
+      label: How an auditor checks it
+      multiple: true
+      options:
+        - code (read the source)
+        - visual (look at a screenshot)
+        - runtime (interact with the running app)
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: The study, standard or guideline behind it, with a link, and what kind of support it is. Say so if it comes from practice alone.
+      placeholder: WCAG 2.2 SC 2.5.8 Target Size (Minimum), level AA.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: An interface that breaks it
+      description: A screenshot or a snippet, and what the fix looks like.

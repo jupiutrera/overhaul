@@ -1,0 +1,26 @@
+name: Feature request
+description: Propose something overhaul does not do yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you were trying to do
+      description: The project and the moment of the run where overhaul fell short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: Cost
+      description: Would it launch more agents or make them read more? An estimate helps, since a run already uses millions of tokens.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried instead

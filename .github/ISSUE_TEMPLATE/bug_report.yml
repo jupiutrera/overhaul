@@ -1,0 +1,76 @@
+name: Bug in a run
+description: Something went wrong while overhaul ran on a project.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. The files under `.overhaul/` usually show what happened; attach the ones that matter, after removing anything private. Never attach `.overhaul/auth.json`: it holds a browser session.
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: What you ran.
+      placeholder: /overhaul audit
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Phase where it went wrong
+      options:
+        - 1 · Setup
+        - 2 · Audit
+        - 3 · Direction
+        - 4 · Foundations
+        - 5 · Implementation
+        - 6 · Re-audit and report
+        - The report page
+        - Installation
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: The project
+      description: Framework, how it starts, number of routes, whether it needs a login. A link if it is public.
+      placeholder: Next.js 15, `npm run dev`, 12 routes, login with email.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: The relevant part of `.overhaul/state.json`, the output of the failing script, or screenshots.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: overhaul version or commit
+      placeholder: 0.1.0 or a commit hash
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Claude Code version, model of the main session, Node version, operating system.
+      placeholder: Claude Code 2.x, Opus, Node 22, Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed as
+      options:
+        - Plugin
+        - Personal skill
+    validations:
+      required: true

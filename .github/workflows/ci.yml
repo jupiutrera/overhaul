@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,12 +15,12 @@ concurrency:
 
 jobs:
   test:
-    name: Workflow and script tests
+    name: Workflow and script tests · ${{ matrix.os }} · Node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         node: [20, 22]
     steps:
       - uses: actions/checkout@v5
@@ -28,7 +29,22 @@ jobs:
           node-version: ${{ matrix.node }}
       # These tests launch no agents: they run the three Workflow scripts against
       # stand-ins for the runtime, and the kit scripts that need no browser.
-      - run: node --test tests/workflows.test.mjs tests/scripts.test.mjs
+      - run: npm test
+
+  smoke:
+    name: Report smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Drives the flows of the report template in Chromium: choosing a direction, asking for new
+      # ones, filtering findings, comparing before and after, ticking the verification list.
+      - run: npm run test:smoke
 
   fixtures:
     name: Fixtures build
@@ -50,3 +66,29 @@ jobs:
       - run: npm run build
       - name: The list of planted flaws is valid
         run: node -e "const f=require('./EXPECTED-FINDINGS.json'); if(!Array.isArray(f)||f.length===0) process.exit(1); console.log(f.length+' planted flaws')"
+
+  manifests:
+    name: Plugin manifests and labels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Manifests parse, the README shows their version, and every label exists in both languages
+        run: |
+          node -e '
+            const fs = require("fs");
+            const plugin = JSON.parse(fs.readFileSync(".claude-plugin/plugin.json", "utf8"));
+            JSON.parse(fs.readFileSync(".claude-plugin/marketplace.json", "utf8"));
+            JSON.parse(fs.readFileSync("skills/overhaul/reference/rules/families.json", "utf8"));
+            const readme = fs.readFileSync("README.md", "utf8");
+            if (!readme.includes(`version-${plugin.version}-`)) {
+              console.error(`README badge does not show version ${plugin.version}`);
+              process.exit(1);
+            }
+            const en = Object.keys(JSON.parse(fs.readFileSync("skills/overhaul/templates/labels.en.json", "utf8")));
+            const es = new Set(Object.keys(JSON.parse(fs.readFileSync("skills/overhaul/templates/labels.es.json", "utf8"))));
+            const missing = en.filter((k) => !es.has(k));
+            if (missing.length) {
+              console.error(`labels.es.json lacks: ${missing.join(", ")}`);
+              process.exit(1);
+            }
+          '

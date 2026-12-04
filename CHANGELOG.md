@@ -6,6 +6,9 @@ All notable changes to overhaul are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
+- On a landing, imagery is part of every direction. Each lens states what its images show, where one leads and their treatment, at least two of the three directions lead with an image, and the samples show real ones: captures of the product, files of the project, or openly licensed photographs. Where only the owner has the image, the sample leaves a slot with a brief, and the user is asked for the file when they choose. `DESIGN.md` has an "Imagery" section that implementers and verifiers follow.
+- Landing rules: MEDIA-02 now bars generic photos whatever their source instead of stock photos as such, and HERO-04 accepts a photograph of the object, the place or the result when the product is not software. New rules MEDIA-08 to MEDIA-14 say when a landing needs an image, what each one has to do, how it is cropped, that it claims nothing false, and that a photo the project does not own is stored with its license.
+
 - The integrator offers a fresh session at the end of each phase: `/clear` and `/overhaul` resume from `state.json` with a small context. In a measured run the main session read 148 million tokens, two thirds of what all the subagents read, because its context grew past 700,000 tokens.
 - Verifiers read the lines a finding cites instead of whole files, and route auditors, the code auditor and implementers read a large file by its outline. Source files were 41 to 54 % of what subagents re-read in two measured runs.
 - An audit round is prepared by `args.mjs` from a plan written once: each auditor reads its parameters from a file, so the integrator no longer writes them into the Workflow call, and the re-audit rounds no longer need a hand-built copy of the args.
@@ -14,6 +17,7 @@ All notable changes to overhaul are recorded here. The format follows [Keep a Ch
 
 ### Added
 
+- Kit script `image.mjs`, which finds photographs under CC0, the Public Domain Mark or CC BY on Openverse, with no key, and saves the chosen ones with their source, author and license in `credits.json`.
 - Smoke tests that drive the report's flows in Chromium: choosing a direction, asking for new ones, filtering findings, comparing before and after, and ticking the verification list.
 - A development `package.json`, so that `npm test` and `npm run test:smoke` run from the repository root.
 - CI also runs on macOS, runs the report's smoke tests, and checks that the manifests parse and that every label exists in both languages.

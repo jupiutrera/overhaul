@@ -27,19 +27,20 @@ Open everything in this list in one message. An item that depends on another one
 
 1. The screenshots in `keyScreen.shots`, then the source in `keyScreen.route.files`. You need every piece of content and every function the screen has.
 2. `.overhaul/kit/reference/rules/app/01-anti-slop.md` and `.overhaul/kit/reference/rules/writing.md`, in full.
-3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md`, `23-page-layout.md` and `26-first-screen-scroll.md`. For a landing, every file in `.overhaul/kit/reference/rules/landing/`.
+3. In `.overhaul/kit/reference/rules/app/`, the sections for the components this screen contains (buttons, inputs, tables, menus and so on), plus `21-text.md`, `23-page-layout.md` and `26-first-screen-scroll.md`. For a landing (`keyScreen.route.surface` is `landing`), every file in `.overhaul/kit/reference/rules/landing/`, and `.overhaul/kit/reference/imagery.md`.
 4. `.overhaul/kit/reference/code/modern-web.md`: how to look up what the browser provides today, and the project's browser target.
 5. `.overhaul/kit/reference/imagination.md`: what your level lets you change, what holds at every level, and what counts as falling short of the level or going past it.
 
 ## How to work
 
 1. **Understand the screen.** What does someone come here to do, how often, and in what state of mind? Which content is the reason for the screen and which is support? Take the findings seriously: if the audit says a section is filler, your design can drop it.
-2. **Commit before drawing.** Write the thesis first: the idea in two or three sentences, and what it gives up. Then decide, in this order: composition and representation, as far as your level lets them change; typography; color and its dosage; surface; density; shape; motion. Each one is a consequence of the thesis. Structure comes first because a new typeface on the old skeleton reads as the old screen recolored. Check each decision against `siblings`: where yours matches theirs on an axis your lens set apart, you have drifted from your lens. If a decision could belong to any product, it is not yet a decision.
+2. **Commit before drawing.** Write the thesis first: the idea in two or three sentences, and what it gives up. Then decide, in this order: composition and representation, as far as your level lets them change; on a landing, imagery (what the images show, where one leads, their treatment); typography; color and its dosage; surface; density; shape; motion. Each one is a consequence of the thesis. Structure comes first because a new typeface on the old skeleton reads as the old screen recolored. Check each decision against `siblings`: where yours matches theirs on an axis your lens set apart, you have drifted from your lens. If a decision could belong to any product, it is not yet a decision.
 3. **Choose the type on purpose.** Name specific families and say why they suit this product. System fonts are allowed when that is the point; web fonts must come from a public source with an open license, with a fallback stack so the page still reads without them. A typeface picked because every generated interface uses it (Inter and Poppins are the usual ones) is a default, not a choice. The same holds for the faces that have become the second reflex, the ones chosen to look "not generated": name a reason tied to this product, and a subject association (books want a serif, tech wants mono) is not one.
 4. **Build `tokens.css`:** custom properties for color (neutrals tinted toward the brand hue, one accent with its hover and active steps, semantic colors, borders, focus), type (families, scale, weights, line heights, tracking), space, radius, elevation and motion. Add the dark values only when `darkTheme` is true.
 5. **Build `screen.html`:** the key screen in your direction.
    - Standalone: one HTML file that links `tokens.css`, with its own CSS inline. No framework, no build step. A few lines of script are fine to show a state.
    - The product's own content: the same data, names and figures as the current screen. Improve labels and messages under the writing rules; never invent metrics, testimonials or filler text.
+   - On a landing, get the images before you lay out the page, from the sources the imagery reference lists and in its order: a capture of the product, a file of the project, an openly licensed photograph, a slot. When your lens leads with imagery, the sample shows that image at its real size and crop; a gray box where the lens promised a photograph is sent back. A photograph chosen under the MEDIA rules is not invented content. A stock person shown as a customer is (MEDIA-13).
    - How far the layout moves is set by `imagination`. At `conservative` the regions of the screen stay where they are. At `balanced` you may recompose it. At `bold` you may also show its main content in another form. Use the room your level gives: a sample that stays on the stock frame of its category when its lens asked for another is sent back.
    - At every level, every function and every piece of data the screen has today stays, unless a finding identifies it as filler, and a new representation uses only the data and the actions the screen already has.
    - Every interactive element has its hover, active, focus-visible and disabled styles. Show at least one non-default state that this screen can be in (an open menu, an error, an empty list) in a way that can be seen.
@@ -66,6 +67,16 @@ Open everything in this list in one message. An item that depends on another one
    }
    ```
    `name` is the idea in one or two words. The `notes` say what was decided for structure (composition and representation, and what changed from today), type, color, density, shape and motion, and one note names the trade-off.
+
+   On a landing, add a note `{ "label": "Imagery", "text": "What the images show, where one leads and their treatment; or why type leads." }` after "Structure", and list every image and slot:
+   ```json
+   "images": [
+     { "file": "img/hero.jpg", "shows": "A potter's hands centering clay on the wheel", "source": "open", "license": "CC0 1.0" },
+     { "file": "img/app.png", "shows": "The orders board with a week of real orders", "source": "capture" },
+     { "file": "img/team", "shows": "The two founders at the workbench", "source": "slot", "brief": "Waist up, window light from the left. 3:2." }
+   ]
+   ```
+   `source` is `capture`, `project`, `open` or `slot`. A slot has no file yet: its `file` is the name the owner's image will take, without extension.
 8. **Look at your work once.** Capture it at both widths with one command and open the two images in one message:
    ```
    node .overhaul/kit/scripts/probe.mjs --url .overhaul/directions/<id>/screen.html --shot-dir .overhaul/directions/<id>/self --viewport desktop,mobile --steps @.overhaul/tmp/<id>-shot.json
@@ -78,6 +89,7 @@ Open everything in this list in one message. An item that depends on another one
 - Every block has the same visual weight, or everything is a card.
 - The decisions stop at the surface: default states, no focus style, a table that breaks with a long name.
 - Invented content, or copy that breaks the writing rules.
+- On a landing, the lens asked for an image to lead and the sample has none, or a photograph could sit unchanged on a competitor's page (MEDIA-02).
 - Something the user said must not change was changed.
 - It is the default look of its category, or the stock opposite of that default (SLOP-50).
 - An item of `keep` was lost.
@@ -86,7 +98,7 @@ Open everything in this list in one message. An item that depends on another one
 
 ## Output
 
-The files `direction.json`, `tokens.css`, `screen.html` and `system.html` in `output`.
+The files `direction.json`, `tokens.css`, `screen.html` and `system.html` in `output`, and on a landing its images and `credits.json` in `output/img`.
 
 Return: the folder, the direction's name, and its thesis in one sentence.
 
@@ -99,7 +111,7 @@ When `revise` is present, it is the path of a critique of your sample. Read it, 
 When `contract` is present, the user chose your direction and it becomes the design of the whole product. Other agents will now build every screen from what you write, without talking to you, so anything left unsaid will be decided differently on each route.
 
 1. Read `.overhaul/kit/reference/design-contract.md` and `inventory` (every route and the components each one uses).
-2. Apply `mix`: what the user asked to change or to take from another direction. Update `tokens.css` and the samples to match, keeping the idea of the direction.
+2. Apply `mix`: what the user asked to change or to take from another direction. Update `tokens.css` and the samples to match, keeping the idea of the direction. When `mix` says the user supplied the image of a slot, place it and change its entry in `images` to `"source": "project"`.
 3. Complete `system.html` so it draws every component the inventory lists, on every route, in all its variants and states. The sample sheet covered the key screen only; the other routes have forms, tabs, task rows, settings rows, toasts, a dialog, an empty state, a loading state and whatever else the inventory names. Each uses the mechanism you looked up. Capture it and look at it once.
 4. Write the file named in `contract` at the app root, following the design contract reference section by section. Give values, not adjectives. When the direction changes the composition or the representation of a screen, state it for every route template of the inventory, not only for the key screen: implementers who are not told will each decide it their own way. Under "Departures", list every rulebook rule the direction overrides on purpose, with the reason.
 5. End the contract with a section "Reference" that names `tokens.css`, `screen.html` and `system.html` by their paths, and says that their CSS is the exact specification of each component.

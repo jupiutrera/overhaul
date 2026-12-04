@@ -15,6 +15,7 @@ Figures and quotations were read on the pages linked here in November 2026. A ru
 - [Feedback and waiting](#feedback-and-waiting)
 - [Accessibility criteria](#accessibility-criteria)
 - [Performance](#performance)
+- [Images](#images)
 - [Text](#text)
 - [Checked and not used](#checked-and-not-used)
 
@@ -93,6 +94,10 @@ An automated scan of a million home pages in 2026 found detectable failures on 9
 
 - **PERF-01, PAGE-15.** Google's thresholds for a good experience: LCP of 2.5 s or less, INP of 200 ms or less and CLS of 0.1 or less, at the 75th percentile of page views. They describe real visits; a run on a developer's machine that meets them proves little about slow devices. [web.dev, Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds)
 - **Speed and conversion.** Study commissioned by Google, 37 brand sites and 30 million sessions, 2019: 0.1 s less on mobile raised retail conversions by 8.4 %. [web.dev, Milliseconds make millions](https://web.dev/case-studies/milliseconds-make-millions)
+
+## Images
+
+- **MEDIA-02, MEDIA-09.** Eye-tracking examples, 2010, read in December 2026; the article gives no sample size, and each figure comes from one page. People look at photos of products and of real people and "ignore stock photos of generic people"; on one team page a user spent 10 % more time on the portraits than on biographies that took 316 % more space. [NN/g, Photos as web content](https://www.nngroup.com/articles/photos-as-web-content/)
 
 ## Text
 

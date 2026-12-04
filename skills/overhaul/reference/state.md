@@ -79,7 +79,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
     { "name": "Build", "before": "pass", "after": null, "note": "" },
     { "name": "Smoke tests", "before": "pass", "after": null, "note": "6 flows" }
   ],
-  "interview": { "audience": "", "tone": "", "references": [], "untouchable": [], "density": "" },
+  "interview": { "audience": "", "tone": "", "references": [], "untouchable": [], "density": "", "imagery": "" },
   "direction": { "id": "b", "name": "", "mixNotes": "" },
   "estimates": [{ "phase": "audit", "agents": { "opus": 7, "sonnet": 17 }, "approved": true }],
   "directionRounds": 0,
@@ -151,7 +151,7 @@ To read a few findings without loading the whole file, use `pick.mjs findings` (
 
 ## directions
 
-Each designer writes `.overhaul/directions/<id>/direction.json`: `id`, `name`, `thesis`, `notes` (one `{ label, text }` per decision: structure, type, color, density, shape, motion, trade-off) and `fonts`. The full shape is in the `design-direction` brief.
+Each designer writes `.overhaul/directions/<id>/direction.json`: `id`, `name`, `thesis`, `notes` (one `{ label, text }` per decision: structure, type, color, density, shape, motion, trade-off) and `fonts`. On a landing it also has a note on imagery and `images`, one entry per image or slot, and the image files are in `.overhaul/directions/<id>/img/` with `credits.json`. The full shape is in the `design-direction` brief.
 
 `.overhaul/directions/decision.json`, written by `decide.mjs` when the user presses a button on the report page, is one of:
 

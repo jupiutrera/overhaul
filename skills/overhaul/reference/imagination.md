@@ -9,6 +9,7 @@ A level is defined by what it may change, so it can be checked: a critic can say
 | | `conservative` | `balanced` | `bold` |
 |---|---|---|---|
 | Identity: type, color, surface, density, shape, motion | changes | changes | changes, and commits |
+| Imagery, on a landing: what its images show, where one leads, and their treatment | changes | changes | changes, and commits |
 | Composition: where navigation sits, what leads the screen, how its content is grouped | stays | may change | differs in all three directions |
 | Representation: how the main content is shown (table, list, board, timeline, split view) | stays | stays | may change |
 | Form rules of the rulebook | followed | may be departed from, with a reason | at least one departure is expected |
@@ -23,7 +24,7 @@ To commit, at `bold`, is to take at least one identity decision far enough that 
 
 - **Every function, field and piece of data** the product has today stays, unless a finding identifies it as filler.
 - **A new representation uses only the data the screen already has and offers the actions it already offers.** A board grouped by status is the same list arranged by a field it already shows. Dragging a card between columns would be a new feature, and no level adds features.
-- **The content is the product's own.** Nothing invented.
+- **The content is the product's own.** No invented figure, testimonial, customer, logo or screenshot. On a landing, a photograph chosen under the MEDIA rules is art direction, not invented content, as long as it claims nothing (MEDIA-13).
 - **The `keep` list and what the user said must not change.**
 - **Accessibility:** contrast, visible focus, keyboard operation, touch targets, reduced motion, zoom.
 - **The writing rules and the anti-slop rules.** A bolder direction has a different structure and firmer decisions. It does not have gradients, glows or motion on everything.
@@ -49,11 +50,13 @@ A lens states its value on each axis, in this order:
 7. **Shape.**
 8. **Motion.**
 9. **Light or dark.**
+10. **Imagery,** on a landing only: what the images show (the product on screen, its people at their task, the place, the result), where an image leads, and their one treatment. An image leads when it is one of the first two things seen in the first viewport, or when it carries a section at full width. A lens that leads with type says so and says what it gains.
 
 ## Minimum difference between the three
 
 Three colorways of one layout are one direction, not three.
 
+- **On a landing, at every level:** at least two of the three directions lead with imagery, and no two share both the subject and the treatment of their images. At `conservative` an image enters a region the page already has; it does not move one.
 - **`conservative`:** composition and representation are the product's own in all three. Any two directions differ on at least three of axes 3 to 8.
 - **`balanced`:** at least two compositions among the three. No two directions share both type personality and surface. At least two color dosages.
 - **`bold`:** three compositions. At least two representations of the main content; when the content admits only one, the lens says why and the compositions differ further. Three surfaces, three type personalities and three color dosages.

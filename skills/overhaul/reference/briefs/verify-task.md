@@ -42,7 +42,7 @@ Open everything in this list in one message. An item that depends on another one
    ```
    Any changed shot is a high-severity defect; cite the diff image.
 3. **Look at every screenshot** (each state, desktop and mobile) next to the baseline screenshot of the same state.
-   - Against `DESIGN.md`: colors, type sizes and weights, spacing, radii, component specifications. Use a `measure` step when a value is in doubt.
+   - Against `DESIGN.md`: colors, type sizes and weights, spacing, radii, component specifications. Use a `measure` step when a value is in doubt. On a landing, also the images of its "Imagery" section: each one is there, where the section places it and in the stated treatment, and it loaded. A missing image is a high-severity defect; a slot showing its placeholder is not a defect.
    - Against the baseline: every action, field, column and piece of data that was there is still there, unless a finding asked for its removal.
    - As a screen: one clear first thing, edges aligned, consistent rhythm, nothing left in the old style.
    - Against the sample, when the task includes the key screen: before reading `DESIGN.md`, list in your own words what makes the chosen sample distinctive, then find each item in the built screen. It is either there, adapted for a reason you can cite (a finding, the real data, accessibility), missing, or contradicted; an adaptation with no reason is a defect. Check that every font family of the contract has a loaded face (`perf.fonts` in the capture index): a fallback font looks almost right in a screenshot.

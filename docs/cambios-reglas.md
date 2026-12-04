@@ -73,6 +73,36 @@ Solo han entrado reglas con fuente. Las que propuse antes sin respaldo no están
 - Topes de scroll por tipo de pantalla, de pasos en un asistente o de clics hasta una tarea. Ninguna fuente da una cifra.
 - Un máximo de siete elementos en un menú, un mínimo de 16 px de letra y que el modo oscuro se lee mejor. Las tres afirmaciones caen al leer la fuente.
 
+## Imágenes en las landings
+
+En diciembre de 2026 la skill pasó a proponer imágenes en las landings. Antes solo revisaba las que ya había: que faltara una imagen no era un hallazgo, y ninguna dirección tenía dónde decidirla.
+
+### Enmendadas
+
+| Regla | Antes | Ahora | Motivo |
+|---|---|---|---|
+| MEDIA-02 | Nada de fotos de stock genéricas | Ninguna foto genérica, venga de donde venga: muestra el asunto propio del producto y no podría estar igual en la página de un competidor | Lo que falla es que la foto sea genérica, no que venga de un banco; la regla anterior se leía como "nada de fotos" |
+| HERO-04 | Muestra el producto real (captura, demo, vídeo), no una ilustración abstracta | Igual para software; para lo demás, una fotografía del objeto, el lugar o el resultado | Un restaurante o un taller no tienen captura que enseñar |
+| SECT-09 | Sin microtexto decorativo, incluidos los créditos sobre fotos de stock | Añade que el crédito que exija una licencia va en una página de créditos enlazada desde el pie | Una foto CC BY obliga a nombrar al autor |
+
+### Nuevas
+
+- **MEDIA-08:** el primer viewport lleva una imagen de lo que se ofrece; el hero solo tipográfico es una decisión escrita en `DESIGN.md`.
+- **MEDIA-09:** cada imagen hace un trabajo que el texto de al lado no puede.
+- **MEDIA-10:** pocas imágenes y grandes.
+- **MEDIA-11:** una página larga tiene, después del hero, al menos una imagen a todo el ancho donde cambia el tema.
+- **MEDIA-12:** el encuadre se elige y aguanta a 390 px.
+- **MEDIA-13:** una imagen no afirma nada falso.
+- **MEDIA-14:** una foto ajena se guarda en el repositorio con su origen, autor y licencia.
+
+MEDIA-02 y MEDIA-09 se apoyan en ejemplos de seguimiento ocular de Nielsen Norman Group de 2010, sin tamaño de muestra; está en `sources.md`. Las demás no tienen fuente medida.
+
+### De dónde salen las imágenes
+
+Por este orden: una captura real del producto, un archivo del proyecto, una fotografía con licencia abierta, o un hueco con un brief cuando la imagen solo la tiene el dueño. Quedan fuera la ilustración hecha para la ocasión y las imágenes generadas.
+
+Las fotografías se buscan con `skills/overhaul/scripts/image.mjs` en Openverse, que no pide clave. Solo se aceptan CC0, la marca de dominio público y CC BY, que permiten uso comercial y modificación. Unsplash y Pexels no se usan: sus API piden clave, obligan a servir la foto desde sus servidores y a mostrar la atribución junto a la imagen. Cómo se decide y se coloca cada imagen está en `skills/overhaul/reference/imagery.md`.
+
 ## Código moderno: modern-web-guidance
 
 Fuente: [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), mantenido por los equipos de Chrome, Edge, Firefox y MDN. Son 211 guías sobre qué ofrece hoy la plataforma web, con el estado Baseline de cada función y su alternativa para los navegadores que no la tienen. El código está bajo Apache 2.0 y el texto de las guías bajo CC BY 4.0.
@@ -99,5 +129,5 @@ Lo que no se ha tomado:
 - Catálogos que asignan estilo, paleta y tipografía según la categoría del producto: devuelven por construcción el aspecto típico que SLOP-48 y SLOP-50 quieren evitar.
 - Listas de tipografías o librerías de iconos recomendadas: una lista recomendada se convierte en el siguiente tic.
 - Efectos decorativos (grano, bordes con foco de luz, degradados de malla, parallax, muelles en todo) y animación obligatoria en el hero.
-- Contenido inventado: imágenes de relleno, marcas ficticias o cifras "creíbles". Un rediseño usa el contenido real del producto.
+- Contenido inventado: imágenes de relleno, marcas ficticias o cifras "creíbles". Un rediseño usa el contenido real del producto. Desde diciembre de 2026 una fotografía elegida con las reglas MEDIA no cuenta como contenido inventado mientras no afirme nada (MEDIA-13); la imagen de relleno sigue fuera (MEDIA-09).
 - Puntuaciones numéricas de usabilidad: una opinión presentada como número. La skill cuenta hallazgos verificados con evidencia.

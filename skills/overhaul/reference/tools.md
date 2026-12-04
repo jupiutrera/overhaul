@@ -19,6 +19,7 @@ Run every script with Node from the directory that holds the app's `package.json
 - [build-report.mjs](#build-reportmjs): HTML reports
 - [decide.mjs](#decidemjs): the direction gate on the report page
 - [platform.mjs](#platformmjs): what the web platform offers today
+- [image.mjs](#imagemjs): openly licensed photographs for a landing
 
 ## capture.mjs
 
@@ -223,3 +224,17 @@ Every command prints one JSON object and exits 0. `"available": false` with a `r
 - `scan` looks for outdated patterns in a folder. It writes the full result to `.overhaul/audit/legacy-scan.json` (change it with `--out` when scanning a second folder) and returns the totals. In that file each rule carries its findings (`file` relative to the scanned folder, `line`, `message`) and a `verifierRubric` with `keepWhen` and `dropWhen`.
 
 The package runs through `npx` with its telemetry switched off.
+
+## image.mjs
+
+```
+node .overhaul/kit/scripts/image.mjs search --query "potter hands on wheel" --out .overhaul/directions/a/img --shape wide
+node .overhaul/kit/scripts/image.mjs get --id <id> --out .overhaul/directions/a/img --name hero
+```
+
+Finds photographs under an open license for the images of a landing and saves the chosen ones with their credit. The source is Openverse, which needs no key; only CC0, the Public Domain Mark and CC BY are accepted, because all three allow commercial use and modification. This script needs no browser and no dev server. When to use a photograph and how to choose one is in `.overhaul/kit/reference/imagery.md`.
+
+Every command prints one JSON object and exits 0. `"available": false` with a `reason` means the source could not be reached (no network, no answer within `--timeout` seconds, default 30, or its limit of 1,000 requests a day): leave a slot and carry on.
+
+- `search` returns `candidates`, each with `n`, `id`, `thumb`, `title`, `author`, `license`, `source`, and the `width` and `height` the source declares. The thumbnails are in `<out>/candidates/`, which each search empties first. `--shape` is `wide`, `tall` or `square`; `--count` is 6 by default and 12 at most. The query travels to an outside service: it describes the subject and never names the product, the company or a person.
+- `get` saves the photo as `<out>/<name>.<ext>` and returns `file`, the `width` and `height` measured from the saved file, `bytes`, `license`, `author` and `credit` (`required` for CC BY). It adds the photo to `<out>/credits.json` with its source page, where the full size can be downloaded. Most sources hand out a file about 1000 px wide; a photo from Wikimedia Commons comes at `--width` (default 1920). A second `get` with the same `--name` replaces the first. A file over 3 MB is refused.

@@ -13,6 +13,7 @@ Write `.overhaul/tasks.json` (shape in `.overhaul/kit/reference/state.md`).
 - **Carry forward what works.** Put each route's `keep` list from the inventory in the notes of the task that converts it.
 - **Tier:** `simple` when the task is replacing tokens and restyling one route or a leaf component; `hard` when it restructures layout, or touches state, data or logic. A task with any hard finding is hard.
 - **Deferred:** a finding marked `needsBackend` is deferred with `node .overhaul/kit/scripts/findings.mjs set --ids <ids> --status deferred --note <what it would take>`. It is not assigned to a task.
+- **A landing that shows the product waits for it.** When the "Imagery" section of `DESIGN.md` lists a capture of an app route, that image still shows the old design. Put the landing's task in a second wave, after the route is converted, add the image file to its `owns`, and say in its `notes` which route to capture again and into which file.
 - One wave is normal. Use a second wave only when tasks depend on each other's output.
 
 ## Run the wave

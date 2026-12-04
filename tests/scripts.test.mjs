@@ -1,5 +1,5 @@
-// Tests for the kit scripts that need no browser: merge-findings, consolidate, pick, build-report, platform and decide.
-// The platform tests replace the guidance package with a local stand-in, so they use no network.
+// Tests for the kit scripts that need no browser: merge-findings, consolidate, pick, build-report, platform, decide and image.
+// The platform and image tests replace the guidance package and the image source with local stand-ins, so they use no network.
 //
 //   node --test tests/scripts.test.mjs
 
@@ -558,4 +558,123 @@ test('pick summary: one line per task, then the shared requests by file', () => 
   assert.match(result.stdout, /T-2 no result \[pending\]/);
   assert.match(result.stdout, /src\/Button\.tsx: Quiet variant \(T-1, Row actions\)/);
   assert.match(result.stdout, /T-1: Renamed Save/);
+});
+
+// A stand-in for the image source: the search, one photo's record, its thumbnail and its file.
+function pngOf(width, height) {
+  const bytes = Buffer.alloc(40);
+  bytes.writeUInt32BE(0x89504e47, 0);
+  bytes.writeUInt32BE(width, 16);
+  bytes.writeUInt32BE(height, 20);
+  return bytes;
+}
+
+function jpegOf(width, height) {
+  const frame = Buffer.alloc(13);
+  frame.writeUInt16BE(0xffc0, 0);
+  frame.writeUInt16BE(11, 2);
+  frame.writeUInt16BE(height, 5);
+  frame.writeUInt16BE(width, 7);
+  return Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00]), frame, Buffer.alloc(8)]);
+}
+
+async function newImageSource() {
+  const asked = [];
+  const photo = (id, over) => ({ id, title: `Photo ${id}`, creator: 'Ana Ruiz', license: 'cc0', license_version: '1.0', license_url: 'https://creativecommons.org/publicdomain/zero/1.0/', source: 'flickr', width: 4000, height: 3000, foreign_landing_url: `https://photos.example/${id}`, ...over });
+  let origin = '';
+  const photos = () => [
+    photo('aaaaaaaa-0000-0000-0000-000000000001', { url: `${origin}/files/a.jpg`, thumbnail: `${origin}/thumb/a` }),
+    photo('aaaaaaaa-0000-0000-0000-000000000002', { url: `${origin}/files/b.png`, thumbnail: `${origin}/thumb/missing`, license: 'by', license_version: '4.0', creator: "<a href='x'>Luis  Vega</a>", title: "<div class='fn'>Kiln at night</div>" }),
+    photo('aaaaaaaa-0000-0000-0000-000000000003', { url: `${origin}/files/a.jpg`, thumbnail: `${origin}/thumb/a`, license: 'by-nc' }),
+  ];
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, origin);
+    const send = (status, type, body) => {
+      res.writeHead(status, { 'Content-Type': type });
+      res.end(body);
+    };
+    if (url.pathname === '/images/') {
+      asked.push(Object.fromEntries(url.searchParams));
+      // One large photo, so the script has to ask again without the size.
+      const results = url.searchParams.get('size') === 'large' ? photos().slice(0, 1) : photos();
+      return send(200, 'application/json', JSON.stringify({ result_count: results.length, results }));
+    }
+    const record = photos().find((p) => url.pathname === `/images/${p.id}/`);
+    if (record) return send(200, 'application/json', JSON.stringify(record));
+    if (url.pathname === '/thumb/a') return send(200, 'image/jpeg', jpegOf(600, 400));
+    if (url.pathname === '/files/a.jpg') return send(200, 'image/jpeg', jpegOf(1024, 683));
+    if (url.pathname === '/files/b.png') return send(200, 'image/png', pngOf(1600, 900));
+    return send(424, 'application/json', '{"detail":"Thumbnail unavailable from provider."}');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  origin = `http://127.0.0.1:${server.address().port}`;
+  // The stand-in lives in this process, so the script runs beside it instead of blocking it.
+  const call = (args, api = origin) => new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(scripts, 'image.mjs'), ...args], { env: { ...process.env, OVERHAUL_IMAGE_API: api }, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => (stdout += chunk));
+    child.stderr.on('data', (chunk) => (stderr += chunk));
+    child.on('exit', (status) => resolve({ status, stderr, json: status === 0 ? JSON.parse(stdout) : null }));
+  });
+  return { asked, call, close: () => new Promise((resolve) => server.close(resolve)) };
+}
+
+test('image search: saves a thumbnail of each candidate under an accepted license', async () => {
+  const source = await newImageSource();
+  const out = path.join(newState(), 'directions', 'a', 'img');
+  try {
+    const found = await source.call(['search', '--query', 'potter hands on wheel', '--out', out, '--shape', 'wide', '--count', '3']);
+    assert.equal(found.status, 0, found.stderr);
+    assert.deepEqual(source.asked.map((q) => q.size), ['large', undefined], 'large photos first, then any size to fill the list');
+    assert.deepEqual([source.asked[0].q, source.asked[0].license, source.asked[0].aspect_ratio], ['potter hands on wheel', 'cc0,pdm,by', 'wide']);
+    assert.deepEqual(found.json.candidates.map((c) => [c.n, c.license, c.author, c.title]), [
+      [1, 'CC0 1.0', 'Ana Ruiz', 'Photo aaaaaaaa-0000-0000-0000-000000000001'],
+      [2, 'CC BY 4.0', 'Luis Vega', 'Kiln at night'],
+    ], 'the non-commercial photo is left out, and markup is removed from names');
+    assert.deepEqual(fs.readdirSync(path.join(out, 'candidates')).sort(), ['1.jpg', '2.png'], 'a missing thumbnail falls back to the photo itself');
+    assert.ok(found.json.candidates[0].thumb.endsWith('img/candidates/1.jpg'));
+  } finally {
+    await source.close();
+  }
+});
+
+test('image get: saves the photo, measures it and records its credit', async () => {
+  const source = await newImageSource();
+  const out = path.join(newState(), 'directions', 'a', 'img');
+  const credits = () => JSON.parse(fs.readFileSync(path.join(out, 'credits.json'), 'utf8'));
+  try {
+    const first = await source.call(['get', '--id', 'aaaaaaaa-0000-0000-0000-000000000001', '--out', out, '--name', 'hero']);
+    assert.equal(first.status, 0, first.stderr);
+    assert.deepEqual([first.json.width, first.json.height, first.json.credit], [1024, 683, 'not required'], 'the size is the saved file\'s, not the declared one');
+    assert.ok(fs.existsSync(path.join(out, 'hero.jpg')));
+
+    const second = await source.call(['get', '--id', 'aaaaaaaa-0000-0000-0000-000000000002', '--out', out, '--name', 'hero']);
+    assert.deepEqual([second.json.width, second.json.height, second.json.credit], [1600, 900, 'required']);
+    assert.deepEqual(fs.readdirSync(out).sort(), ['credits.json', 'hero.png'], 'a second choice for the same name replaces the first');
+    assert.deepEqual(credits(), [{
+      file: 'hero.png', width: 1600, height: 900, title: 'Kiln at night', author: 'Luis Vega', license: 'CC BY 4.0',
+      licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', source: 'flickr', url: 'https://photos.example/aaaaaaaa-0000-0000-0000-000000000002',
+    }]);
+
+    const refused = await source.call(['get', '--id', 'aaaaaaaa-0000-0000-0000-000000000003', '--out', out, '--name', 'team']);
+    assert.equal(refused.status, 2);
+    assert.match(refused.stderr, /by-nc/);
+    assert.equal(credits().length, 1, 'a refused photo leaves no file and no credit');
+  } finally {
+    await source.close();
+  }
+});
+
+test('image: an unreachable source is reported, not thrown, and wrong arguments are refused', async () => {
+  const source = await newImageSource();
+  await source.close();
+  const out = path.join(newState(), 'img');
+  const down = await source.call(['search', '--query', 'kiln', '--out', out]);
+  assert.equal(down.status, 0, down.stderr);
+  assert.equal(down.json.available, false);
+  assert.match(down.json.reason, /cannot reach the image source/);
+  assert.equal((await source.call(['search', '--out', out])).status, 2);
+  assert.equal((await source.call(['search', '--query', 'kiln', '--out', out, '--shape', 'round'])).status, 2);
+  assert.equal((await source.call(['get', '--id', 'aaaaaaaa-0000-0000-0000-000000000001', '--out', out, '--name', 'Hero Image'])).status, 2);
 });

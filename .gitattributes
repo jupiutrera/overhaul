@@ -1,0 +1,12 @@
+# Text files are stored with LF, and checked out with LF on every system, so that the
+# pixel diffs and the line numbers in findings agree across machines.
+* text=auto eol=lf
+
+*.png binary
+*.gif binary
+*.jpg binary
+*.ico binary
+
+# The fixtures are test data: keep them out of the repository's language statistics.
+fixtures/** linguist-vendored
+docs/** linguist-documentation

@@ -73,10 +73,10 @@ A change here reaches every agent, so it needs evidence that it works and what i
    node fixtures/score.mjs fixtures/flawed-app
    ```
 
-3. Count what the agents of each run used, from the session's transcript folder:
+3. Count what each run used, from the session's transcript folder. Start each run in a new session, so the main session's figures are the run's alone:
 
    ```
-   node fixtures/usage.mjs ~/.claude/projects/<project>/<session id>
+   node fixtures/usage.mjs ~/.claude/projects/<project>/<session id> --breakdown
    ```
 
 4. Put both tables in the pull request. A change that finds the same flaws for fewer tokens is welcome; a change that finds fewer flaws needs a reason.

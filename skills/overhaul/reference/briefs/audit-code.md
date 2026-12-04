@@ -27,7 +27,7 @@ Open everything in this list in one message.
 ## How to work
 
 1. **Map the UI layer.** List the components and where each is used. Note every case of the same control implemented more than once; the redesign will have to restyle each copy unless they are merged first.
-2. **Read the code**, the largest and most-used files first. Apply each practice.
+2. **Read the code**, the largest and most-used files first. Apply each practice. For a file over about 300 lines, run `node .overhaul/kit/scripts/pick.mjs outline --files <files>` and read the blocks you need with an offset and a limit; `grep -n` finds a pattern across the project faster than reading for it. Every line you read is read again on each call you make after it.
 3. **Check framework-specific points against the documentation** of the version in `package.json` before reporting them. Recommended patterns change between major versions, and a finding based on an outdated pattern wastes the implementer's time.
 4. **Scan for outdated platform patterns.** For each folder in `files`:
    ```

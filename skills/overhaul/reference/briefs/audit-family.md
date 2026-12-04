@@ -23,7 +23,7 @@ Open everything in this list in one message.
 
 1. `.overhaul/kit/reference/rules/README.md`: rule format, check types, severity, evidence, and the note on judgment.
 2. Every file in `family.sections`.
-3. `.overhaul/kit/reference/probe.md`: `probe.mjs`, its step vocabulary and the recipes for runtime rules.
+3. `.overhaul/kit/reference/probe.md` and `.overhaul/kit/reference/probe-recipes.md`: `probe.mjs`, its step vocabulary and the recipes for runtime rules.
 4. `.overhaul/kit/reference/finding.md`: the shape of what you write.
 5. `.overhaul/kit/reference/rules/writing.md`, which the text of your findings follows, unless it is already one of your sections.
 

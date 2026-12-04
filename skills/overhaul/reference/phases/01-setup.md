@@ -36,7 +36,7 @@ In `audit` mode skip steps 2, 13 and 14: nothing in the project is modified, so 
     node .overhaul/kit/scripts/capture.mjs --manifest .overhaul/capture.json --out .overhaul/shots/baseline
     ```
     Fix the manifest until every shot is `ok`. Then look at the screenshots yourself, at least the key screen on desktop and mobile and one overlay state. They must show the real product with real data: not a login wall, an error page or an empty shell. If the app has no data, ask the user for seed data or create some through the app's own flows.
-13. **Record the baseline checks.** Run build, typecheck, lint and tests, and write each result to `state.json` under `checks[].before`. A check that already fails is noted as failing before the overhaul, so it is not blamed on it later.
+13. **Record the baseline checks.** Run build, typecheck, lint and tests, and record each result with `node .overhaul/kit/scripts/state.mjs check --name <check> --before pass|fail`. A check that already fails is noted as failing before the overhaul, so it is not blamed on it later.
 14. **Write the smoke tests.** If the project already has end-to-end tests covering the flows in the inventory, use them. Otherwise write one Playwright test per flow, following the project's test conventions, or in `e2e/smoke.spec.ts` with a minimal config when it has none.
     - Select elements by role, label and visible text, never by CSS class or DOM structure: the redesign will change those.
     - Run them until they pass on the untouched app. A flow that fails on the untouched app is an existing bug: mark that test `test.fixme` and record a high-severity behavior finding for the audit to carry.
@@ -57,4 +57,4 @@ In `audit` mode skip steps 2, 13 and 14: nothing in the project is modified, so 
 - Outside `audit` mode: the smoke tests pass and are committed, and the baseline checks are recorded.
 - The user approved estimate A.
 
-Then set `phase` to `audit`.
+Then move the phase on with `node .overhaul/kit/scripts/state.mjs advance --to audit`, and offer to continue in a fresh session (SKILL.md, "Your own context").

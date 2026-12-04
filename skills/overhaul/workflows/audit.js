@@ -32,6 +32,15 @@ const GROUP =
 const briefPrompt = (brief, params) =>
   `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and carry it out exactly. It tells you what to read, how to work and what to write.\n\n${GROUP}\n\nParameters:\n${JSON.stringify(params, null, 2)}`
 
+// With paramsFromFiles, args.mjs has written each auditor's parameters to <round dir>/<id>.params.json,
+// and the prompt names the file instead of carrying them: the integrator's args stay short.
+const fromFile = (brief, file) =>
+  `Work in the directory "${appDir}": every path in the brief and in the parameters is relative to it, and commands run from there.\n\nRead .overhaul/kit/reference/briefs/${brief}.md and ${file}, in one message. The brief tells you what to read, how to work and what to write; the second file holds your parameters.\n\n${GROUP}`
+const auditPrompt = (auditor) =>
+  A.paramsFromFiles
+    ? fromFile(auditor.brief, `${roundDir}/${auditor.id}.params.json`)
+    : briefPrompt(auditor.brief, { ...auditor.params, ...shared, auditor: auditor.id, output: `${roundDir}/${auditor.id}.raw.json` })
+
 const shared = { round: A.round, language: A.language || 'en', mutations: A.mutations || 'forbidden', baseUrl: A.baseUrl, auth: A.auth || null, context: A.context, shots: A.shots, design: A.design || null }
 
 const AUDIT_RESULT = {
@@ -60,7 +69,7 @@ const results = await pipeline(
   A.auditors,
   (auditor) =>
     reliable(
-      briefPrompt(auditor.brief, { ...auditor.params, ...shared, auditor: auditor.id, output: `${roundDir}/${auditor.id}.raw.json` }),
+      auditPrompt(auditor),
       { label: `audit:${auditor.id}`, phase: 'Audit', model: auditor.model, schema: AUDIT_RESULT, ...effort(auditor.effort), ...agentType('auditor') },
     ),
   async (audit, auditor) => {

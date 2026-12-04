@@ -17,7 +17,7 @@ Open everything in this list in one message. An item that depends on another one
 
 1. `design`, in full. It is the contract: every color, size, spacing value and component state you use comes from it. Its last section names the reference samples; read the CSS of the components you will build there and copy the values instead of approximating them.
 2. The findings of your task. `node .overhaul/kit/scripts/pick.mjs findings --ids <task.findings, separated by commas>` prints each one's `detail`, `fix` and evidence; `.overhaul/findings.json` itself is too large to read whole.
-3. The files in `task.owns`, and the shared components they use (read those; do not edit them).
+3. The files in `task.owns`, and the shared components they use (read those; do not edit them). Run `node .overhaul/kit/scripts/pick.mjs outline --files <files>` on them first. Read whole the owned files you will change throughout and any file under about 300 lines; of a larger owned file read the blocks your findings touch, and of a shared component read its props and exports, with an offset and a limit. Every line you read is read again on each call you make after it.
 4. The rules behind your findings: each finding has a `family`; `.overhaul/kit/reference/rules/families.json` lists that family's rule files under `.overhaul/kit/reference/rules/`. Also read `.overhaul/kit/reference/rules/writing.md` if you will touch any text.
 5. `.overhaul/kit/reference/code/modern-web.md`, when the task builds or changes how a component works. It says when to look a platform feature up and how to read the project's browser target.
 
@@ -35,6 +35,7 @@ Open everything in this list in one message. An item that depends on another one
 - **Interface text stays in the product's language,** whatever language the findings are written in.
 - **Text you change follows the writing rules** and the "Voice" section of `DESIGN.md`. List every label you changed in `notes`: the smoke tests find elements by their text.
 - **Build on what the browser provides.** Before you build an overlay, a disclosure, form validation or another pattern listed in the platform file, look it up. Use the native feature when it is inside the browser target, and add the guide's fallback when it is outside. A pattern written from memory is often one the platform has since replaced.
+- **Images come from the contract.** On a landing, place the images the "Imagery" section of `DESIGN.md` lists, from the folder it names and in the treatment it gives; `.overhaul/kit/reference/imagery.md` says how each `img` is written and how a slot is built. Do not add, replace or search for an image the contract does not list. When the task notes ask for a fresh capture of a route, take it with `probe.mjs` into the file they name.
 - **No new dependencies.** If you believe one is needed, say so in `notes` and solve the task without it.
 - **Leave the shared machinery alone.** Do not run the build, the tests or git commands, and do not start or stop the dev server; it is already running at `baseUrl` and reloads as you save.
 - **Handle the states:** hover, active, focus-visible, disabled, loading, empty and error, as specified for each component in `DESIGN.md`. Check the layout at 390 px wide as well as on desktop.

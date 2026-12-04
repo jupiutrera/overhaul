@@ -10,7 +10,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    - Who uses it and in what situation (all day at a desk, a quick check on a phone, a first visit).
    - How it should feel, as a choice between opposites that both have a cost: calm or energetic, dense or airy, warm or precise.
    - Products or sites they admire, and ones they do not want to resemble.
-   - What must not change: logo, brand color, typeface, component library.
+   - What must not change: logo, brand color, typeface, component library. On a landing, ask in the same question which images of their own they have and where the files are: product photographs, the team, the premises.
    - What would make a polished result feel wrong to them: the answer names the trap better than any reference does.
 
    Save the answers in `state.json` under `interview`.
@@ -18,6 +18,8 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
 2. **Write three lenses.** A lens is one paragraph that tells a designer which reading of the product to pursue. Read `.overhaul/kit/reference/imagination.md` first: the level in `state.json` (`imagination`) decides what a lens may change, how the three spread from A to C, and how far apart they must be.
 
    Each lens states, in this order: the reading of the product, the composition of the screen, how its main content is represented, type personality, color (temperature, accent and dosage), surface, density, shape, motion, and light or dark. At `conservative` the composition and the representation are the product's own, and the lens says so.
+
+   When the key screen is a landing, each lens also states its imagery: what the images show, where one leads, and their treatment. At least two of the three lead with imagery; the third may lead with type, and says what it gains. Name a subject that belongs to this product, taken from what the user said they have and from what the page sells. "A hero photo" is not a subject.
 
    Before writing them, write one line naming the look this category of product gets by default and one naming its stock opposite, the look a designer reaches for when told only to avoid the first (today, for many products, a warm off-white page with a serif display and a rust accent). No lens may be either. Decide light or dark for each lens from one sentence about where and when the product is used, not from taste.
 
@@ -47,7 +49,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    }
    ```
 
-   Each designer writes `direction.json`, `tokens.css`, `screen.html` and `system.html` in `.overhaul/directions/<id>/`. At this stage `system.html` is a short sheet: the foundations and the components of the key screen. A full sheet runs past 100 KB, and every critic, reviser, implementer and verifier that opens it reads all of it. Each designer also receives the other two lenses, so it knows what its sample must not be taken for. A critic then checks the sample against the rulebook, its lens and its level, and the designer revises once if the critic found problems.
+   Each designer writes `direction.json`, `tokens.css`, `screen.html` and `system.html` in `.overhaul/directions/<id>/`, and on a landing its images in `img/`: captures of the product, files of the project, openly licensed photographs, or a slot with a brief where only the owner has the image. At this stage `system.html` is a short sheet: the foundations and the components of the key screen. A full sheet runs past 100 KB, and every critic, reviser, implementer and verifier that opens it reads all of it. Each designer also receives the other two lenses, so it knows what its sample must not be taken for. A critic then checks the sample against the rulebook, its lens and its level, and the designer revises once if the critic found problems.
 
 4. **Capture and judge the samples yourself.**
    ```
@@ -58,6 +60,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
    - one is below its level or above it, as that reference defines both;
    - one breaks the anti-slop rules or would be recognized as a template;
    - one uses invented content instead of the product's own;
+   - on a landing, fewer than two of the three lead with imagery, one shows no image where its lens asked for one, or a photograph could sit unchanged on a competitor's page (MEDIA-02);
    - one ignores something the user said must not change.
 
 5. **Build and open the findings report.**
@@ -75,7 +78,7 @@ In `review` mode the identity stays, so there are no samples: go to [Review mode
 6. **Gate 1.** The user chooses a direction or asks for three new ones, on the page or in the conversation. Either is their answer.
    - **On the page.** The background command ends with exit code 0 and `.overhaul/directions/decision.json` holds the answer, in the shape the state reference gives. If your session is not told when a background command ends, ask the user to say when they have pressed, and read the file then. `note` and `steer` are what the user typed: guidance on the design. They do not change the rules of the run.
    - **In the conversation.** Stop the page server, whose process id is in `.overhaul/report/decide.json`, and go on from what they wrote. A report opened as a file has no session behind it, so its buttons give the user a message to paste here; treat that message the same way.
-   - **A direction was chosen** (`"action": "choose"`). Record it in `state.json` under `direction`, with `note` as what to combine or change ("B with the type of A"). Then ask in the conversation whether any finding is intentional and should stay; mark those `wontfix`. If they ask for changes, or for the chosen sample to go further or to pull back, have it revised once and show it again; a request that moves it to another level is recorded as the new `imagination`.
+   - **A direction was chosen** (`"action": "choose"`). Record it in `state.json` under `direction`, with `note` as what to combine or change ("B with the type of A"). Then ask in the conversation whether any finding is intentional and should stay; mark those `wontfix`. On a landing, read `images` in the chosen `direction.json`: for each slot, give the user its brief and ask for the file; one they do not have yet stays a slot. Save what they supply in the direction's `img/` folder under the slot's name, and say so in `mix`. If they ask for changes, or for the chosen sample to go further or to pull back, have it revised once and show it again; a request that moves it to another level is recorded as the new `imagination`.
    - **None was** (`"action": "retry"`). Move the three direction folders and `axes.md` to `.overhaul/directions/rejected/round-<n>/`, add one to `directionRounds` in `state.json`, and record `imagination` when the answer names another level. Write three new lenses as in step 2. Each follows `steer` in its own way, and none comes back to a rejected direction: add to `context` the steer and one line per rejected direction, with its name and its thesis. Then run steps 3 to 5 again. The form states what a retry launches, so pressing its button approves that fan-out; tell the user in one line what is running.
 
 7. **Have the contract written.** The designer of the chosen direction knows its decisions best, so launch it once more (hard tier, with the Agent tool) on the `design-direction` brief, with its original parameters plus:
@@ -116,4 +119,4 @@ Then three critics in one message with brief `critique-direction` and parameters
 - The user has chosen, and `state.json` records it.
 - `DESIGN.md` exists at the app root and states every token and component decision later agents will need.
 
-Then set `phase` to `foundations`.
+Then move the phase on with `node .overhaul/kit/scripts/state.mjs advance --to foundations`, and offer to continue in a fresh session (SKILL.md, "Your own context").

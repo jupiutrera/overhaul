@@ -23,7 +23,7 @@ Work serially here: these files are shared by every route. Steps 6 to 9 are thre
 
 | Task | Steps | Owns |
 |---|---|---|
-| `F1` | 6, and the shell of step 7 | the token file, global styles, navigation, header, page container |
+| `F1` | 6, and the shell of step 7 | the token file, global styles, navigation, header, page container, the imagery folder |
 | `F2` | the components of step 7, and step 8 | the shared components and the new primitives |
 | `F3` | 9 | the files of the key screen |
 
@@ -35,7 +35,7 @@ Tell each task which files the route tasks will own, so that it keeps those comp
 
 In a project with global stylesheets, the foundations style every component of the contract, including those only other routes use: a route task owns its page files and cannot add CSS.
 
-6. **Tokens.** Implement the tokens from `DESIGN.md` in the project's own format: CSS custom properties, the Tailwind theme, or the theme object of its styling library. Replace the old tokens instead of adding a second set, and keep a note of old-to-new names for the implementers.
+6. **Tokens.** Implement the tokens from `DESIGN.md` in the project's own format: CSS custom properties, the Tailwind theme, or the theme object of its styling library. Replace the old tokens instead of adding a second set, and keep a note of old-to-new names for the implementers. When the "Imagery" section of `DESIGN.md` lists images, copy them and `credits.json` from `.overhaul/directions/<id>/img/` to the folder that section names, and write the placeholder file of each slot as `.overhaul/kit/reference/imagery.md` describes under "A slot". `.overhaul/` is not committed, so an image left there does not ship.
 7. **Shared components and the shell.** Restyle each shared component to its specification in `DESIGN.md`, including every state: hover, active, focus, disabled, loading, error. Apply the rulebook section for that component while you are in it; a button rebuilt without its focus ring or touch target is rebuilt twice. For a component with behavior of its own (a dialog, a menu, a tooltip, a select), look its mechanism up first, as `.overhaul/kit/reference/code/modern-web.md` describes: every route inherits what is built here. Restyle the app shell: navigation, header, page container.
 8. **Behavior primitives.** For the open behavior findings, build each mechanism once in shared code: undo after a destructive action, list state in the URL, a guard for unsaved changes, focus trapping and return for dialogs, debounced search. Before adding anything, look the mechanism up in the platform guides and use what the browser and the stack already provide: the native `dialog` element, the router's search params, a library the project already depends on. A native feature outside the browser target gets the fallback its guide gives. A new dependency needs the user's agreement. Add a unit test for each primitive when the project has unit tests.
 9. **Pilot.** Convert the key screen completely: its restyle and all of its findings. Resolve its shared requests, then have a separate agent verify it with the `verify-task` brief (task id `F3`), and fix what it reports.
@@ -55,4 +55,4 @@ In a project with global stylesheets, the foundations style every component of t
 - Tokens, shared components and primitives are committed.
 - The user approved the pilot and estimate B.
 
-Then set `phase` to `implement`.
+Then move the phase on with `node .overhaul/kit/scripts/state.mjs advance --to implement`, and offer to continue in a fresh session (SKILL.md, "Your own context").

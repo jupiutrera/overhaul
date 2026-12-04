@@ -18,7 +18,7 @@ These hold in every phase.
 2. **A real browser is required.** If the app cannot be started or reached, stop and ask the user for what is missing. Do not fall back to reading code alone: aesthetic judgment and the before/after report both depend on screenshots.
 3. **Three gates, and nothing proceeds past one without the user's answer:** the direction (after the audit), the pilot screen (before the fan-out), and the final verification.
 4. **Before each fan-out, show the estimate** (how many agents on which model, and for what) and wait for approval.
-5. **State lives on disk in `.overhaul/`.** Write results to files as you go and keep `state.json` current, so the run survives compaction and can resume.
+5. **State lives on disk in `.overhaul/`.** Write results to files as you go and keep `state.json` current, so the run survives compaction, can resume, and can start each phase in a fresh session.
 6. **Only you edit shared files, run the build and tests, and commit.** Subagents edit the files their task owns and nothing else, and run no git commands. While any agent is running, do not stash, reset, check out or switch branches: it would pull files out from under it. Commit only between fan-outs.
 7. **Behavior and content are preserved** unless a finding says otherwise. A redesign changes how the product looks and feels to use, not what it does.
 8. **A fix that needs backend or data-model work is deferred, not improvised.** Record why and what it would take.
@@ -98,6 +98,14 @@ When an agent fails or returns nothing, retry it once. If it fails again, do its
 
 A usage limit is different from a failure. When agents are refused because the account reached its limit, stop launching, tell the user what was refused and when the limit resets, and leave `state.json` pointing at the phase to resume. Retrying spends nothing and achieves nothing, and the work finished so far is on disk.
 
+## Your own context
+
+You are the most expensive agent of the run. Every call you make reads again everything you have seen in this session, and you make hundreds of them: in a measured run the integrator read 148 million tokens, two thirds of what all the subagents together read, and its context had grown past 700,000 tokens before it was compacted.
+
+- **Start each phase in a fresh session.** When a phase ends, record in `state.json` whatever the next phase needs that only this conversation holds (the user's answers, approvals, what you promised to check), move the phase on, and then tell the user in one line: the next phase, and that running `/clear` and then `/overhaul` continues it with a clean context, which costs less; any other answer continues here. At a gate, ask the gate's question first and offer this after the answer is recorded. In a run with no one to answer, continue.
+- **Use the kit scripts instead of writing your own.** `state.mjs` changes `state.json` one field at a time; `findings.mjs` applies verdicts and changes statuses; `pick.mjs` prints the findings, screenshots, evidence lines or task summary you need; `args.mjs` prepares the args of an audit round ([reference/tools.md](reference/tools.md)). A script you write inline stays in your context until the session ends, and so does what it prints.
+- **Read little.** Print only the lines you need from a file or a command, never a whole JSON file. Open a screenshot only where a phase file asks you to look, and only the ones that check asks for; a finding with a source line is checked with `pick.mjs evidence` first.
+
 ## Estimates
 
 Show an estimate as a small table with stage, number of agents and model, plus one sentence on what the stage produces. Say plainly that a full run is large enough to use a substantial part of a subscription's weekly allowance, so the user can decide with that in view. Then ask whether to proceed, reduce the scope, or stop. Reduce cost by auditing one route per template and by launching only the rule families the inventory lists, not by skipping verification.
@@ -115,7 +123,7 @@ Show an estimate as a small table with stage, number of agents and model, plus o
 - Phases: the six files in the table above.
 - [reference/state.md](reference/state.md): the files in `.overhaul/` and their shapes.
 - [reference/tools.md](reference/tools.md): the kit scripts for capture, diff, merge, consolidation, reports, the direction gate on the report page and platform lookups.
-- [reference/probe.md](reference/probe.md): `probe.mjs`, which drives a page and reports what happened, with the step vocabulary the capture manifest shares.
+- [reference/probe.md](reference/probe.md): `probe.mjs`, which drives a page and reports what happened, with the step vocabulary the capture manifest shares; [reference/probe-recipes.md](reference/probe-recipes.md) has the step lists for runtime rules, which auditors read.
 - [reference/finding.md](reference/finding.md): the shape of a finding as auditors and verifiers write it.
 - [reference/design-contract.md](reference/design-contract.md): what `DESIGN.md` contains.
 - [reference/imagination.md](reference/imagination.md): the three imagination levels, what each may change and how far apart the directions must be.

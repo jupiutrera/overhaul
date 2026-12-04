@@ -23,9 +23,9 @@ Open everything in this list in one message.
 
 ## How to work
 
-For each finding, check the claim against the thing itself, not against the auditor's description of it:
+For each finding, check the claim against the thing itself, not against the auditor's description of it. Start with `node .overhaul/kit/scripts/pick.mjs evidence --input <input>`: it prints every cited file once, with the lines around each cited line, and flags a file or a line that does not exist. Read more of a file, with an offset and a limit, only when those lines do not settle the claim.
 
-- Open the cited file at the cited line. Is the code what the finding says it is?
+- Look at the cited line. Is the code what the finding says it is?
 - Open the cited screenshot. Does it show the problem?
 - For a behavior finding, reproduce the interaction with `probe.mjs` and read the result.
 - When a rule id is cited, read that rule in `.overhaul/kit/reference/rules/` and confirm it says what the finding claims.

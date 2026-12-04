@@ -12,7 +12,8 @@ Write `.overhaul/tasks.json` (shape in `.overhaul/kit/reference/state.md`).
 - **Carry the foundations forward.** The foundations tasks leave shared requests addressed to the routes (which primitive to use where, what to drop). Put each one in the `notes` of the task that owns that file, and describe in `context` what the shared code now offers, so each route is built from it instead of beside it.
 - **Carry forward what works.** Put each route's `keep` list from the inventory in the notes of the task that converts it.
 - **Tier:** `simple` when the task is replacing tokens and restyling one route or a leaf component; `hard` when it restructures layout, or touches state, data or logic. A task with any hard finding is hard.
-- **Deferred:** a finding marked `needsBackend` gets `status: "deferred"` and a `deferredReason` saying what it would take. It is not assigned to a task.
+- **Deferred:** a finding marked `needsBackend` is deferred with `node .overhaul/kit/scripts/findings.mjs set --ids <ids> --status deferred --note <what it would take>`. It is not assigned to a task.
+- **A landing that shows the product waits for it.** When the "Imagery" section of `DESIGN.md` lists a capture of an app route, that image still shows the old design. Put the landing's task in a second wave, after the route is converted, add the image file to its `owns`, and say in its `notes` which route to capture again and into which file.
 - One wave is normal. Use a second wave only when tasks depend on each other's output.
 
 ## Run the wave
@@ -42,7 +43,7 @@ Each task is implemented, then verified by a second agent on the same tier. A fa
 
 After the wave returns:
 
-1. **Read every result and verdict** in `.overhaul/tasks/`. Update `tasks.json` and the status of each finding in `findings.json` from the verdicts.
+1. **Take in the results and verdicts.** `node .overhaul/kit/scripts/findings.mjs apply --state .overhaul --wave <wave id>` sets each finding's status from the verdicts and each task's status in `tasks.json`; `node .overhaul/kit/scripts/pick.mjs summary --state .overhaul --wave <wave id>` prints one line per task, the findings left open with the reason, the defects, and the shared requests grouped by file. Open a result or verdict file only for a task the summary does not explain.
 2. **Resolve shared requests.** For each `sharedRequests` entry decide: make the change in the shared component, or solve it in the route with what the shared component already offers. Requests from several tasks for the same thing are a missing variant; add it once.
 3. **Finish the `needs-integrator` tasks yourself.** Read the verdict, fix the defects, and verify with a fresh capture of the route.
 4. **Run the checks:** build, typecheck, lint, tests, smoke tests. When one fails, find the task that caused it from the files in the failure and fix it there. Update a smoke test only when a label it relies on was changed on purpose, and note that in the final report.
@@ -78,4 +79,4 @@ When all have finished, launch one verifier per task in one message with brief `
 - All checks that passed at baseline pass.
 - `.overhaul/shots/after` is complete and you have reviewed every route.
 
-Then set `phase` to `reaudit`.
+Then move the phase on with `node .overhaul/kit/scripts/state.mjs advance --to reaudit`, and offer to continue in a fresh session (SKILL.md, "Your own context").

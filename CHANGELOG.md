@@ -33,7 +33,8 @@ All notable changes to overhaul are recorded here. The format follows [Keep a Ch
 - A development `package.json`, so that `npm test` and `npm run test:smoke` run from the repository root.
 - CI also runs on macOS, runs the report's smoke tests, and checks that the manifests parse and that every label exists in both languages.
 - Contributor documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue forms for bugs, features and rules, and a pull request template.
-- `scripts/media/record.mjs`, which records the GIFs of the README from a real run.
+- `scripts/media/record.mjs`, which records the pictures of the README from two real runs: the app fixture taken to its final report, and the landing fixture taken to the direction gate. Its scene `film` cuts the landing run into a short MP4.
+- The README opens with the run of 7 December 2026 on the landing fixture: the three directions, the pieces of two of them moving with the scroll, and what the note written at the gate changed. `docs/examples/flawed-landing/DESIGN.md` is the design contract of that run.
 - `fixtures/usage.mjs` counts the main session as well as the subagents, and `--breakdown` shows what filled each role's context: kit, state, source files, screenshots, command output or the model's own writing.
 - Kit scripts `args.mjs` (audit round args from the plan), `findings.mjs` (statuses from verdicts, or set by hand) and `state.mjs` (one field of `state.json` at a time), and `pick.mjs` commands `evidence` (the lines each finding cites), `outline` (a file's blocks with their line ranges) and `summary` (one line per task of a wave).
 

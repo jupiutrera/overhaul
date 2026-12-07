@@ -19,7 +19,8 @@ Run every script with Node from the directory that holds the app's `package.json
 - [build-report.mjs](#build-reportmjs): HTML reports
 - [decide.mjs](#decidemjs): the direction gate on the report page
 - [platform.mjs](#platformmjs): what the web platform offers today
-- [image.mjs](#imagemjs): openly licensed photographs for a landing
+- [image.mjs](#imagemjs): openly licensed images for a landing
+- [directions-check.mjs](#directions-checkmjs): what the directions of a landing declare, checked against their files
 
 ## capture.mjs
 
@@ -229,12 +230,25 @@ The package runs through `npx` with its telemetry switched off.
 
 ```
 node .overhaul/kit/scripts/image.mjs search --query "potter hands on wheel" --out .overhaul/directions/a/img --shape wide
+node .overhaul/kit/scripts/image.mjs search --source commons --query "botanical engraving fern frond" --out .overhaul/directions/a/img --min-width 2000
 node .overhaul/kit/scripts/image.mjs get --id <id> --out .overhaul/directions/a/img --name hero
 ```
 
-Finds photographs under an open license for the images of a landing and saves the chosen ones with their credit. The source is Openverse, which needs no key; only CC0, the Public Domain Mark and CC BY are accepted, because all three allow commercial use and modification. This script needs no browser and no dev server. When to use a photograph and how to choose one is in `.overhaul/kit/reference/imagery.md`.
+Finds images under an open license for a landing and saves the chosen ones with their credit. `--source` chooses where a search looks: `openverse` (the default), photographs from many open collections; `commons`, Wikimedia Commons, for reproductions of engravings, maps and paintings and for monuments and objects; `met`, the open-access collection of The Metropolitan Museum of Art, for objects photographed from several sides. None needs a key. Only CC0, the public domain and CC BY are accepted, because they allow commercial use and modification. This script needs no browser and no dev server. When to use an image and how to choose one is in `.overhaul/kit/reference/imagery.md`.
 
 Every command prints one JSON object and exits 0. `"available": false` with a `reason` means the source could not be reached (no network, no answer within `--timeout` seconds, default 30, or its limit of 1,000 requests a day): leave a slot and carry on.
 
-- `search` returns `candidates`, each with `n`, `id`, `thumb`, `title`, `author`, `license`, `source`, and the `width` and `height` the source declares. The thumbnails are in `<out>/candidates/`, which each search empties first. `--shape` is `wide`, `tall` or `square`; `--count` is 6 by default and 12 at most. The query travels to an outside service: it describes the subject and never names the product, the company or a person.
-- `get` saves the photo as `<out>/<name>.<ext>` and returns `file`, the `width` and `height` measured from the saved file, `bytes`, `license`, `author` and `credit` (`required` for CC BY). It adds the photo to `<out>/credits.json` with its source page, where the full size can be downloaded. Most sources hand out a file about 1000 px wide; a photo from Wikimedia Commons comes at `--width` (default 1920). A second `get` with the same `--name` replaces the first. A file over 3 MB is refused.
+- `search` returns `candidates`, each with `n`, `id`, `thumb`, `title`, `author`, `license`, `source`, and the `width` and `height` the source declares (`null` from the Met, which declares none). A Met object with several photographs also has `views`. The thumbnails are in `<out>/candidates/`, which each search empties first. `--shape` is `wide`, `tall` or `square`, and is not applied to the Met; `--count` is 6 by default and 12 at most; `--min-width` leaves out the candidates declared narrower. The query travels to an outside service: it describes the subject and never names the product, the company or a person.
+- `get` saves the photo as `<out>/<name>.<ext>` and returns `file`, the `width` and `height` measured from the saved file, `bytes`, `license`, `author` and `credit` (`required` for CC BY). The id says which source it came from. It adds the photo to `<out>/credits.json` with its source page, where the full size can be downloaded. Openverse hands out a file about 1000 px wide; a file from Wikimedia Commons comes at `--width` (default 1920, and 3840 at most); the Met sends its original. `--image 2` saves the second photograph of a Met object, such as its other side. A second `get` with the same `--name` replaces the first. A file over 3 MB is refused; `--max-mb` raises the limit for material that is cut out or processed before it ships.
+
+## directions-check.mjs
+
+```
+node .overhaul/kit/scripts/directions-check.mjs --state .overhaul
+```
+
+Checks what the directions of a landing declare in `direction.json` against the files beside it, before the integrator looks at the samples. It needs no browser. The surface comes from the key screen in `inventory.json` and the level from `state.json`; `--surface`, `--imagination` and `--ids a,b,c` replace them. On an app screen it checks nothing.
+
+For each direction: every image file listed in `images` is inside the direction's folder, exists, has a role, and `screen.html`, `tokens.css` or `piece.js` refers to it; a slot has a brief; `signature` names the piece, what it stands for, its medium and the model of motion; `further` has at least two entries. An entry of `images` that is a part of the page (`screen.html#scene`), a drawing or a mark in SVG is not imagery: it is named under `notImagery` and counts for nothing. Across the three: at least two lead with imagery, and the media of the pieces spread as the level asks.
+
+It prints `{ ok, surface, imagination, directions: [{ id, leads, images, slots, notImagery, medium, motion, problems }], problems }` and exits with 1 when there is any problem, 2 when an input is missing.

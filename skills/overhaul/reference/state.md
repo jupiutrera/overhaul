@@ -25,7 +25,10 @@ Everything a run knows lives in `.overhaul/` at the root of the app (the directo
   audit/round-<n>/          <auditor>.raw.json, <auditor>.verified.json
   audit/legacy-scan.json    outdated patterns found by platform.mjs scan
   guides/<id>.md            platform guides retrieved during the run
+  refs/                     screenshots of the pages the user admires, on a landing
   directions/axes.md        the three lenses compared axis by axis, written before the designers start
+  directions/args.json      the args of the directions fan-out, kept for the revision at the gate and the contract
+  directions/<id>/gate.json what the user asked of the chosen sample at the gate, in the shape of a critique
   directions/decision.json  the user's answer at the direction gate, sent from the report page
   directions/rejected/round-<n>/   directions the user turned down, kept for reference
   directions/<a|b|c>/       direction.json, tokens.css, screen.html, system.html, screen.png
@@ -79,7 +82,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
     { "name": "Build", "before": "pass", "after": null, "note": "" },
     { "name": "Smoke tests", "before": "pass", "after": null, "note": "6 flows" }
   ],
-  "interview": { "audience": "", "tone": "", "references": [], "untouchable": [], "density": "", "imagery": "" },
+  "interview": { "audience": "", "tone": "", "references": [{ "shot": ".overhaul/refs/1.png", "url": "", "why": "" }], "untouchable": [], "density": "", "imagery": "" },
   "direction": { "id": "b", "name": "", "mixNotes": "" },
   "estimates": [{ "phase": "audit", "agents": { "opus": 7, "sonnet": 17 }, "approved": true }],
   "directionRounds": 0,
@@ -97,6 +100,7 @@ Files that belong to the project and are committed: `DESIGN.md`, the token file 
 - `app.mutations` is `allowed` when the running app writes only to disposable data (mocks, a local development database), otherwise `forbidden`. Agents that drive the app receive it and stop before any write when it is `forbidden`.
 - A command that does not exist in the project is `null`; its check is recorded as not run.
 - `directionRounds` counts the times the user turned down all three directions and asked for new ones.
+- `interview.references` lists the pages the user admires, on a landing: a screenshot in `.overhaul/refs/`, the address when there is one, and what they like in it. `interview.imagery` is what they said about images, in their words.
 - `checks[].before` and `after` are `"pass"`, `"fail"` or `null` (not run). A check that already failed before the run stays attributed to the baseline in `note`.
 
 ## inventory.json
@@ -151,7 +155,7 @@ To read a few findings without loading the whole file, use `pick.mjs findings` (
 
 ## directions
 
-Each designer writes `.overhaul/directions/<id>/direction.json`: `id`, `name`, `thesis`, `notes` (one `{ label, text }` per decision: structure, type, color, density, shape, motion, trade-off) and `fonts`. On a landing it also has a note on imagery and `images`, one entry per image or slot, and the image files are in `.overhaul/directions/<id>/img/` with `credits.json`. The full shape is in the `design-direction` brief.
+Each designer writes `.overhaul/directions/<id>/direction.json`: `id`, `name`, `thesis`, `notes` (one `{ label, text }` per decision: structure, type, color, density, shape, motion, trade-off) and `fonts`. On a landing it also has a note on imagery and `images`, one entry per image or slot with its `role`, and the image files are in `.overhaul/directions/<id>/img/` with `credits.json`. It has `signature` (the piece the page is built around: `what`, `standsFor`, `medium`, `motion`, `does`, `built`) and `further` (two or three ways to take the direction further, each `{ idea, cost }`, shown to the user at the gate). The full shape is in the `design-direction` brief, and `directions-check.mjs` checks the three files against each other.
 
 `.overhaul/directions/decision.json`, written by `decide.mjs` when the user presses a button on the report page, is one of:
 

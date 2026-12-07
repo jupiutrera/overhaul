@@ -103,6 +103,47 @@ Por este orden: una captura real del producto, un archivo del proyecto, una foto
 
 Las fotografías se buscan con `skills/overhaul/scripts/image.mjs` en Openverse, que no pide clave. Solo se aceptan CC0, la marca de dominio público y CC BY, que permiten uso comercial y modificación. Unsplash y Pexels no se usan: sus API piden clave, obligan a servir la foto desde sus servidores y a mostrar la atribución junto a la imagen. Cómo se decide y se coloca cada imagen está en `skills/overhaul/reference/imagery.md`.
 
+## La pieza protagonista de una landing
+
+Añadido el 6 de diciembre de 2026, después de la primera ejecución real sobre una landing. El resultado gustó, pero casi todo lo que lo hacía bueno lo propuso el dueño: las imágenes, la moneda en 3D de la primera vista, los grabados de fondo, las paradas del scroll. La skill ejecutó bien cada cosa en cuanto se le pidió. Lo que faltaba era que la propusiera, y que sus reglas no la prohibieran: el contrato final declaró como desviación «pedida por la propiedad» una docena de reglas.
+
+### Qué se vio
+
+- Las tres direcciones cumplieron «al menos dos mandan con imagen» sin una sola imagen: una contó el lienzo de la página, otra unas láminas dibujadas en SVG y la tercera el logotipo.
+- El integrador convirtió «no me gustan los vídeos generados» en «no hay fotos» al escribir el encargo de los diseñadores, y después recomendó la opción sin imágenes cuando el dueño acababa de echarlas en falta.
+- La primera vista que salió sola era un texto a la izquierda y una forma a la derecha, en un solo plano.
+- Nadie miró el movimiento: las capturas lo congelan. Todas las correcciones de ritmo fueron del dueño.
+- En las dos puertas la skill recomendó seguir, y lo que mejor funcionó (el panel de paletas, la prueba de tipografías, las composiciones alternativas) lo improvisó a petición.
+
+### Qué cambia
+
+- **`skills/overhaul/reference/landing-craft.md`**, nuevo. Cada dirección de una landing nombra su pieza protagonista: qué es, qué representa del producto, su medio (objeto, escena, tipografía, imagen o demo) y el modelo de movimiento de la página. Dice cómo se compone la primera vista en planos, que una portada y un cierre hechos con el nombre y la marca son dirección de arte, y qué reglas de forma puede incumplir la pieza y qué sigue valiendo en cada caso.
+- **Qué cuenta como imagen**, en `imagery.md`: una fotografía, una reproducción, una captura, un render de un objeto real o película, como archivo. Lo que la página dibuja por código son gráficos. Dos papeles nuevos: ambiente (un plano de fondo bajo un velo) y material (la textura de la pieza).
+- **`skills/overhaul/scripts/directions-check.mjs`**, nuevo: comprueba contra los archivos lo que declaran las tres direcciones, antes de que nadie las mire.
+- **Las puertas proponen.** Cada diseñador deja dos o tres formas de llevar su dirección más lejos, y en el piloto de una landing se pregunta por el ritmo y la primera vista y se ofrece lo que falta, con su coste.
+- **La entrevista** de una landing pide siempre dos o tres páginas de referencia y pregunta por las imágenes aparte, por géneros.
+- **`image.mjs`** busca también en Wikimedia Commons y en la colección abierta del Met, de donde salieron todas las imágenes del resultado.
+
+### Lo que añadió la primera ejecución con los cambios
+
+El 7 de diciembre de 2026 se ejecutaron las fases 1 a 3 sobre `fixtures/flawed-landing` a nivel `bold`. Dos de las tres direcciones mandaron con una imagen real que buscó su diseñador (una lámina de horarios de 1885 y un reloj de bolsillo del Met por sus dos caras), y la tercera con una escena ligada al scroll. El dueño eligió la tercera y pidió una imagen, igual que en la ejecución anterior.
+
+- Una dirección que no manda con imagen deja entre sus formas de ir más lejos una imagen para la primera vista, ya buscada.
+- Los argumentos de las direcciones se guardan en `.overhaul/directions/args.json`. Sin eso, el diseñador elegido no se podía volver a lanzar con sus parámetros después de limpiar la sesión.
+- Lo que el dueño pide en la puerta va al diseñador en `gate.json`, con la forma de una crítica, y la muestra revisada se enseña antes de escribir el contrato.
+- El diseñador elegido escribe `DESIGN.md` en su carpeta y el integrador lo copia a la raíz. El encargo pedía la raíz y el agente solo puede escribir en su carpeta, así que el contrato se quedó dentro.
+- Una pieza ligada al scroll se juzga con fotogramas: la captura de página entera la dibuja una vez, arriba, y deja vacío su recorrido.
+- Una instantánea de personas reconocibles, y cualquiera de menores, no se usa aunque su licencia lo permita.
+
+### Reglas tocadas
+
+- **MEDIA-08:** una figura dibujada por código no es una imagen.
+- **MEDIA-09:** una imagen también puede dar lugar a un tema como plano de fondo, una por tema y con el contraste del texto medido encima. No es un fondo decorativo (SLOP-06).
+- **MOTION-04:** la pieza de movimiento que manda se diseña a propósito.
+- **`landing/00-scope.md`:** la pieza protagonista puede apartarse de MOTION-01, MOTION-03, MOTION-05, MOTION-08, PAGE-10, FOLD-04, HERO-05, HERO-07, MOTION-02, SLOP-05, SLOP-29 y MEDIA-07, declarándolo. Nada más en la página lo hace.
+
+No cambia ningún identificador de regla. Las imágenes generadas siguen fuera de las fuentes, y nada de esto se aplica a las pantallas de una app.
+
 ## Código moderno: modern-web-guidance
 
 Fuente: [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance), mantenido por los equipos de Chrome, Edge, Firefox y MDN. Son 211 guías sobre qué ofrece hoy la plataforma web, con el estado Baseline de cada función y su alternativa para los navegadores que no la tienen. El código está bajo Apache 2.0 y el texto de las guías bajo CC BY 4.0.
@@ -128,6 +169,6 @@ Lo que no se ha tomado:
 
 - Catálogos que asignan estilo, paleta y tipografía según la categoría del producto: devuelven por construcción el aspecto típico que SLOP-48 y SLOP-50 quieren evitar.
 - Listas de tipografías o librerías de iconos recomendadas: una lista recomendada se convierte en el siguiente tic.
-- Efectos decorativos (grano, bordes con foco de luz, degradados de malla, parallax, muelles en todo) y animación obligatoria en el hero.
+- Efectos decorativos (grano, bordes con foco de luz, degradados de malla, parallax, muelles en todo) y animación obligatoria en el hero. Desde diciembre de 2026 la pieza protagonista de una landing puede llevar una luz y unas físicas propias; el resto de la página sigue sin efectos.
 - Contenido inventado: imágenes de relleno, marcas ficticias o cifras "creíbles". Un rediseño usa el contenido real del producto. Desde diciembre de 2026 una fotografía elegida con las reglas MEDIA no cuenta como contenido inventado mientras no afirme nada (MEDIA-13); la imagen de relleno sigue fuera (MEDIA-09).
 - Puntuaciones numéricas de usabilidad: una opinión presentada como número. La skill cuenta hallazgos verificados con evidencia.

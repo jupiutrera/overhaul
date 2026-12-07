@@ -1,5 +1,5 @@
-// Tests for the kit scripts that need no browser: merge-findings, consolidate, pick, build-report, platform, decide and image.
-// The platform and image tests replace the guidance package and the image source with local stand-ins, so they use no network.
+// Tests for the kit scripts that need no browser: merge-findings, consolidate, pick, build-report, platform, decide, image and directions-check.
+// The platform and image tests replace the guidance package and the image sources with local stand-ins, so they use no network.
 //
 //   node --test tests/scripts.test.mjs
 
@@ -587,12 +587,48 @@ async function newImageSource() {
     photo('aaaaaaaa-0000-0000-0000-000000000002', { url: `${origin}/files/b.png`, thumbnail: `${origin}/thumb/missing`, license: 'by', license_version: '4.0', creator: "<a href='x'>Luis  Vega</a>", title: "<div class='fn'>Kiln at night</div>" }),
     photo('aaaaaaaa-0000-0000-0000-000000000003', { url: `${origin}/files/a.jpg`, thumbnail: `${origin}/thumb/a`, license: 'by-nc' }),
   ];
+  // Wikimedia Commons: four files, of which one is share-alike and one is a TIFF.
+  const commonsPage = (pageid, index, over, meta) => ({
+    pageid, index, title: `File:Plate ${pageid}.jpg`,
+    imageinfo: [{
+      url: `${origin}/files/a.jpg?utm_source=commons`, descriptionurl: `https://commons.example/wiki/File:Plate_${pageid}.jpg`, mime: 'image/jpeg', width: 6400, height: 4102,
+      extmetadata: { License: { value: 'pd' }, LicenseShortName: { value: 'Public domain' }, Artist: { value: '<bdi><a href="x">G. B.  Piranesi</a></bdi>' }, ObjectName: { value: '<div class="fn">\nVeduta della colonna</div> title QS:P1476,it:"x"' }, AttributionRequired: { value: 'false' }, ...meta },
+      ...over,
+    }],
+  });
+  const commonsPages = (renderWidth) => [
+    commonsPage(11, 1, { thumburl: `${origin}/render/${renderWidth}` }),
+    commonsPage(12, 2, { thumburl: `${origin}/render/${renderWidth}` }, { License: { value: 'cc-by-sa-4.0' }, LicenseShortName: { value: 'CC BY-SA 4.0' } }),
+    commonsPage(13, 3, { thumburl: `${origin}/render/${renderWidth}`, width: 900, height: 600 }, { License: { value: 'cc-by-4.0' }, LicenseShortName: { value: 'CC BY 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by/4.0' }, AttributionRequired: { value: 'true' }, ObjectName: undefined }),
+    commonsPage(14, 4, { mime: 'image/tiff' }),
+  ];
+  // The Met: one open object with two photographs, one that is not released, and one withdrawn.
+  const metObjects = () => ({
+    21: { objectID: 21, isPublicDomain: true, primaryImage: `${origin}/files/a.jpg`, primaryImageSmall: `${origin}/thumb/a`, additionalImages: [`${origin}/files/b.png`], title: 'Bronze sestertius', artistDisplayName: '', culture: 'Roman', objectURL: 'https://museum.example/21' },
+    22: { objectID: 22, isPublicDomain: false, primaryImage: '', primaryImageSmall: '', additionalImages: [], title: 'A loan', culture: 'Roman', objectURL: 'https://museum.example/22' },
+  });
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, origin);
     const send = (status, type, body) => {
       res.writeHead(status, { 'Content-Type': type });
       res.end(body);
     };
+    if (url.pathname === '/commons') {
+      asked.push({ commons: Object.fromEntries(url.searchParams), agent: req.headers['user-agent'] });
+      const pages = commonsPages(url.searchParams.get('iiurlwidth'));
+      const wanted = url.searchParams.get('pageids');
+      const list = wanted ? pages.filter((page) => String(page.pageid) === wanted) : pages;
+      return send(200, 'application/json', JSON.stringify({ query: { pages: Object.fromEntries(list.map((page) => [page.pageid, page])) } }));
+    }
+    if (url.pathname.startsWith('/render/')) return send(200, 'image/jpeg', jpegOf(Number(url.pathname.split('/')[2]), 320));
+    if (url.pathname === '/met/v1.1/search') {
+      asked.push({ met: Object.fromEntries(url.searchParams) });
+      return send(200, 'application/json', JSON.stringify({ total: 3, objectIDs: [21, 22, 23] }));
+    }
+    if (url.pathname.startsWith('/met/v1/objects/')) {
+      const object = metObjects()[url.pathname.split('/').pop()];
+      return object ? send(200, 'application/json', JSON.stringify(object)) : send(404, 'application/json', '{"message":"Not a valid object"}');
+    }
     if (url.pathname === '/images/') {
       asked.push(Object.fromEntries(url.searchParams));
       // One large photo, so the script has to ask again without the size.
@@ -610,7 +646,7 @@ async function newImageSource() {
   origin = `http://127.0.0.1:${server.address().port}`;
   // The stand-in lives in this process, so the script runs beside it instead of blocking it.
   const call = (args, api = origin) => new Promise((resolve) => {
-    const child = spawn(process.execPath, [path.join(scripts, 'image.mjs'), ...args], { env: { ...process.env, OVERHAUL_IMAGE_API: api }, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [path.join(scripts, 'image.mjs'), ...args], { env: { ...process.env, OVERHAUL_IMAGE_API: api, OVERHAUL_COMMONS_API: `${api}/commons`, OVERHAUL_MET_API: `${api}/met` }, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (chunk) => (stdout += chunk));
@@ -677,4 +713,148 @@ test('image: an unreachable source is reported, not thrown, and wrong arguments 
   assert.equal((await source.call(['search', '--out', out])).status, 2);
   assert.equal((await source.call(['search', '--query', 'kiln', '--out', out, '--shape', 'round'])).status, 2);
   assert.equal((await source.call(['get', '--id', 'aaaaaaaa-0000-0000-0000-000000000001', '--out', out, '--name', 'Hero Image'])).status, 2);
+});
+
+test('image search: Commons and the Met answer under their own ids, without what cannot be used', async () => {
+  const source = await newImageSource();
+  const out = path.join(newState(), 'directions', 'a', 'img');
+  try {
+    const plates = await source.call(['search', '--source', 'commons', '--query', 'veduta colonna', '--out', out, '--shape', 'wide']);
+    assert.equal(plates.status, 0, plates.stderr);
+    assert.deepEqual(plates.json.candidates.map((c) => [c.id, c.license, c.author, c.title, c.width]), [
+      ['commons-11', 'Public domain', 'G. B. Piranesi', 'Veduta della colonna', 6400],
+      ['commons-13', 'CC BY 4.0', 'G. B. Piranesi', 'Plate 13', 900],
+    ], 'the share-alike file and the TIFF are left out; a title without a caption falls back to the file name');
+    const question = source.asked.find((q) => q.commons);
+    assert.equal(question.commons.gsrsearch, 'veduta colonna filetype:bitmap');
+    assert.match(question.agent, /^overhaul-image\//, 'the source is told which tool is asking, and nothing else');
+
+    const wide = await source.call(['search', '--source', 'commons', '--query', 'veduta colonna', '--out', out, '--min-width', '1600']);
+    assert.deepEqual(wide.json.candidates.map((c) => c.id), ['commons-11'], 'a file narrower than --min-width is left out');
+
+    const objects = await source.call(['search', '--source', 'met', '--query', 'bronze sestertius', '--out', out, '--min-width', '1600']);
+    assert.equal(objects.status, 0, objects.stderr);
+    assert.deepEqual(objects.json.candidates.map((c) => [c.id, c.license, c.author, c.views, c.width]), [['met-21', 'CC0 1.0', 'Roman', 2, null]],
+      'the object that is not released and the one that was withdrawn are left out; a source with no declared size is not filtered by it');
+    assert.deepEqual(source.asked.find((q) => q.met).met, { hasImages: 'true', isPublicDomain: 'true', q: 'bronze sestertius', limit: '12', offset: '0' });
+
+    assert.equal((await source.call(['search', '--source', 'flickr', '--query', 'kiln', '--out', out])).status, 2);
+  } finally {
+    await source.close();
+  }
+});
+
+test('image get: a Commons file at the width asked for, one photograph of a Met object, and the size limit', async () => {
+  const source = await newImageSource();
+  const out = path.join(newState(), 'directions', 'a', 'img');
+  const credits = () => JSON.parse(fs.readFileSync(path.join(out, 'credits.json'), 'utf8'));
+  try {
+    const plate = await source.call(['get', '--id', 'commons-11', '--out', out, '--name', 'place', '--width', '2000']);
+    assert.equal(plate.status, 0, plate.stderr);
+    assert.deepEqual([plate.json.width, plate.json.license, plate.json.credit], [1920, 'Public domain', 'not required'], 'the widest rendering Commons makes under the cap');
+
+    const refused = await source.call(['get', '--id', 'commons-12', '--out', out, '--name', 'other']);
+    assert.equal(refused.status, 2);
+    assert.match(refused.stderr, /CC BY-SA 4\.0/);
+
+    const back = await source.call(['get', '--id', 'met-21', '--image', '2', '--out', out, '--name', 'coin-back']);
+    assert.deepEqual([back.json.width, back.json.height, back.json.license], [1600, 900, 'CC0 1.0'], 'the second photograph of the object');
+    assert.deepEqual(credits().map((c) => [c.file, c.source, c.url]), [
+      ['place.jpg', 'wikimedia commons', 'https://commons.example/wiki/File:Plate_11.jpg'],
+      ['coin-back.png', 'the metropolitan museum of art', 'https://museum.example/21'],
+    ]);
+
+    const missing = await source.call(['get', '--id', 'met-21', '--image', '5', '--out', out, '--name', 'coin-edge']);
+    assert.equal(missing.status, 2);
+    assert.match(missing.stderr, /has 2 photographs/);
+
+    const heavy = await source.call(['get', '--id', 'met-21', '--out', out, '--name', 'coin', '--max-mb', '0.00001']);
+    assert.equal(heavy.json.available, false);
+    assert.match(heavy.json.reason, /the limit is 0\.00001/);
+    assert.ok(!fs.existsSync(path.join(out, 'coin.jpg')), 'a file over the limit is not saved');
+  } finally {
+    await source.close();
+  }
+});
+
+// Three directions of a landing as their designers would leave them, in a new state folder.
+function newDirections(directions) {
+  const state = newState();
+  writeJson(path.join(state, 'state.json'), { imagination: 'bold' });
+  writeJson(path.join(state, 'inventory.json'), { keyScreen: 'home', routes: [{ id: 'home', surface: 'landing' }] });
+  for (const [id, direction] of Object.entries(directions)) {
+    const dir = path.join(state, 'directions', id);
+    fs.mkdirSync(path.join(dir, 'img'), { recursive: true });
+    for (const name of direction.files || []) fs.writeFileSync(path.join(dir, name), direction.contents?.[name] ?? 'x');
+    fs.writeFileSync(path.join(dir, 'screen.html'), direction.screen || '');
+    writeJson(path.join(dir, 'direction.json'), { id, name: id, ...direction.json });
+  }
+  return state;
+}
+const piece = (medium, motion = 'scrubbed') => ({ what: 'A thrown bowl that turns', standsFor: 'What is sold', medium, motion, does: 'Turns a quarter per view' });
+const further = [{ idea: 'A plane of atmosphere behind the first view', cost: 'One image, one task' }, { idea: 'Close on the bowl filled', cost: 'One photograph' }];
+
+test('directions-check: figures drawn in code are not imagery, and a landing with no piece is sent back', () => {
+  // What three designers declared in a real run: the canvas of the page, plates drawn in SVG and the logo.
+  const state = newDirections({
+    a: { screen: '<canvas id="scene"></canvas>', json: { images: [{ file: 'screen.html#scene', shows: 'The scene drawn on a canvas', source: 'project' }, { file: 'brand/logo.svg', shows: 'The logo', source: 'project' }] } },
+    b: { screen: '<img src="img/plate-1.svg">', files: ['img/plate-1.svg'], json: { images: [{ file: 'img/plate-1.svg', shows: 'A plate of dots', role: 'lead', source: 'project' }] } },
+    c: { screen: '<h1>Type leads.</h1>', json: { images: [] } },
+  });
+  const result = run('directions-check.mjs', ['--state', state]);
+  assert.equal(result.status, 1, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.ok, false);
+  assert.deepEqual([report.surface, report.imagination], ['landing', 'bold'], 'read from the inventory and the state');
+  assert.deepEqual(report.directions.map((d) => [d.id, d.leads, d.images]), [['a', false, 0], ['b', false, 0], ['c', false, 0]]);
+  assert.deepEqual(report.directions[0].notImagery, ['screen.html#scene', 'brand/logo.svg']);
+  assert.match(report.directions[1].problems.join('\n'), /given the lead role and is not an image file/);
+  assert.match(report.directions[2].problems.join('\n'), /no signature piece/);
+  assert.match(report.directions[2].problems.join('\n'), /further needs at least two entries/);
+  assert.match(report.problems.join('\n'), /0 of 3 directions lead with imagery/);
+  assert.match(report.problems.join('\n'), /object with volume or a scene tied to the scroll/);
+});
+
+test('directions-check: passes three directions that show their images and spread their pieces, and names each gap', () => {
+  const lead = { file: 'img/hero.jpg', shows: 'Hands on the wheel', role: 'lead', source: 'open', license: 'CC0 1.0' };
+  const ready = () => ({
+    a: { screen: '<img src="img/hero.jpg">', files: ['img/hero.jpg'], json: { images: [lead], signature: piece('object'), further } },
+    // The atmosphere of B is loaded by the script of its piece, not by the page.
+    b: { screen: '<div class="first"></div>', files: ['img/shelf.webp', 'piece.js'], contents: { 'piece.js': 'load("img/shelf.webp")' }, json: { images: [{ file: 'img/team', shows: 'The founders', role: 'lead', source: 'slot', brief: 'Waist up. 3:2.' }, { file: 'img/shelf.webp', shows: 'The shelf', role: 'atmosphere', source: 'open' }], signature: piece('picture', 'free'), further } },
+    c: { screen: '<h1>Type leads.</h1>', json: { images: [], signature: piece('type', 'stops'), further } },
+  });
+  const passed = run('directions-check.mjs', ['--state', newDirections(ready())]);
+  assert.equal(passed.status, 0, passed.stdout + passed.stderr);
+  const report = JSON.parse(passed.stdout);
+  assert.deepEqual(report.directions.map((d) => [d.id, d.leads, d.images, d.slots, d.medium]), [['a', true, 1, 0, 'object'], ['b', true, 1, 1, 'picture'], ['c', false, 0, 0, 'type']],
+    'two lead with imagery, one of them with a slot only the owner can fill; the third leads with type');
+
+  const problemsOf = (change, args = []) => {
+    const directions = ready();
+    change(directions);
+    const result = run('directions-check.mjs', ['--state', newDirections(directions), ...args]);
+    const json = JSON.parse(result.stdout);
+    return [result.status, [...json.problems, ...json.directions.flatMap((d) => d.problems)].join('\n')];
+  };
+  assert.match(problemsOf((d) => { d.a.files = []; })[1], /images\[0\] \(img\/hero\.jpg\): the file does not exist/);
+  assert.match(problemsOf((d) => { d.a.screen = '<canvas></canvas>'; })[1], /the sample never refers to it/);
+  assert.match(problemsOf((d) => { d.a.json.images = [{ ...lead, file: '../../../secret.jpg' }]; })[1], /outside the direction's folder/);
+  assert.match(problemsOf((d) => { delete d.b.json.images[0].brief; })[1], /a slot needs a brief/);
+  assert.match(problemsOf((d) => { d.a.json.signature = piece('particles'); })[1], /signature\.medium must be one of/);
+  assert.match(problemsOf((d) => { d.a.json.signature = piece('type'); })[1], /three media; these use 2[\s\S]*object with volume or a scene/);
+  assert.match(problemsOf((d) => { d.a.json.signature = { ...piece('object'), standsFor: ' ' }; })[1], /stands for nothing of the product is an effect/);
+  assert.deepEqual(problemsOf((d) => { d.a.json.signature = piece('type'); }, ['--imagination', 'balanced']), [0, ''], 'two media are enough at balanced');
+  assert.deepEqual(problemsOf((d) => { d.a.json.signature = piece('type'); d.b.json.signature = piece('type'); }, ['--imagination', 'conservative']), [0, ''], 'one medium, done again, at conservative');
+});
+
+test('directions-check: checks nothing on an app screen and refuses what it cannot read', () => {
+  const state = newDirections({ a: { json: {} } });
+  const app = run('directions-check.mjs', ['--state', state, '--surface', 'app']);
+  assert.equal(app.status, 0, app.stderr);
+  assert.deepEqual([JSON.parse(app.stdout).ok, JSON.parse(app.stdout).directions], [true, []]);
+  assert.equal(run('directions-check.mjs', ['--state', state, '--imagination', 'wild']).status, 2);
+  assert.equal(run('directions-check.mjs', ['--state', newState(), '--surface', 'landing']).status, 2, 'no direction folders');
+  assert.equal(run('directions-check.mjs', ['--state', newState()]).status, 2, 'no inventory to read the surface from');
+  fs.writeFileSync(path.join(state, 'directions', 'a', 'direction.json'), '{ not json');
+  assert.match(run('directions-check.mjs', ['--state', state]).stdout, /direction\.json is missing or is not valid JSON/);
 });

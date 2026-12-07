@@ -158,6 +158,25 @@ test('directions: designers and critics get the imagination level, designers get
   assert.equal(params(unset.calls.find((c) => c.label === 'design:a')).imagination, 'balanced', 'the middle level when none was chosen');
 });
 
+test('directions: designers and critics get the pages the user admires, and an empty list when there are none', async () => {
+  const args = {
+    appDir: '/app', context: 'c', keyScreen: {}, findingsSummary: '', language: 'es', agentTypes: null,
+    directions: [{ id: 'a', lens: 'lens-a' }, { id: 'b', lens: 'lens-b' }, { id: 'c', lens: 'lens-c' }],
+  };
+  const respond = (label) => (label.startsWith('design:') ? { dir: 'd', name: 'N' } : { pass: false, high: 1 });
+  const params = (call) => JSON.parse(call.prompt.slice(call.prompt.indexOf('Parameters:') + 'Parameters:'.length));
+  const references = [{ shot: '.overhaul/refs/1.png', why: 'the object in front of the title' }];
+
+  const given = await run('directions.js', { ...args, references }, respond);
+  for (const label of ['design:a', 'critique:a', 'revise:a']) {
+    assert.deepEqual(params(given.calls.find((c) => c.label === label)).references, references, label);
+  }
+
+  const none = await run('directions.js', args, respond);
+  assert.deepEqual(params(none.calls.find((c) => c.label === 'design:a')).references, []);
+  assert.deepEqual(params(none.calls.find((c) => c.label === 'critique:a')).references, []);
+});
+
 const task = (id, model, owns) => ({ id, title: id, kind: 'restyle', tier: 'simple', model, routes: ['r'], owns, findings: ['F-001'] });
 const implementArgs = (tasks) => ({ appDir: '/app', baseUrl: 'http://x', design: 'DESIGN.md', context: 'c', manifest: 'm', mutations: 'allowed', agentTypes: null, tasks });
 

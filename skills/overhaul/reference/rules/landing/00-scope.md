@@ -14,3 +14,9 @@ A route is a landing when its purpose is to persuade a visitor who is not yet a 
   - SLOP-28 (no scroll entrance on every section) is replaced by MOTION-01.
   - SLOP-18 (KPI dashboard) does not apply.
 - App component sections apply only when the landing actually contains that component (a pricing table brings in TABLE, a mobile menu brings in MENU).
+
+## The signature piece
+
+A landing is built around one piece: an object, a scene or a moment that stands for something of the product (`reference/landing-craft.md`). Twelve rules are conventions of form the piece may depart from, when the design says so under "Departures" in `DESIGN.md` together with what still holds: MOTION-01, MOTION-02, MOTION-03, MOTION-05, MOTION-08, PAGE-10, FOLD-04, HERO-05, HERO-07, SLOP-05, SLOP-29 and MEDIA-07. Nothing else on the page takes these departures, and a second piece is a finding under MOTION-04.
+
+A landing that has no piece breaks no rule. It is a weakness the directions answer in `redesign` mode, and an auditor does not report it.

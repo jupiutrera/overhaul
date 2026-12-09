@@ -35,6 +35,7 @@ const briefPrompt = (brief, params) =>
 const dirOf = (direction) => `.overhaul/directions/${direction.id}`
 // How far the designs may move from the product: reference/imagination.md. The middle level when none was chosen.
 const imagination = A.imagination || 'balanced'
+const references = Array.isArray(A.references) ? A.references : []
 const designParams = (direction) => ({
   id: direction.id,
   lens: direction.lens,
@@ -43,6 +44,8 @@ const designParams = (direction) => ({
   siblings: A.directions.filter((other) => other.id !== direction.id).map((other) => ({ id: other.id, lens: other.lens })),
   context: A.context,
   keyScreen: A.keyScreen,
+  // On a landing, the pages the user admires. Designers take their devices; critics compare against them.
+  references,
   findingsSummary: A.findingsSummary,
   keep: A.keep || '',
   darkTheme: Boolean(A.darkTheme),
@@ -77,7 +80,7 @@ const results = await pipeline(
   async (design, direction) => {
     if (!design) return { id: direction.id, status: 'design-failed' }
     const critique = await reliable(
-      briefPrompt('critique-direction', { id: direction.id, lens: direction.lens, imagination, context: A.context, language: A.language || 'en', dir: dirOf(direction) }),
+      briefPrompt('critique-direction', { id: direction.id, lens: direction.lens, imagination, context: A.context, references, language: A.language || 'en', dir: dirOf(direction) }),
       { label: `critique:${direction.id}`, phase: 'Critique', model: models.critique, schema: CRITIQUE_RESULT, ...effort(efforts.critique), ...agentType('verifier') },
     )
     return { id: direction.id, name: design.name, thesis: design.thesis || '', critique }

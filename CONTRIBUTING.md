@@ -112,13 +112,18 @@ The plugin's files are in English. The reports are written in the language the u
 
 ## The pictures of the README
 
-The GIFs in `assets/readme/` are recorded from a real run, with the current report template, by a script that takes one screenshot per frame:
+The pictures in `assets/readme/` are recorded from two real runs, with the current report template, by a script that takes one screenshot per frame:
 
 ```
-npm run media -- --state <app>/.overhaul
+npm run media -- --state <app>/.overhaul --landing <landing>/.overhaul
 ```
 
-`--state` is the `.overhaul` folder of a run that reached the final report. Without it, the script looks for a run on the fixture at `.testrun/flawed-app/.overhaul`, a folder git ignores. It needs ffmpeg on `PATH`. `--only hero,compare` records a subset; `scripts/media/record.mjs` lists the scenes. Record them again when a change to the template makes them out of date.
+- `--state` is the `.overhaul` folder of a run that reached the final report. The before-and-after pictures come from it. Without it, the script looks for a run on the app fixture at `.testrun/flawed-app/.overhaul`.
+- `--landing` is the `.overhaul` folder of a run on a landing that reached the direction gate, inside the folder of that landing. The directions, their moving pieces, the gate and the findings come from it. Without it, the script looks at `.testrun/flawed-landing/.overhaul`.
+
+Git ignores `.testrun/`. The script needs ffmpeg on `PATH`. `--only landing,pieces` records a subset; `scripts/media/record.mjs` lists the scenes. One scene, `film`, is recorded only when `--only` names it: it writes a short MP4 of the landing run to `.testrun/promo/`, to go with a post. Record the pictures again when a change to the template makes them out of date.
+
+The scenes of the landing run know the samples of that run: where the watch finishes its turn, and which photograph to stop before because it shows people who can be recognized. A new landing run needs those lines of `pieces()` and `film()` looked at again.
 
 ## Releases
 

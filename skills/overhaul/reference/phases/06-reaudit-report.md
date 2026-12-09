@@ -30,7 +30,7 @@ At most two rounds. The limit exists because every correction can introduce some
 6. **Write `.overhaul/final.json`** in the user's language (shape in `.overhaul/kit/reference/state.md`):
    - `summary`: what changed and why, then what is still open. Two short paragraphs with numbers.
    - `changes`: one entry per body of work (refactor, tokens and shared components, behavior added, routes converted).
-   - `checklist`: what the user should verify by hand. One item per main flow, one per behavior that was added (undo, unsaved-changes warning, URL state), and one for anything agents could not check: a real device, production data, routes behind permissions the test account lacks. Add one item per image slot still waiting for the owner's file, with its brief and the path to replace, and one per photograph saved narrower than the box it fills, with the page in `credits.json` where its full size can be downloaded.
+   - `checklist`: what the user should verify by hand. One item per main flow, one per behavior that was added (undo, unsaved-changes warning, URL state), and one for anything agents could not check: a real device, production data, routes behind permissions the test account lacks. Add one item per image slot still waiting for the owner's file, with its brief and the path to replace, and one per photograph saved narrower than the box it fills, with the page in `credits.json` where its full size can be downloaded. When the landing has a signature piece that moves, add one item for its pace and its feel on the user's own machine, one for a real phone, and one for Safari and Firefox: agents saw it only in a headless browser, which draws WebGL in software.
 
 7. **Build and open the report.**
    ```

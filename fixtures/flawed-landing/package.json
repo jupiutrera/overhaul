@@ -9,7 +9,7 @@
     "preview": "vite preview --port 5184"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.0",
     "vite": "^8.4.2"
   }
 }
